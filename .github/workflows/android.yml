@@ -1,7 +1,8 @@
 name: Android app
 
-# Builds the signed .aab for Google Play and attaches it to a GitHub release.
-# Run it from the Actions tab ("Run workflow").
+# Builds the signed .aab for Google Play, attaches it to a GitHub release and,
+# when the PLAY_SERVICE_ACCOUNT_JSON secret is set, uploads it to a Play track
+# and sends it for review. Run it from the Actions tab ("Run workflow").
 on:
   workflow_dispatch:
     inputs:
@@ -9,6 +10,19 @@ on:
         description: 'Version shown in the store (e.g. 1.0)'
         required: true
         default: '1.0'
+      track:
+        description: 'Google Play track to upload to (none = only build)'
+        type: choice
+        options: [alpha, internal, production, none]
+        default: alpha
+      notes_ar:
+        description: 'Release notes in Arabic (one line per item)'
+        required: false
+        default: 'تحسينات وإصلاحات'
+      notes_en:
+        description: 'Release notes in English (one line per item)'
+        required: false
+        default: 'Improvements and fixes'
 
 permissions:
   contents: write
@@ -18,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HAS_KEY: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+      HAS_PLAY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -60,3 +75,26 @@ jobs:
           gh release create "android-${{ github.run_number }}" halalii-*.aab halalii-*.apk \
             --title "حلالي أندرويد ${{ inputs.version_name }} (${{ github.run_number }})" \
             --notes "ارفع ملف .aab على Google Play Console. ملف .apk للتجربة المباشرة على الجوال."
+      - name: Write release notes
+        if: env.HAS_KEY == 'true' && env.HAS_PLAY == 'true' && inputs.track != 'none'
+        env:
+          NOTES_AR: ${{ inputs.notes_ar }}
+          NOTES_EN: ${{ inputs.notes_en }}
+        run: |
+          mkdir -p whatsnew
+          printf '%s' "$NOTES_AR" | head -c 500 > whatsnew/whatsnew-ar
+          printf '%s' "$NOTES_EN" | head -c 500 > whatsnew/whatsnew-en-US
+      - name: Upload to Google Play
+        if: env.HAS_KEY == 'true' && env.HAS_PLAY == 'true' && inputs.track != 'none'
+        uses: r0adkll/upload-google-play@v1.1.3
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.halalii.app
+          releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
+          releaseName: ${{ inputs.version_name }} (${{ github.run_number }})
+          track: ${{ inputs.track }}
+          status: completed
+          whatsNewDirectory: whatsnew
+      - name: Play upload skipped
+        if: env.HAS_PLAY != 'true' && inputs.track != 'none'
+        run: echo "::warning::PLAY_SERVICE_ACCOUNT_JSON secret is missing, so the bundle was not uploaded to Google Play. Upload the .aab from the release by hand."

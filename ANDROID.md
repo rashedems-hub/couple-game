@@ -15,6 +15,23 @@
 
 كل تشغيل ياخذ رقم نسخة (versionCode) أكبر من اللي قبله تلقائياً، فتقدر ترفع تحديثات بدون ما تغيّر شي.
 
+## الرفع التلقائي على Google Play
+
+إذا كان سر **`PLAY_SERVICE_ACCOUNT_JSON`** موجود، الـ workflow يرفع البناء على المسار اللي تختاره
+(افتراضياً **alpha** = الاختبار المغلق) مع ملاحظات الإصدار، ويرسله للمراجعة. وإذا اخترت `none` يبني بس.
+
+ملاحظات الإصدار تنكتب في خانتي `notes_ar` و`notes_en` وقت التشغيل (حد أقصى 500 حرف لكل لغة).
+
+الإعداد (مرة وحدة):
+1. **Google Cloud Console** (نفس مشروع Play Console): **IAM & Admin ← Service Accounts ← Create**،
+   وبعدين **Keys ← Add key ← JSON** ونزّل الملف.
+2. فعّل **Google Play Android Developer API** من **APIs & Services ← Library**.
+3. **Play Console ← Users and permissions ← Invite new users**: حط إيميل حساب الخدمة،
+   وأعطه صلاحية تطبيق حلالي: **Release to testing tracks** و**Release apps to production** (إذا تبي)
+   و**View app information**.
+4. **GitHub ← Settings ← Secrets and variables ← Actions ← New secret**:
+   الاسم `PLAY_SERVICE_ACCOUNT_JSON` والقيمة محتوى ملف JSON كامل.
+
 ## مفتاح التوقيع (Upload key)
 
 - المفتاح محفوظ مشفّر في `android/upload-key.jks.enc`، وما ينفتح إلا بكلمة السر.
