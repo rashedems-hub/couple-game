@@ -243,7 +243,7 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
 
 .room-code-display{
   font-family:'Tajawal',sans-serif;
-  font-size:40px; font-weight:800; letter-spacing:6px; direction:ltr; color:var(--accent);
+  font-size:48px; font-weight:800; letter-spacing:8px; direction:ltr; color:var(--accent);
   margin:14px auto 6px; padding:10px 18px; border-radius:18px; display:inline-block;
   background:var(--surface-strong); border:1px dashed var(--border-strong);
 }
@@ -511,9 +511,9 @@ a.link-btn{text-decoration:underline;}
         <button type="submit" class="btn btn-primary">دخول</button>
         <button type="button" class="btn btn-gold" onclick="emailAuth('signup')">إنشاء حساب جديد</button>
       </form>
+      <p class="hint-text error-text hidden" id="welcome-error"></p>
       <p class="terms-note">بإنشاء حساب أو استخدام التطبيق أنت توافق على <button class="link-btn" onclick="openInfo('terms')">الشروط والأحكام</button>، وتقر إن التطبيق للأزواج المتزوجين فوق 18 سنة.</p>
       <button class="small-close" onclick="resetPassword()">نسيت كلمة المرور؟</button>
-      <p class="hint-text error-text hidden" id="welcome-error"></p>
       <div class="divider-word" id="social-divider">أو تابع بحساب</div>
       <button class="btn btn-google btn-icon" id="btn-google" onclick="signInWith('google')">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
@@ -584,7 +584,9 @@ a.link-btn{text-decoration:underline;}
 
       <label class="field-label">مستوى اللعبة</label>
       <div class="level-row" id="create-level-row"></div>
+      <p class="hint-text" id="create-level-hint"></p>
 
+      <p class="hint-text error-text hidden" id="create-error"></p>
       <button class="btn btn-primary" onclick="createRoom()">إنشاء الغرفة</button>
       <button class="btn btn-ghost" onclick="goTo('home')">رجوع</button>
     </div>
@@ -599,6 +601,7 @@ a.link-btn{text-decoration:underline;}
     <div class="card-panel">
       <p class="hint-text">أرسل الرابط لشريكك، أو عطه هذا الكود عشان ينضم للعبة</p>
       <div class="room-code-display" id="waiting-code">----</div>
+      <button class="btn btn-ghost btn-sm" id="copy-code-btn" style="flex:none; margin:4px auto 0; padding:8px 18px;" onclick="copyRoomCode()">📋 نسخ الكود</button>
       <button class="btn btn-gold" onclick="shareInvite()">📤 أرسل الرابط لشريكك</button>
       <p class="hint-text hidden" id="share-note"></p>
       <p class="hint-text"><span class="pulse-dot"></span> نبحث عن شريكك...</p>
@@ -804,9 +807,9 @@ function setLang(l){
 
 /* ---------------- content ---------------- */
 const LEVELS = [
-  {id:'light', name:'خفيف', flames:'🔥', name_en:'Light'},
-  {id:'warm', name:'دافئ', flames:'🔥🔥', name_en:'Warm'},
-  {id:'hot', name:'حماسي', flames:'🔥🔥🔥', name_en:'Spicy'}
+  {id:'light', name:'خفيف', flames:'🔥', name_en:'Light', desc:'أسئلة وتحديات لطيفة تكسر الجليد وتضحككم', desc_en:'Gentle questions and challenges that break the ice and make you laugh'},
+  {id:'warm', name:'دافئ', flames:'🔥🔥', name_en:'Warm', desc:'رومانسية أكثر، وأسئلة أعمق عن مشاعركم وذكرياتكم', desc_en:'More romantic, with deeper questions about your feelings and memories'},
+  {id:'hot', name:'حماسي', flames:'🔥🔥🔥', name_en:'Spicy', desc:'تحديات أجرأ وأكثر حماس للأزواج', desc_en:'Bolder, more exciting challenges for couples'}
 ];
 
 const GENDERS = [
@@ -1008,6 +1011,7 @@ const STATIC_EN = {
   'رسالة ثانية': 'Another message',
   'رجوع للرئيسية': 'Back to home',
   '→ رجوع': '← Back',
+  '📋 نسخ الكود': '📋 Copy code',
   'إدارة التحديات': 'Manage challenges',
   'سجّل دخولك': 'Sign in',
   'اختر المستوى': 'Choose a level',
@@ -1360,6 +1364,23 @@ let infoReturnTo = 'home';
 function closeInfo(){ goTo(infoReturnTo === 'info' ? 'home' : infoReturnTo); }
 
 /* ---------------- nav ---------------- */
+async function copyRoomCode(){
+  const code = document.getElementById('waiting-code').textContent.trim();
+  const btn = document.getElementById('copy-code-btn');
+  try{
+    await navigator.clipboard.writeText(code);
+  }catch(e){
+    // متصفحات قديمة: ننسخ من خانة مخفية
+    const t = document.createElement('textarea');
+    t.value = code; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try{ document.execCommand('copy'); }catch(_){}
+    t.remove();
+  }
+  btn.textContent = L('✓ تم النسخ', '✓ Copied');
+  setTimeout(()=>{ btn.textContent = L('📋 نسخ الكود', '📋 Copy code'); }, 1800);
+}
+
 function goTo(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
   document.getElementById('screen-'+name).classList.remove('hidden');
@@ -1381,8 +1402,10 @@ function renderLevelRow(container, selectedId, onPick){
 function pickCreateLevel(id){
   selectedCreateLevel = id;
   renderLevelRow(document.getElementById('create-level-row'), selectedCreateLevel, pickCreateLevel);
+  const lv = LEVELS.find(l=> l.id === id);
+  document.getElementById('create-level-hint').textContent = lv ? L(lv.desc, lv.desc_en) : '';
 }
-renderLevelRow(document.getElementById('create-level-row'), selectedCreateLevel, pickCreateLevel);
+pickCreateLevel(selectedCreateLevel);
 
 function renderGenderRows(){
   ['create-gender-row','join-gender-row'].forEach(rowId=>{
@@ -1823,6 +1846,22 @@ if(IS_NATIVE){
   if(!FACEBOOK_ENABLED) document.getElementById('social-divider').classList.add('hidden');
 }
 applyStoreVisibility();
+
+// زر الرجوع في جوالات أندرويد: يرجع خطوة داخل التطبيق بدل ما يسكّره
+const CapApp = IS_NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins.App : null;
+function currentScreen(){
+  const el = document.querySelector('.screen:not(.hidden)');
+  return el ? el.id.replace('screen-', '') : '';
+}
+function handleBackButton(){
+  const screen = currentScreen();
+  if(!screen || screen === 'home' || screen === 'welcome'){ CapApp.minimizeApp(); return; }
+  if(screen === 'info'){ closeInfo(); return; }
+  if(screen === 'waiting'){ if(confirm(L('تبي تلغي الغرفة؟', 'Cancel this room?'))) leaveRoom(); return; }
+  if(screen === 'game'){ if(confirm(L('تبي تطلع من اللعبة؟', 'Leave the game?'))) leaveRoom(); return; }
+  goTo('home');
+}
+if(CapApp) CapApp.addListener('backButton', handleBackButton);
 // متصفحات داخل التطبيقات (إنستقرام، فيسبوك، سناب...) ما تسمح بالدخول بحساب Google
 if(/FBAN|FBAV|Instagram|Snapchat|Line\/|TikTok|musical_ly|Twitter/i.test(navigator.userAgent)){
   document.getElementById('inapp-notice').classList.remove('hidden');
@@ -3090,7 +3129,16 @@ async function resetMyDeck(){
 /* ---------------- create / join ---------------- */
 async function createRoom(){
   await authReady;
-  const name = document.getElementById('create-name').value.trim() || L('أنا', 'Me');
+  const nameInput = document.getElementById('create-name');
+  const name = nameInput.value.trim();
+  const createErr = document.getElementById('create-error');
+  if(!name){
+    createErr.textContent = L('اكتب اسمك عشان يعرف شريكك إنها غرفتك', 'Enter your name so your partner knows it\'s your room');
+    createErr.classList.remove('hidden');
+    nameInput.focus();
+    return;
+  }
+  createErr.classList.add('hidden');
   const myDeck = await deckForNewRoom();
   const deck = {};
   LEVELS.forEach(lv=>{ deck[lv.id] = myDeck[lv.id] || {}; });
@@ -3144,11 +3192,16 @@ function showWaiting(code){
 
 async function joinRoom(){
   await authReady;
-  const name = document.getElementById('join-name').value.trim() || L('أنا', 'Me');
+  const name = document.getElementById('join-name').value.trim();
   const code = document.getElementById('join-code').value.trim();
   const errEl = document.getElementById('join-error');
   const showErr = (msg)=>{ errEl.textContent = msg; errEl.classList.remove('hidden'); };
   errEl.classList.add('hidden');
+  if(!name){
+    showErr(L('اكتب اسمك عشان يعرف شريكك إنك انضميت', 'Enter your name so your partner knows you joined'));
+    document.getElementById('join-name').focus();
+    return;
+  }
 
   if(!/^\d{6}$/.test(code)){
     showErr(L('أدخل كود صحيح مكوّن من 6 أرقام', 'Enter a valid 6-digit code'));
