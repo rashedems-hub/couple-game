@@ -243,7 +243,7 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
 
 .room-code-display{
   font-family:'Tajawal',sans-serif;
-  font-size:48px; font-weight:800; letter-spacing:8px; direction:ltr; color:var(--accent);
+  font-size:38px; font-weight:800; letter-spacing:4px; direction:ltr; color:var(--accent); white-space:nowrap;
   margin:14px auto 6px; padding:10px 18px; border-radius:18px; display:inline-block;
   background:var(--surface-strong); border:1px dashed var(--border-strong);
 }
@@ -622,7 +622,7 @@ a.link-btn{text-decoration:underline;}
       <label class="field-label">أنا</label>
       <div class="level-row" id="join-gender-row"></div>
       <label class="field-label">كود الغرفة</label>
-      <input type="text" id="join-code" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="off">
+      <input type="text" id="join-code" placeholder="XXXX XXXX" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase; letter-spacing:3px; direction:ltr;">
       <button class="btn btn-primary" onclick="joinRoom()">انضم الآن</button>
       <button class="btn btn-ghost" onclick="goTo('home')">رجوع</button>
       <p class="hint-text error-text hidden" id="join-error"></p>
@@ -1365,7 +1365,7 @@ function closeInfo(){ goTo(infoReturnTo === 'info' ? 'home' : infoReturnTo); }
 
 /* ---------------- nav ---------------- */
 async function copyRoomCode(){
-  const code = document.getElementById('waiting-code').textContent.trim();
+  const code = currentRoomCode || '';
   const btn = document.getElementById('copy-code-btn');
   try{
     await navigator.clipboard.writeText(code);
@@ -1617,8 +1617,23 @@ async function updateRoom(fn){
   }
 }
 
+// كود الغرفة: 8 حروف وأرقام عشوائية (تريليون احتمال تقريباً)، بدون الحروف اللي تتلخبط مثل 0 وO و1 وI.
+// الكود هو اللي يحمي الغرفة من الغرباء، فلازم يكون طويل وما ينخمّن، وينولّد بمولّد عشوائي آمن.
+const ROOM_CODE_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 function genCode(){
-  return String(Math.floor(100000 + Math.random()*900000));
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, b=> ROOM_CODE_CHARS[b % ROOM_CODE_CHARS.length]).join('');
+}
+function normalizeCode(raw){
+  return String(raw || '').toUpperCase().replace(/[\s-]/g, '');
+}
+// نقبل بعد الكود القديم (6 أرقام) عشان الغرف اللي انفتحت من نسخ التطبيق القديمة
+function isValidCode(code){
+  return /^[2-9A-HJ-NP-Z]{8}$/.test(code) || /^\d{6}$/.test(code);
+}
+function formatCode(code){
+  return code.length === 8 ? code.slice(0, 4) + ' ' + code.slice(4) : code;
 }
 
 /* ---------------- stats (عدّاد مجهول: أرقام بس، بدون أسماء أو محتوى) ---------------- */
@@ -1896,7 +1911,7 @@ async function shareInvite(){
   const code = currentRoomCode;
   if(!code) return;
   const url = inviteUrl(code);
-  const text = L(`تعال نلعب حلالي 💞\nافتح الرابط واضغط "انضم الآن"، الكود: ${code}`, `Come play Halalii with me 💞\nOpen the link and tap "Join now". Code: ${code}`);
+  const text = L(`تعال نلعب حلالي 💞\nافتح الرابط واضغط "انضم الآن"، الكود: ${formatCode(code)}`, `Come play Halalii with me 💞\nOpen the link and tap "Join now". Code: ${formatCode(code)}`);
   const note = document.getElementById('share-note');
   if(navigator.share){
     try{ await navigator.share({title:L('حلالي', 'Halalii'), text, url}); return; }
@@ -1914,10 +1929,11 @@ function openInviteLink(){
   const code = new URLSearchParams(location.search).get('join');
   if(!code) return;
   history.replaceState(null, '', location.pathname);
-  if(!/^\d{6}$/.test(code) || currentRoomCode === code) return;
+  const joinCode = normalizeCode(code);
+  if(!isValidCode(joinCode) || currentRoomCode === joinCode) return;
   if(currentRoomCode) return; // في لعبة ثانية الحين، ما نطلّعه منها
   localStorage.setItem('cg_entered', '1');
-  document.getElementById('join-code').value = code;
+  document.getElementById('join-code').value = formatCode(joinCode);
   goTo('join');
 }
 
@@ -3181,7 +3197,7 @@ async function createRoom(){
 function showWaiting(code){
   currentRoomCode = code;
   saveSession(code);
-  document.getElementById('waiting-code').textContent = code;
+  document.getElementById('waiting-code').textContent = formatCode(code);
   goTo('waiting');
   attachLive(code, (room)=>{
     if(room.guestId && room.players && room.players[room.guestId] && isVisible('waiting')){
@@ -3193,7 +3209,7 @@ function showWaiting(code){
 async function joinRoom(){
   await authReady;
   const name = document.getElementById('join-name').value.trim();
-  const code = document.getElementById('join-code').value.trim();
+  const code = normalizeCode(document.getElementById('join-code').value);
   const errEl = document.getElementById('join-error');
   const showErr = (msg)=>{ errEl.textContent = msg; errEl.classList.remove('hidden'); };
   errEl.classList.add('hidden');
@@ -3203,8 +3219,8 @@ async function joinRoom(){
     return;
   }
 
-  if(!/^\d{6}$/.test(code)){
-    showErr(L('أدخل كود صحيح مكوّن من 6 أرقام', 'Enter a valid 6-digit code'));
+  if(!isValidCode(code)){
+    showErr(L('أدخل كود الغرفة كامل: 8 حروف وأرقام', 'Enter the full room code: 8 letters and numbers'));
     return;
   }
   showErr(L('جاري البحث عن الغرفة...', 'Looking for the room...'));
@@ -3240,7 +3256,7 @@ async function joinRoom(){
     }
   }
   if(!room){
-    showErr(L('ما لقينا غرفة بهذا الكود. تأكد إن الكود مكتوب صح (6 أرقام)', 'No room found with this code. Make sure it\'s typed correctly (6 digits)'));
+    showErr(L('ما لقينا غرفة بهذا الكود. تأكد إن الكود مكتوب صح', 'No room found with this code. Make sure it\'s typed correctly'));
     return;
   }
   errEl.classList.add('hidden');
