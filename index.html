@@ -243,7 +243,7 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
 
 .room-code-display{
   font-family:'Tajawal',sans-serif;
-  font-size:40px; font-weight:800; letter-spacing:6px; direction:ltr; color:var(--accent);
+  font-size:38px; font-weight:800; letter-spacing:4px; direction:ltr; color:var(--accent); white-space:nowrap;
   margin:14px auto 6px; padding:10px 18px; border-radius:18px; display:inline-block;
   background:var(--surface-strong); border:1px dashed var(--border-strong);
 }
@@ -372,6 +372,9 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
 .btn-icon svg{width:20px; height:20px; flex:none;}
 .notice{width:100%; padding:12px 14px; border-radius:16px; background:var(--tag-bg); color:var(--text); font-size:13px; line-height:1.8; margin-top:12px;}
 .locked-icon{font-size:40px; margin-bottom:6px;}
+.paywall-features{list-style:none; padding:0; margin:6px 0 14px; text-align:start; font-size:14px; line-height:2; color:var(--text);}
+.paywall-legal{font-size:12px; line-height:1.8; color:var(--text-faint); margin-top:14px;}
+.paywall-legal a, .paywall-legal button{color:var(--accent); text-decoration:underline; background:none; border:0; padding:0; font:inherit; cursor:pointer;}
 .sub-row{display:flex; flex-direction:column; gap:6px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px; text-align:start;}
 .sub-row .who{font-weight:800; color:var(--text); font-size:14px; word-break:break-all;}
 .sub-row .status{font-size:12.5px; color:var(--text-dim);}
@@ -508,9 +511,9 @@ a.link-btn{text-decoration:underline;}
         <button type="submit" class="btn btn-primary">دخول</button>
         <button type="button" class="btn btn-gold" onclick="emailAuth('signup')">إنشاء حساب جديد</button>
       </form>
+      <p class="hint-text error-text hidden" id="welcome-error"></p>
       <p class="terms-note">بإنشاء حساب أو استخدام التطبيق أنت توافق على <button class="link-btn" onclick="openInfo('terms')">الشروط والأحكام</button>، وتقر إن التطبيق للأزواج المتزوجين فوق 18 سنة.</p>
       <button class="small-close" onclick="resetPassword()">نسيت كلمة المرور؟</button>
-      <p class="hint-text error-text hidden" id="welcome-error"></p>
       <div class="divider-word" id="social-divider">أو تابع بحساب</div>
       <button class="btn btn-google btn-icon" id="btn-google" onclick="signInWith('google')">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
@@ -581,7 +584,9 @@ a.link-btn{text-decoration:underline;}
 
       <label class="field-label">مستوى اللعبة</label>
       <div class="level-row" id="create-level-row"></div>
+      <p class="hint-text" id="create-level-hint"></p>
 
+      <p class="hint-text error-text hidden" id="create-error"></p>
       <button class="btn btn-primary" onclick="createRoom()">إنشاء الغرفة</button>
       <button class="btn btn-ghost" onclick="goTo('home')">رجوع</button>
     </div>
@@ -596,6 +601,7 @@ a.link-btn{text-decoration:underline;}
     <div class="card-panel">
       <p class="hint-text">أرسل الرابط لشريكك، أو عطه هذا الكود عشان ينضم للعبة</p>
       <div class="room-code-display" id="waiting-code">----</div>
+      <button class="btn btn-ghost btn-sm" id="copy-code-btn" style="flex:none; margin:4px auto 0; padding:8px 18px;" onclick="copyRoomCode()">📋 نسخ الكود</button>
       <button class="btn btn-gold" onclick="shareInvite()">📤 أرسل الرابط لشريكك</button>
       <p class="hint-text hidden" id="share-note"></p>
       <p class="hint-text"><span class="pulse-dot"></span> نبحث عن شريكك...</p>
@@ -616,7 +622,7 @@ a.link-btn{text-decoration:underline;}
       <label class="field-label">أنا</label>
       <div class="level-row" id="join-gender-row"></div>
       <label class="field-label">كود الغرفة</label>
-      <input type="text" id="join-code" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="off">
+      <input type="text" id="join-code" placeholder="XXXX XXXX" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase; letter-spacing:3px; direction:ltr;">
       <button class="btn btn-primary" onclick="joinRoom()">انضم الآن</button>
       <button class="btn btn-ghost" onclick="goTo('home')">رجوع</button>
       <p class="hint-text error-text hidden" id="join-error"></p>
@@ -752,6 +758,7 @@ a.link-btn{text-decoration:underline;}
     <div class="card-panel hidden" id="admin-locked">
       <div class="locked-icon">🔒</div>
       <p class="hint-text" id="admin-locked-text"></p>
+      <div id="admin-paywall" class="hidden"></div>
       <button class="btn btn-primary hidden" id="admin-locked-login" onclick="goTo('welcome')">سجّل دخولك</button>
       <button class="btn btn-ghost" onclick="goTo('home')">رجوع للرئيسية</button>
     </div>
@@ -800,9 +807,9 @@ function setLang(l){
 
 /* ---------------- content ---------------- */
 const LEVELS = [
-  {id:'light', name:'خفيف', flames:'🔥', name_en:'Light'},
-  {id:'warm', name:'دافئ', flames:'🔥🔥', name_en:'Warm'},
-  {id:'hot', name:'حماسي', flames:'🔥🔥🔥', name_en:'Spicy'}
+  {id:'light', name:'خفيف', flames:'🔥', name_en:'Light', desc:'أسئلة وتحديات لطيفة تكسر الجليد وتضحككم', desc_en:'Gentle questions and challenges that break the ice and make you laugh'},
+  {id:'warm', name:'دافئ', flames:'🔥🔥', name_en:'Warm', desc:'رومانسية أكثر، وأسئلة أعمق عن مشاعركم وذكرياتكم', desc_en:'More romantic, with deeper questions about your feelings and memories'},
+  {id:'hot', name:'حماسي', flames:'🔥🔥🔥', name_en:'Spicy', desc:'تحديات أجرأ وأكثر حماس للأزواج', desc_en:'Bolder, more exciting challenges for couples'}
 ];
 
 const GENDERS = [
@@ -1004,6 +1011,7 @@ const STATIC_EN = {
   'رسالة ثانية': 'Another message',
   'رجوع للرئيسية': 'Back to home',
   '→ رجوع': '← Back',
+  '📋 نسخ الكود': '📋 Copy code',
   'إدارة التحديات': 'Manage challenges',
   'سجّل دخولك': 'Sign in',
   'اختر المستوى': 'Choose a level',
@@ -1282,6 +1290,7 @@ const INFO_PAGES = {
         {title: '3. طبيعة المحتوى', text: 'التطبيق لعبة ترفيهية لتقوية العلاقة بين الزوجين، وبعض المستويات فيها محتوى رومانسي للمتزوجين. كل تحدي اختياري، ويقدر أي طرف يتخطاه في أي وقت.', title_en:'3. Nature of the content', text_en:'The app is an entertainment game to strengthen the bond between spouses, and some levels include romantic content for married couples. Every challenge is optional, and either partner can skip it at any time.'},
         {title: '4. المحتوى الديني والطبي', text: 'الآيات والأحاديث والمعلومات الصحية في التطبيق للتذكير والتثقيف العام، وليست فتوى ولا استشارة طبية. ارجعوا لأهل العلم أو للطبيب المختص عند الحاجة.', title_en:'4. Religious and medical content', text_en:'The verses, hadiths and health information in the app are for general reminder and awareness only. They are not a fatwa or medical advice. Consult scholars or a specialist doctor when needed.'},
         {title: '5. الحساب', text: 'أنت مسؤول عن حماية بيانات دخولك وعن أي استخدام يتم من حسابك. ويحق لنا إيقاف أي حساب يخالف هذي الشروط.', title_en:'5. Your account', text_en:'You are responsible for keeping your login details safe and for any use of your account. We may suspend any account that violates these terms.'},
+        {nativeOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل كتابة التحديات الخاصة، متاحة للمشتركين. الاشتراك يندفع عن طريق حسابك في App Store أو Google Play، ويظهر السعر والمدة قبل الدفع. يتجدد الاشتراك تلقائياً في نهاية كل فترة، إلا إذا ألغيته قبل نهايتها بـ 24 ساعة على الأقل من إعدادات الاشتراكات في جوالك، ويبقى فعّال لين نهاية الفترة المدفوعة.', title_en:'6. Paid subscription', text_en:'Some features, such as writing your own challenges, are available to subscribers. The subscription is paid through your App Store or Google Play account, and the price and period are shown before payment. It renews automatically at the end of each period unless you cancel it at least 24 hours before the period ends in your phone\'s subscription settings, and it stays active until the end of the paid period.'},
         {webOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل كتابة التحديات الخاصة، متاحة للمشتركين فقط. مدة الاشتراك وسعره يتم توضيحهما قبل الدفع، ويتفعّل الاشتراك بعد تأكيد الدفع.', title_en:'6. Paid subscription', text_en:'Some features, such as writing your own challenges, are available to subscribers only. The subscription period and price are shown before payment, and the subscription is activated once payment is confirmed.'},
         {title: '7. الاستخدام الممنوع', text: 'يُمنع استخدام التطبيق لأي غرض مخالف للأنظمة أو للآداب العامة، أو محاولة الوصول لبيانات المستخدمين الآخرين، أو تعطيل الخدمة.', title_en:'7. Prohibited use', text_en:'You may not use the app for any purpose that breaks the law or public morals, try to access other users’ data, or disrupt the service.'},
         {title: '8. البيانات اللي نجمعها', text: 'عند التسجيل: الإيميل والاسم (إن وُجد) وطريقة الدخول وتاريخ التسجيل. أثناء اللعب: الاسم اللي تكتبه وبيانات الغرفة وحالتها، وتنحذف الغرفة لما يطلع الطرفين. والتحديات الخاصة للمشترك محفوظة في حسابه ولا يطلع عليها غيره. ونجمع كذلك أرقام استخدام مجهولة (مثل عدد الغرف والتحديات المكتملة) بدون أسماء ولا محتوى.', title_en:'8. Data we collect', text_en:'When you sign up: your email, name (if provided), sign-in method and sign-up date. While playing: the name you enter and the room’s data and state; the room is deleted when both players leave. A subscriber’s private challenges are stored in their account and nobody else can see them. We also collect anonymous usage numbers (such as the number of rooms and completed challenges) without names or content.'},
@@ -1314,6 +1323,7 @@ function openInfo(key){
     }
     sec.items.forEach(item=>{
       if(item.webOnly && IS_NATIVE) return;
+      if(item.nativeOnly && !purchasesEnabled()) return;
       const card = document.createElement('div');
       card.className = 'info-card';
       if(item.title){
@@ -1354,6 +1364,23 @@ let infoReturnTo = 'home';
 function closeInfo(){ goTo(infoReturnTo === 'info' ? 'home' : infoReturnTo); }
 
 /* ---------------- nav ---------------- */
+async function copyRoomCode(){
+  const code = currentRoomCode || '';
+  const btn = document.getElementById('copy-code-btn');
+  try{
+    await navigator.clipboard.writeText(code);
+  }catch(e){
+    // متصفحات قديمة: ننسخ من خانة مخفية
+    const t = document.createElement('textarea');
+    t.value = code; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try{ document.execCommand('copy'); }catch(_){}
+    t.remove();
+  }
+  btn.textContent = L('✓ تم النسخ', '✓ Copied');
+  setTimeout(()=>{ btn.textContent = L('📋 نسخ الكود', '📋 Copy code'); }, 1800);
+}
+
 function goTo(name){
   document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
   document.getElementById('screen-'+name).classList.remove('hidden');
@@ -1375,8 +1402,10 @@ function renderLevelRow(container, selectedId, onPick){
 function pickCreateLevel(id){
   selectedCreateLevel = id;
   renderLevelRow(document.getElementById('create-level-row'), selectedCreateLevel, pickCreateLevel);
+  const lv = LEVELS.find(l=> l.id === id);
+  document.getElementById('create-level-hint').textContent = lv ? L(lv.desc, lv.desc_en) : '';
 }
-renderLevelRow(document.getElementById('create-level-row'), selectedCreateLevel, pickCreateLevel);
+pickCreateLevel(selectedCreateLevel);
 
 function renderGenderRows(){
   ['create-gender-row','join-gender-row'].forEach(rowId=>{
@@ -1441,6 +1470,44 @@ const FACEBOOK_ENABLED = false;
 const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const PUBLIC_URL = 'https://rashedems-hub.github.io/couple-game/';
 
+/* ---------------- اشتراكات المتجر (RevenueCat) ----------------
+   تشتغل في نسخة التطبيق بس، ولما تنحط مفاتيح RevenueCat العامة هنا (مفاتيح العميل، مو السرية).
+   الدفع يتأكد منه خادم RevenueCat، والـ webhook في functions/ يكتب subscribers/{uid}/until،
+   فقواعد الأمان تبقى هي اللي تقرر مين يقدر يحفظ تحدياته الخاصة. الخطوات في store/SUBSCRIPTIONS.md */
+const REVENUECAT_KEYS = { ios: '', android: '' };
+const PREMIUM_ENTITLEMENT = 'premium';
+const RC = IS_NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins.Purchases : null;
+function purchasesEnabled(){ return !!(RC && REVENUECAT_KEYS[window.Capacitor.getPlatform()]); }
+let purchasesReady = null;
+let purchasesUser = null;
+function initPurchases(){
+  if(!purchasesEnabled()) return Promise.resolve(false);
+  if(!purchasesReady){
+    purchasesReady = RC.configure({apiKey: REVENUECAT_KEYS[window.Capacitor.getPlatform()]})
+      .then(()=> true)
+      .catch(e=>{ console.warn('purchases configure failed', e); purchasesReady = null; return false; });
+  }
+  return purchasesReady;
+}
+// نربط مشتريات المتجر بحساب Firebase، عشان الاشتراك يمشي معه على أي جهاز
+async function syncPurchasesUser(){
+  if(!await initPurchases()) return false;
+  const uid = currentUser && !currentUser.isAnonymous ? currentUser.uid : null;
+  if(uid === purchasesUser) return true;
+  try{
+    if(uid) await RC.logIn({appUserID: uid});
+    else await RC.logOut();
+  }catch(e){
+    console.warn('purchases identify failed', e);
+    if(uid) return false;
+  }
+  purchasesUser = uid;
+  return true;
+}
+function hasPremium(customerInfo){
+  return !!(customerInfo && customerInfo.entitlements && customerInfo.entitlements.active && customerInfo.entitlements.active[PREMIUM_ENTITLEMENT]);
+}
+
 const auth = firebase.auth ? firebase.auth() : null;
 let currentUser = null;
 let IS_ADMIN = false;
@@ -1452,7 +1519,7 @@ function isGuest(){ return !currentUser || currentUser.isAnonymous; }
 // نسخة التطبيق: ما نعرض الاشتراك المدفوع (المتاجر تشترط الدفع عن طريقها)، فتعديل التحديات يظهر للمدير والمشتركين بس
 function applyStoreVisibility(){
   if(!IS_NATIVE) return;
-  document.getElementById('btn-admin-home').classList.toggle('hidden', !(IS_ADMIN || isSubscriber()));
+  document.getElementById('btn-admin-home').classList.toggle('hidden', !(IS_ADMIN || isSubscriber() || purchasesEnabled()));
 }
 
 async function loadRoles(){
@@ -1466,6 +1533,7 @@ async function loadRoles(){
   renderAccountBar();
   loadMyPoints();
   applyStoreVisibility();
+  syncPurchasesUser();
   if(IS_ADMIN) refreshUnreadBadge();
   else document.getElementById('admin-unread-badge').classList.add('hidden');
 }
@@ -1549,8 +1617,23 @@ async function updateRoom(fn){
   }
 }
 
+// كود الغرفة: 8 حروف وأرقام عشوائية (تريليون احتمال تقريباً)، بدون الحروف اللي تتلخبط مثل 0 وO و1 وI.
+// الكود هو اللي يحمي الغرفة من الغرباء، فلازم يكون طويل وما ينخمّن، وينولّد بمولّد عشوائي آمن.
+const ROOM_CODE_CHARS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 function genCode(){
-  return String(Math.floor(100000 + Math.random()*900000));
+  const bytes = new Uint8Array(8);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, b=> ROOM_CODE_CHARS[b % ROOM_CODE_CHARS.length]).join('');
+}
+function normalizeCode(raw){
+  return String(raw || '').toUpperCase().replace(/[\s-]/g, '');
+}
+// نقبل بعد الكود القديم (6 أرقام) عشان الغرف اللي انفتحت من نسخ التطبيق القديمة
+function isValidCode(code){
+  return /^[2-9A-HJ-NP-Z]{8}$/.test(code) || /^\d{6}$/.test(code);
+}
+function formatCode(code){
+  return code.length === 8 ? code.slice(0, 4) + ' ' + code.slice(4) : code;
 }
 
 /* ---------------- stats (عدّاد مجهول: أرقام بس، بدون أسماء أو محتوى) ---------------- */
@@ -1778,6 +1861,22 @@ if(IS_NATIVE){
   if(!FACEBOOK_ENABLED) document.getElementById('social-divider').classList.add('hidden');
 }
 applyStoreVisibility();
+
+// زر الرجوع في جوالات أندرويد: يرجع خطوة داخل التطبيق بدل ما يسكّره
+const CapApp = IS_NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins.App : null;
+function currentScreen(){
+  const el = document.querySelector('.screen:not(.hidden)');
+  return el ? el.id.replace('screen-', '') : '';
+}
+function handleBackButton(){
+  const screen = currentScreen();
+  if(!screen || screen === 'home' || screen === 'welcome'){ CapApp.minimizeApp(); return; }
+  if(screen === 'info'){ closeInfo(); return; }
+  if(screen === 'waiting'){ if(confirm(L('تبي تلغي الغرفة؟', 'Cancel this room?'))) leaveRoom(); return; }
+  if(screen === 'game'){ if(confirm(L('تبي تطلع من اللعبة؟', 'Leave the game?'))) leaveRoom(); return; }
+  goTo('home');
+}
+if(CapApp) CapApp.addListener('backButton', handleBackButton);
 // متصفحات داخل التطبيقات (إنستقرام، فيسبوك، سناب...) ما تسمح بالدخول بحساب Google
 if(/FBAN|FBAV|Instagram|Snapchat|Line\/|TikTok|musical_ly|Twitter/i.test(navigator.userAgent)){
   document.getElementById('inapp-notice').classList.remove('hidden');
@@ -1812,7 +1911,7 @@ async function shareInvite(){
   const code = currentRoomCode;
   if(!code) return;
   const url = inviteUrl(code);
-  const text = L(`تعال نلعب حلالي 💞\nافتح الرابط واضغط "انضم الآن"، الكود: ${code}`, `Come play Halalii with me 💞\nOpen the link and tap "Join now". Code: ${code}`);
+  const text = L(`تعال نلعب حلالي 💞\nافتح الرابط واضغط "انضم الآن"، الكود: ${formatCode(code)}`, `Come play Halalii with me 💞\nOpen the link and tap "Join now". Code: ${formatCode(code)}`);
   const note = document.getElementById('share-note');
   if(navigator.share){
     try{ await navigator.share({title:L('حلالي', 'Halalii'), text, url}); return; }
@@ -1830,10 +1929,11 @@ function openInviteLink(){
   const code = new URLSearchParams(location.search).get('join');
   if(!code) return;
   history.replaceState(null, '', location.pathname);
-  if(!/^\d{6}$/.test(code) || currentRoomCode === code) return;
+  const joinCode = normalizeCode(code);
+  if(!isValidCode(joinCode) || currentRoomCode === joinCode) return;
   if(currentRoomCode) return; // في لعبة ثانية الحين، ما نطلّعه منها
   localStorage.setItem('cg_entered', '1');
-  document.getElementById('join-code').value = code;
+  document.getElementById('join-code').value = formatCode(joinCode);
   goTo('join');
 }
 
@@ -1894,6 +1994,134 @@ async function persistEditDeck(){
   }
 }
 
+/* ---------------- شاشة الاشتراك (نسخة التطبيق) ---------------- */
+const PAYWALL_PERIODS = {
+  MONTHLY: ['شهري', 'Monthly'], ANNUAL: ['سنوي', 'Yearly'], SIX_MONTH: ['6 شهور', '6 months'],
+  THREE_MONTH: ['3 شهور', '3 months'], TWO_MONTH: ['شهرين', '2 months'], WEEKLY: ['أسبوعي', 'Weekly']
+};
+let paywallBusy = false;
+
+function paywallEl(tag, cls, text){
+  const el = document.createElement(tag);
+  if(cls) el.className = cls;
+  if(text != null) el.textContent = text;
+  return el;
+}
+
+async function renderPaywall(){
+  const box = document.getElementById('admin-paywall');
+  box.innerHTML = '';
+  box.classList.remove('hidden');
+  box.appendChild(paywallEl('h2', 'info-heading', L('اشتراك حلالي ⭐', 'Halalii subscription ⭐')));
+  const features = paywallEl('ul', 'paywall-features');
+  [
+    ['✍️ اكتب تحدياتك وأسئلتك الخاصة', '✍️ Write your own challenges and questions'],
+    ['✏️ عدّل البطاقات واحذف اللي ما يناسبكم', "✏️ Edit cards and remove the ones that don't suit you"],
+    ['🎮 تحدياتك تطلع في كل لعبة تبدأها أنت', '🎮 Your challenges appear in every game you start']
+  ].forEach(([ar, en])=> features.appendChild(paywallEl('li', '', L(ar, en))));
+  box.appendChild(features);
+  const status = paywallEl('p', 'hint-text', L('جاري تحميل الأسعار...', 'Loading prices...'));
+  box.appendChild(status);
+  const plans = paywallEl('div');
+  box.appendChild(plans);
+
+  let packages = [];
+  try{
+    if(!await syncPurchasesUser()) throw new Error('not identified');
+    const offerings = await RC.getOfferings();
+    packages = (offerings && offerings.current && offerings.current.availablePackages) || [];
+  }catch(e){ console.warn('offerings failed', e); }
+  if(!packages.length){
+    status.textContent = L('ما قدرنا نجيب الأسعار الحين. تأكد من الإنترنت وجرب مرة ثانية.', "We couldn't load the prices right now. Check your connection and try again.");
+    const retry = paywallEl('button', 'btn btn-ghost', L('حاول مرة ثانية', 'Try again'));
+    retry.onclick = renderPaywall;
+    plans.appendChild(retry);
+  } else {
+    status.textContent = '';
+    packages.forEach((pkg, i)=>{
+      const product = pkg.product || {};
+      const period = PAYWALL_PERIODS[pkg.packageType];
+      let label = (period ? L(period[0], period[1]) : (product.title || pkg.identifier)) + ' · ' + product.priceString;
+      if(product.introPrice && product.introPrice.price === 0) label += L(' · تجربة مجانية', ' · free trial');
+      const btn = paywallEl('button', 'btn ' + (i === 0 ? 'btn-primary' : 'btn-gold'), label);
+      btn.onclick = ()=> startPurchase(pkg, status);
+      plans.appendChild(btn);
+    });
+  }
+  const restore = paywallEl('button', 'btn btn-ghost', L('استعادة المشتريات', 'Restore purchases'));
+  restore.onclick = ()=> restorePurchases(status);
+  box.appendChild(restore);
+
+  const store = window.Capacitor.getPlatform() === 'ios' ? 'App Store' : 'Google Play';
+  const legal = paywallEl('p', 'paywall-legal', L(
+    `يندفع الاشتراك من حسابك في ${store}، ويتجدد تلقائياً بنفس السعر في نهاية كل فترة إلا إذا ألغيته قبل نهايتها بـ 24 ساعة على الأقل. تقدر تدير اشتراكك أو تلغيه من إعدادات حسابك في ${store}. `,
+    `Payment is charged to your ${store} account. The subscription renews automatically at the same price at the end of each period unless you cancel it at least 24 hours before the period ends. You can manage or cancel it in your ${store} account settings. `));
+  const terms = paywallEl('button', '', L('الشروط والأحكام', 'Terms of Use'));
+  terms.onclick = ()=> openInfo('terms');
+  const privacy = paywallEl('a', '', L('سياسة الخصوصية', 'Privacy Policy'));
+  privacy.href = PUBLIC_URL + 'privacy.html';
+  privacy.target = '_blank';
+  legal.appendChild(terms);
+  legal.appendChild(document.createTextNode(' · '));
+  legal.appendChild(privacy);
+  if(store === 'App Store'){
+    const eula = paywallEl('a', '', L('اتفاقية الترخيص (EULA)', 'License Agreement (EULA)'));
+    eula.href = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
+    eula.target = '_blank';
+    legal.appendChild(document.createTextNode(' · '));
+    legal.appendChild(eula);
+  }
+  box.appendChild(legal);
+}
+
+function isPurchaseCancelled(e){
+  return !!(e && (e.userCancelled || String(e.code) === '1'));
+}
+
+async function startPurchase(pkg, status){
+  if(paywallBusy) return;
+  paywallBusy = true;
+  status.textContent = L('جاري فتح الدفع...', 'Opening payment...');
+  try{
+    if(!await syncPurchasesUser()) throw new Error('not identified');
+    const result = await RC.purchasePackage({aPackage: pkg});
+    if(hasPremium(result && result.customerInfo)) await waitForSubscription(status);
+    else status.textContent = '';
+  }catch(e){
+    if(isPurchaseCancelled(e)) status.textContent = '';
+    else {
+      console.warn('purchase failed', e);
+      status.textContent = L('ما تم الدفع. جرب مرة ثانية، أو تواصل معنا إذا تكررت المشكلة.', "The payment didn't go through. Try again, or contact us if it keeps happening.");
+    }
+  }finally{ paywallBusy = false; }
+}
+
+async function restorePurchases(status){
+  if(paywallBusy) return;
+  paywallBusy = true;
+  status.textContent = L('جاري البحث عن اشتراكك...', 'Looking for your subscription...');
+  try{
+    if(!await syncPurchasesUser()) throw new Error('not identified');
+    const result = await RC.restorePurchases();
+    if(hasPremium(result && result.customerInfo)) await waitForSubscription(status);
+    else status.textContent = L('ما لقينا اشتراك فعّال مرتبط بحساب المتجر هذا.', "We couldn't find an active subscription for this store account.");
+  }catch(e){
+    console.warn('restore failed', e);
+    status.textContent = L('ما قدرنا نستعيد المشتريات الحين، جرب مرة ثانية.', "We couldn't restore purchases right now, please try again.");
+  }finally{ paywallBusy = false; }
+}
+
+// المتجر أكّد الدفع، وننتظر خادم RevenueCat يفعّل الاشتراك في قاعدة البيانات (عادةً ثواني)
+async function waitForSubscription(status){
+  status.textContent = L('تم الدفع ✓ جاري تفعيل اشتراكك...', 'Payment done ✓ Activating your subscription...');
+  for(let i = 0; i < 15; i++){
+    await loadRoles();
+    if(isSubscriber()){ openAdmin(); return; }
+    await new Promise(r=> setTimeout(r, 2000));
+  }
+  status.textContent = L('تم الدفع ✓ اشتراكك بيتفعّل خلال دقائق. ارجع لهالصفحة بعد شوي، وإذا ما تفعّل تواصل معنا.', "Payment done ✓ Your subscription will be active within a few minutes. Come back to this page shortly, and contact us if it isn't.");
+}
+
 /* ---------------- admin ---------------- */
 const CARD_TYPES = ['سؤال','تحدي'];
 let adminLevel = 'light';
@@ -1916,7 +2144,17 @@ async function openAdmin(){
     subtitle.textContent = '';
     const lockedText = document.getElementById('admin-locked-text');
     const loginBtn = document.getElementById('admin-locked-login');
-    if(isGuest()){
+    document.getElementById('admin-paywall').classList.add('hidden');
+    if(purchasesEnabled()){
+      if(isGuest()){
+        lockedText.textContent = L('كتابة تحدياتك الخاصة ميزة للمشتركين. سجّل دخولك أول، عشان يكون اشتراكك محفوظ في حسابك ويشتغل على أي جهاز.', 'Writing your own challenges is a subscriber feature. Sign in first, so your subscription is saved to your account and works on any device.');
+        loginBtn.classList.remove('hidden');
+      } else {
+        lockedText.textContent = '';
+        loginBtn.classList.add('hidden');
+        renderPaywall();
+      }
+    } else if(isGuest()){
       lockedText.textContent = L('تعديل التحديات وإضافة تحدياتك الخاصة ميزة للمشتركين. سجّل دخولك أول، وبعدها تقدر تشترك.', 'Editing challenges and adding your own is a subscriber feature. Sign in first, then you can subscribe.');
       loginBtn.classList.remove('hidden');
     } else {
@@ -2907,7 +3145,16 @@ async function resetMyDeck(){
 /* ---------------- create / join ---------------- */
 async function createRoom(){
   await authReady;
-  const name = document.getElementById('create-name').value.trim() || L('أنا', 'Me');
+  const nameInput = document.getElementById('create-name');
+  const name = nameInput.value.trim();
+  const createErr = document.getElementById('create-error');
+  if(!name){
+    createErr.textContent = L('اكتب اسمك عشان يعرف شريكك إنها غرفتك', 'Enter your name so your partner knows it\'s your room');
+    createErr.classList.remove('hidden');
+    nameInput.focus();
+    return;
+  }
+  createErr.classList.add('hidden');
   const myDeck = await deckForNewRoom();
   const deck = {};
   LEVELS.forEach(lv=>{ deck[lv.id] = myDeck[lv.id] || {}; });
@@ -2950,7 +3197,7 @@ async function createRoom(){
 function showWaiting(code){
   currentRoomCode = code;
   saveSession(code);
-  document.getElementById('waiting-code').textContent = code;
+  document.getElementById('waiting-code').textContent = formatCode(code);
   goTo('waiting');
   attachLive(code, (room)=>{
     if(room.guestId && room.players && room.players[room.guestId] && isVisible('waiting')){
@@ -2961,14 +3208,19 @@ function showWaiting(code){
 
 async function joinRoom(){
   await authReady;
-  const name = document.getElementById('join-name').value.trim() || L('أنا', 'Me');
-  const code = document.getElementById('join-code').value.trim();
+  const name = document.getElementById('join-name').value.trim();
+  const code = normalizeCode(document.getElementById('join-code').value);
   const errEl = document.getElementById('join-error');
   const showErr = (msg)=>{ errEl.textContent = msg; errEl.classList.remove('hidden'); };
   errEl.classList.add('hidden');
+  if(!name){
+    showErr(L('اكتب اسمك عشان يعرف شريكك إنك انضميت', 'Enter your name so your partner knows you joined'));
+    document.getElementById('join-name').focus();
+    return;
+  }
 
-  if(!/^\d{6}$/.test(code)){
-    showErr(L('أدخل كود صحيح مكوّن من 6 أرقام', 'Enter a valid 6-digit code'));
+  if(!isValidCode(code)){
+    showErr(L('أدخل كود الغرفة كامل: 8 حروف وأرقام', 'Enter the full room code: 8 letters and numbers'));
     return;
   }
   showErr(L('جاري البحث عن الغرفة...', 'Looking for the room...'));
@@ -3004,7 +3256,7 @@ async function joinRoom(){
     }
   }
   if(!room){
-    showErr(L('ما لقينا غرفة بهذا الكود. تأكد إن الكود مكتوب صح (6 أرقام)', 'No room found with this code. Make sure it\'s typed correctly (6 digits)'));
+    showErr(L('ما لقينا غرفة بهذا الكود. تأكد إن الكود مكتوب صح', 'No room found with this code. Make sure it\'s typed correctly'));
     return;
   }
   errEl.classList.add('hidden');
