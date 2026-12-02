@@ -4,6 +4,7 @@
   "private": true,
   "description": "حلالي — iOS and Android apps built with Capacitor",
   "scripts": {
+    "check": "node scripts/check-web.mjs",
     "build": "node scripts/build-www.mjs",
     "ios:sync": "npm run build && npx cap sync ios",
     "ios:open": "npx cap open ios",
