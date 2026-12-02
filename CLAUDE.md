@@ -41,7 +41,7 @@ There is no bundler, framework or test suite. To try the game, serve the repo ro
 ## Releases
 
 All store builds run from GitHub Actions by hand ("Run workflow"):
-`Android app` (signed .aab → GitHub release), `iOS app` (→ TestFlight), `iOS screenshots` (fastlane deliver).
+`Android app` (signed .aab → GitHub release, and uploaded to the chosen Play track when `PLAY_SERVICE_ACCOUNT_JSON` is set), `iOS app` (→ TestFlight), `iOS screenshots` (fastlane deliver).
 `Checks` (`.github/workflows/ci.yml`) runs automatically on PRs: `npm run check` plus an Android debug build.
 
 The service worker cache name (`CACHE_NAME` in `service-worker.js`) is fixed, so bump it
