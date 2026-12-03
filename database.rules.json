@@ -13,7 +13,7 @@
       ".read": "auth != null && ((auth.uid === '3IMTePhIFeZo5nOHwDues02yN0y2' || auth.uid === 'HuzxWxVWcbRIdkvXVs6bYi6C4F83') || root.child('admins').child(auth.uid).exists())",
       "$day": {
         "$metric": {
-          ".write": "auth != null && $day.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && $metric.matches(/^(devices|signups|roomsCreated|roomsJoined|cardsDrawn|cardsDone|skips|engagedGames|drawn_(light|warm|hot))$/)",
+          ".write": "auth != null && $day.matches(/^\\d{4}-\\d{2}-\\d{2}$/) && $metric.matches(/^(devices|signups|roomsCreated|roomsJoined|cardsDrawn|cardsDone|skips|engagedGames|trialCards|drawn_(light|warm|hot))$/)",
           ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 1)"
         }
       }
@@ -75,6 +75,24 @@
         "lastAt": {".validate": "newData.isNumber()"},
         "lastTs": {".validate": "newData.isNumber()"},
         "hidden": {".validate": "newData.isBoolean()"},
+        "$other": {".validate": false}
+      }
+    },
+    "userTrial": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "startedAt": {
+          ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous' && !data.exists() && newData.val() === now"
+        },
+        "cards": {
+          "$slot": {
+            ".write": "auth != null && auth.uid === $uid && $slot.matches(/^c[12]$/) && (!newData.exists() || (newData.parent().parent().child('startedAt').exists() && now - newData.parent().parent().child('startedAt').val() < 86400000))",
+            ".validate": "newData.hasChildren(['text', 'level']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 300 && newData.child('level').isString() && newData.child('level').val().matches(/^(light|warm|hot)$/)",
+            "text": {".validate": true},
+            "level": {".validate": true},
+            "$other": {".validate": false}
+          }
+        },
         "$other": {".validate": false}
       }
     },

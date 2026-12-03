@@ -812,6 +812,7 @@ input[type=date], input[type=number]{width:100%; padding:14px 16px; margin-top:1
       <div class="locked-icon">🔒</div>
       <p class="hint-text" id="admin-locked-text"></p>
       <div id="admin-paywall" class="hidden"></div>
+      <div id="admin-trial" class="hidden" style="width:100%;"></div>
       <button class="btn btn-primary hidden" id="admin-locked-login" onclick="goTo('welcome')">سجّل دخولك</button>
       <button class="btn btn-ghost" onclick="goTo('home')">رجوع للرئيسية</button>
     </div>
@@ -1356,7 +1357,7 @@ const INFO_PAGES = {
         {nativeOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل كتابة التحديات الخاصة، متاحة للمشتركين. الاشتراك يندفع عن طريق حسابك في App Store أو Google Play، ويظهر السعر والمدة قبل الدفع. يتجدد الاشتراك تلقائياً في نهاية كل فترة، إلا إذا ألغيته قبل نهايتها بـ 24 ساعة على الأقل من إعدادات الاشتراكات في جوالك، ويبقى فعّال لين نهاية الفترة المدفوعة.', title_en:'6. Paid subscription', text_en:'Some features, such as writing your own challenges, are available to subscribers. The subscription is paid through your App Store or Google Play account, and the price and period are shown before payment. It renews automatically at the end of each period unless you cancel it at least 24 hours before the period ends in your phone\'s subscription settings, and it stays active until the end of the paid period.'},
         {webOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل كتابة التحديات الخاصة، متاحة للمشتركين فقط. مدة الاشتراك وسعره يتم توضيحهما قبل الدفع، ويتفعّل الاشتراك بعد تأكيد الدفع.', title_en:'6. Paid subscription', text_en:'Some features, such as writing your own challenges, are available to subscribers only. The subscription period and price are shown before payment, and the subscription is activated once payment is confirmed.'},
         {title: '7. الاستخدام الممنوع', text: 'يُمنع استخدام التطبيق لأي غرض مخالف للأنظمة أو للآداب العامة، أو محاولة الوصول لبيانات المستخدمين الآخرين، أو تعطيل الخدمة.', title_en:'7. Prohibited use', text_en:'You may not use the app for any purpose that breaks the law or public morals, try to access other users’ data, or disrupt the service.'},
-        {title: '8. البيانات اللي نجمعها', text: 'عند التسجيل: الإيميل والاسم (إن وُجد) وطريقة الدخول وتاريخ التسجيل. أثناء اللعب: الاسم اللي تكتبه وبيانات الغرفة وحالتها، وتنحذف الغرفة لما يطلع الطرفين. والتحديات الخاصة للمشترك محفوظة في حسابه ولا يطلع عليها غيره. ونجمع كذلك أرقام استخدام مجهولة (مثل عدد الغرف والتحديات المكتملة) بدون أسماء ولا محتوى.', title_en:'8. Data we collect', text_en:'When you sign up: your email, name (if provided), sign-in method and sign-up date. While playing: the name you enter and the room’s data and state; the room is deleted when both players leave. A subscriber’s private challenges are stored in their account and nobody else can see them. We also collect anonymous usage numbers (such as the number of rooms and completed challenges) without names or content.'},
+        {title: '8. البيانات اللي نجمعها', text: 'عند التسجيل: الإيميل والاسم (إن وُجد) وطريقة الدخول وتاريخ التسجيل. أثناء اللعب: الاسم اللي تكتبه وبيانات الغرفة وحالتها، وتنحذف الغرفة لما يطلع الطرفين. والتحديات الخاصة للمشترك محفوظة في حسابه ولا يطلع عليها غيره، وبطاقات التجربة المجانية تنحذف تلقائياً بعد 24 ساعة. ونجمع كذلك أرقام استخدام مجهولة (مثل عدد الغرف والتحديات المكتملة) بدون أسماء ولا محتوى.', title_en:'8. Data we collect', text_en:'When you sign up: your email, name (if provided), sign-in method and sign-up date. While playing: the name you enter and the room’s data and state; the room is deleted when both players leave. A subscriber’s private challenges are stored in their account and nobody else can see them, and free-trial cards are deleted automatically after 24 hours. We also collect anonymous usage numbers (such as the number of rooms and completed challenges) without names or content.'},
         {title: '9. كيف نستخدم البيانات ونحميها', text: 'نستخدم البيانات لتشغيل اللعبة وإدارة الاشتراكات وتحسين التطبيق فقط، ولا نبيعها لأي طرف. البيانات محفوظة في خدمات Google Firebase، ومحمية بقواعد تمنع أي مستخدم من الوصول لبيانات غيره.', title_en:'9. How we use and protect data', text_en:'We use data only to run the game, manage subscriptions and improve the app, and we never sell it to anyone. Data is stored in Google Firebase and protected by rules that stop any user from accessing anyone else’s data.'},
         {title: '10. حذف الحساب', text: 'تقدر تحذف حسابك وبياناتك (نقاطك وتحدياتك الخاصة وبيانات حسابك) في أي وقت من زر "حذف حسابي وبياناتي" أسفل هذي الصفحة وأنت مسجّل دخول، أو تطلب الحذف بالتواصل معنا.', title_en:'10. Deleting your account', text_en:'You can delete your account and data (your points, private challenges and account details) at any time with the “Delete my account and data” button at the bottom of this page while signed in, or by contacting us.'},
         {title: '11. إخلاء المسؤولية', text: 'التطبيق مقدّم "كما هو"، ولا نضمن خلوه من الأعطال أو توفره بشكل دائم، ولا نتحمل مسؤولية أي ضرر ناتج عن سوء استخدامه.', title_en:'11. Disclaimer', text_en:'The app is provided “as is”. We do not guarantee it will be free of errors or always available, and we are not responsible for any harm caused by misuse.'},
@@ -1776,8 +1777,10 @@ function isGuest(){ return !currentUser || currentUser.isAnonymous; }
 
 // نسخة التطبيق: ما نعرض الاشتراك المدفوع (المتاجر تشترط الدفع عن طريقها)، فتعديل التحديات يظهر للمدير والمشتركين بس
 function applyStoreVisibility(){
-  if(!IS_NATIVE) return;
-  document.getElementById('btn-admin-home').classList.toggle('hidden', !(IS_ADMIN || isSubscriber() || purchasesEnabled()));
+  const btn = document.getElementById('btn-admin-home');
+  // المدير يشوف إدارة التحديات، والباقي يشوفون بطاقاتهم الخاصة (والتجربة المجانية)
+  if(btn.firstChild && btn.firstChild.nodeType === 3) btn.firstChild.textContent = IS_ADMIN ? L('⚙️ إدارة التحديات', '⚙️ Manage challenges') : L('✍️ بطاقاتي الخاصة', '✍️ My own cards');
+  btn.classList.remove('hidden');
 }
 
 async function loadRoles(){
@@ -1788,6 +1791,7 @@ async function loadRoles(){
   }catch(e){ IS_ADMIN = false; }
   SUB_UNTIL = 0;
   try{ SUB_UNTIL = (await db.ref('subscribers/' + REAL_ID + '/until').once('value')).val() || 0; }catch(e){}
+  await loadTrial();
   renderAccountBar();
   loadMyPoints();
   applyStoreVisibility();
@@ -2049,7 +2053,7 @@ async function deleteAccount(){
   const user = currentUser;
   const uid = user.uid;
   if(currentRoomCode) await leaveRoom();
-  await Promise.allSettled(['leaderboard', 'userDecks', 'users'].map(n=> db.ref(n + '/' + uid).remove()));
+  await Promise.allSettled(['leaderboard', 'userDecks', 'users'].map(n=> db.ref(n + '/' + uid).remove()).concat(['c1', 'c2'].map(k=> db.ref(`userTrial/${uid}/cards/${k}`).remove())));
   try{
     await user.delete(); // بعدها يدخل تلقائياً كزائر جديد
   }catch(e){
@@ -2221,6 +2225,15 @@ async function loadOfficialDeck(){
 // التحديات اللي تنسخ للغرفة الجديدة: المشترك ياخذ نسخته الخاصة لو عنده، والباقي الرسمية
 async function deckForNewRoom(){
   await authReady;
+  const trial = trialActive() ? Object.values(TRIAL.cards || {}) : [];
+  if(trial.length && !isSubscriber() && !IS_ADMIN){
+    const deck = await loadOfficialDeck();
+    trial.forEach((c, i)=>{
+      deck[c.level] = deck[c.level] || {};
+      deck[c.level]['trial' + i] = {type:'تحدي', text:c.text, prio:true};
+    });
+    return deck;
+  }
   if(isSubscriber() && !IS_ADMIN){
     try{
       const snap = await db.ref('userDecks/' + REAL_ID).once('value');
@@ -2403,6 +2416,18 @@ async function openAdmin(){
     const lockedText = document.getElementById('admin-locked-text');
     const loginBtn = document.getElementById('admin-locked-login');
     document.getElementById('admin-paywall').classList.add('hidden');
+    const trialBox = document.getElementById('admin-trial');
+    trialBox.classList.add('hidden');
+    document.querySelector('#admin-locked .locked-icon').textContent = isGuest() || trialUsedUp() ? '🔒' : '🎁';
+    if(!isGuest() && !trialUsedUp()){
+      title.textContent = L('بطاقاتي الخاصة', 'My own cards');
+      lockedText.textContent = '';
+      loginBtn.classList.add('hidden');
+      renderTrial();
+      locked.classList.remove('hidden');
+      return;
+    }
+    if(!isGuest()) lockedText.textContent = '';
     if(purchasesEnabled()){
       if(isGuest()){
         lockedText.textContent = L('كتابة تحدياتك الخاصة ميزة للمشتركين. سجّل دخولك أول، عشان يكون اشتراكك محفوظ في حسابك ويشتغل على أي جهاز.', 'Writing your own challenges is a subscriber feature. Sign in first, so your subscription is saved to your account and works on any device.');
@@ -2413,10 +2438,14 @@ async function openAdmin(){
         renderPaywall();
       }
     } else if(isGuest()){
-      lockedText.textContent = L('تعديل التحديات وإضافة تحدياتك الخاصة ميزة للمشتركين. سجّل دخولك أول، وبعدها تقدر تشترك.', 'Editing challenges and adding your own is a subscriber feature. Sign in first, then you can subscribe.');
+      lockedText.textContent = L('🎁 جرّب مجاناً: سجّل دخولك، وأضف بطاقتين خاصة فيك تطلب فيها اللي تبيه من شريكك، وتشتغل في ألعابك لمدة 24 ساعة.', '🎁 Try it free: sign in and add two cards of your own with anything you want to ask your partner. They play in your games for 24 hours.');
       loginBtn.classList.remove('hidden');
+    } else if(IS_NATIVE){
+      // داخل التطبيق ما نعرض طريقة دفع غير دفع المتجر
+      lockedText.textContent = L('🔒 استخدمت تجربتك المجانية. قريباً تقدر تضيف بطاقات أكثر بلا حدود.', '🔒 You have used your free trial. Soon you will be able to add unlimited cards.');
+      loginBtn.classList.add('hidden');
     } else {
-      lockedText.textContent = L(`تعديل التحديات وإضافة تحدياتك الخاصة ميزة للمشتركين. لتفعيل الاشتراك تواصل مع الإدارة وأرسل لهم إيميلك: ${currentUser.email || ''}`, `Editing challenges and adding your own is a subscriber feature. To subscribe, contact us and send your email: ${currentUser.email || ''}`);
+      lockedText.textContent = L(`🔒 استخدمت تجربتك المجانية. اشترك عشان تضيف بطاقات بلا حدود وتعدّل بطاقات اللعبة كلها. لتفعيل الاشتراك تواصل معنا وأرسل إيميلك: ${currentUser.email || ''}`, `🔒 You have used your free trial. Subscribe to add unlimited cards and edit every card in the game. To subscribe, contact us with your email: ${currentUser.email || ''}`);
       loginBtn.classList.add('hidden');
     }
     locked.classList.remove('hidden');
@@ -3465,6 +3494,84 @@ async function deleteFeedback(key){
   }catch(e){ alert(L('صار خلل بالحذف، جرب مرة ثانية', "Couldn't delete it, please try again")); }
 }
 
+/* ---------------- التجربة المجانية: بطاقتين خاصة لمدة 24 ساعة، مرة وحدة لكل حساب ---------------- */
+// البطاقات تنحذف بعد 24 ساعة، ويبقى في الحساب وقت بدء التجربة بس عشان ما تتكرر. قواعد الأمان تمنع إعادتها.
+const TRIAL_MS = 24 * 3600000;
+let TRIAL = null;
+async function loadTrial(){
+  TRIAL = null;
+  if(isGuest()) return;
+  try{ TRIAL = (await db.ref('userTrial/' + REAL_ID).once('value')).val(); }catch(e){ console.warn('trial read failed', e); }
+  if(TRIAL && TRIAL.startedAt && !trialActive() && TRIAL.cards){
+    ['c1', 'c2'].forEach(k=> db.ref(`userTrial/${REAL_ID}/cards/${k}`).remove().catch(()=>{}));
+    TRIAL.cards = null;
+  }
+}
+function trialActive(){ return !!(TRIAL && TRIAL.startedAt && Date.now() - TRIAL.startedAt < TRIAL_MS); }
+function trialUsedUp(){ return !!(TRIAL && TRIAL.startedAt && !trialActive()); }
+let trialLevel = 'warm';
+function renderTrial(){
+  const box = document.getElementById('admin-trial');
+  box.innerHTML = '';
+  box.classList.remove('hidden');
+  const cards = (TRIAL && TRIAL.cards) || {};
+  const slots = ['c1', 'c2'].filter(k=> !cards[k]);
+  if(!trialActive()){
+    box.appendChild(el('div', 'mini-text', L('🎁 جرّب مجاناً', '🎁 Try it free')));
+    box.appendChild(el('p', 'hint-text', L('اكتب بطاقتين من عندك، تطلب فيها اللي تبيه من شريكك: رومانسي أو جريء أو مضحك. تطلع لكم في ألعابك لمدة 24 ساعة. التجربة مرة وحدة بس لكل حساب.', 'Write two cards of your own asking your partner for anything you like: romantic, bold or funny. They show up in your games for 24 hours. The trial is once per account.')));
+  } else {
+    const left = TRIAL_MS - (Date.now() - TRIAL.startedAt);
+    const h = Math.max(1, Math.ceil(left / 3600000));
+    box.appendChild(el('div', 'mini-text', L('🎁 تجربتك المجانية فعّالة', '🎁 Your free trial is on')));
+    box.appendChild(el('p', 'hint-text', L(`باقي تقريباً ${h} ساعة، وبعدها تنحذف البطاقات. ابدأ لعبة جديدة وبتطلع بطاقاتك أول ما تسحبون بطاقة من مستواها.`, `About ${h} hours left, then the cards are removed. Start a new game and your cards come up first when you draw at their level.`)));
+    Object.values(cards).forEach(c=>{
+      const row = el('div', 'calc-cycle');
+      row.style.marginTop = '10px';
+      const lv = levelInfo(c.level);
+      row.appendChild(el('div', 'h', `${lv.flames} ${L(lv.name, lv.name_en)}`));
+      row.appendChild(el('div', '', c.text));
+      box.appendChild(row);
+    });
+  }
+  if(!slots.length) return;
+  box.appendChild(el('label', 'field-label', L(`البطاقة ${3 - slots.length} من 2: المستوى`, `Card ${3 - slots.length} of 2: level`)));
+  const lvRow = el('div', 'level-row');
+  box.appendChild(lvRow);
+  renderLevelRow(lvRow, trialLevel, id=>{ trialLevel = id; renderTrial(); });
+  const ta = document.createElement('textarea');
+  ta.maxLength = 300;
+  ta.placeholder = L('مثلاً: اطلب من شريكك يسوي لك شي تحبه 😉', 'For example: ask your partner to do something you love 😉');
+  box.appendChild(ta);
+  const err = el('p', 'hint-text error-text hidden');
+  box.appendChild(err);
+  const btn = el('button', 'btn btn-gold', trialActive() ? L('➕ أضف البطاقة الثانية', '➕ Add the second card') : L('🎁 أضف البطاقة وابدأ التجربة', '🎁 Add the card and start the trial'));
+  btn.onclick = async ()=>{
+    const text = ta.value.trim();
+    err.classList.add('hidden');
+    if(text.length < 3){ err.textContent = L('اكتب نص البطاقة أول', 'Write the card text first'); err.classList.remove('hidden'); return; }
+    if(!trialActive() && !confirm(L('بتبدأ تجربتك المجانية الحين، ومدتها 24 ساعة ومرة وحدة بس. نكمل؟', 'Your one-time 24-hour free trial starts now. Continue?'))) return;
+    btn.disabled = true;
+    try{
+      const card = {text: text.slice(0, 300), level: trialLevel};
+      if(!trialActive()){
+        await db.ref('userTrial/' + REAL_ID).update({startedAt: firebase.database.ServerValue.TIMESTAMP, ['cards/' + slots[0]]: card});
+      } else {
+        await db.ref(`userTrial/${REAL_ID}/cards/${slots[0]}`).set(card);
+      }
+      await loadTrial();
+      if(TRIAL && !TRIAL.startedAt) TRIAL.startedAt = Date.now();
+      track('trialCards');
+      renderTrial();
+    }catch(e){
+      console.error('trial save failed', e);
+      err.textContent = L('ما قدرنا نحفظ البطاقة. يمكن انتهت تجربتك، أو جرب مرة ثانية.', "Couldn't save the card. Your trial may have ended, or try again.");
+      err.classList.remove('hidden');
+      btn.disabled = false;
+    }
+  };
+  box.appendChild(btn);
+}
+
 /* ---------------- إحصائيات المدير ---------------- */
 function providerName(p){ return p.includes('google') ? 'Google' : p.includes('apple') ? 'Apple' : p.includes('facebook') ? 'Facebook' : L('إيميل', 'Email'); }
 async function loadAdminStats(){
@@ -4110,6 +4217,9 @@ function pickCard(room){
   let used = (room.usedIds[room.level] || []).filter(k=>deck[k]);
   let available = keys.filter(k=>!used.includes(k));
   if(available.length === 0){ used = []; available = keys; }
+  // بطاقات التجربة المجانية تطلع أول
+  const prio = available.filter(k=> deck[k].prio);
+  if(prio.length) available = prio;
   const key = available[Math.floor(Math.random()*available.length)];
   used.push(key);
   room.usedIds[room.level] = used;
