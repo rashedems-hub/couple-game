@@ -383,6 +383,26 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
 /* mini games */
 .mode-row{margin:0 0 14px; display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 .mode-row .level-opt{padding:10px 4px;}
+.mode-row .level-opt:last-child:nth-child(odd){grid-column:1 / -1;}
+/* إيش طلع لي؟ */
+.guess-cats{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; width:100%;}
+.guess-cats .level-opt{flex:0 0 auto; padding:7px 12px; min-width:0; background:var(--tag-bg); border:1px solid transparent; color:var(--card-ink); opacity:1;}
+.guess-cats .level-opt .level-name{color:var(--card-ink); font-size:13.5px;}
+.guess-cats .level-opt.active{border-color:var(--tag-ink); box-shadow:0 0 0 2px var(--tag-ink) inset;}
+.guess-cats .level-opt.active .level-name{color:var(--tag-ink); font-weight:900;}
+.guess-timer{--p:100; width:92px; height:92px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; position:relative;
+  background:conic-gradient(var(--tag-ink) calc(var(--p) * 1%), var(--tag-bg) 0);}
+.guess-timer::after{content:''; position:absolute; inset:8px; border-radius:50%; background:var(--card-1);}
+.guess-timer span{position:relative; z-index:1; font-size:34px; font-weight:900; font-variant-numeric:tabular-nums;}
+.guess-timer.low span{color:var(--danger);}
+.guess-pic{width:210px; height:210px; max-width:70vw; max-height:70vw; border-radius:28px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(160deg, #fbe9ec, #f3d3db); box-shadow:0 14px 34px -14px rgba(0,0,0,0.5);}
+.guess-pic img{width:78%; height:78%; object-fit:contain;}
+.guess-pic.q{background:transparent; border:2px dashed var(--tag-ink); box-shadow:none; font-size:96px; font-weight:900; color:var(--tag-ink);}
+.guess-word{font-family:var(--title-font); font-size:32px; font-weight:900;}
+.guess-score{display:flex; gap:8px; width:100%; margin-top:4px;}
+.guess-score div{flex:1; border-radius:14px; padding:8px; background:var(--tag-bg); font-size:13px; font-weight:700;}
+.guess-score b{display:block; font-size:22px;}
 .mini-card{width:100%; min-height:200px; border-radius:26px; padding:24px 20px; margin-bottom:6px;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center;
   background:radial-gradient(circle at 100% 0%, var(--tag-bg), transparent 45%), linear-gradient(160deg, var(--card-1), var(--card-2));
@@ -1206,6 +1226,9 @@ function playRoomSounds(room){
   if(now.miniTs && now.miniTs !== prev.miniTs){
     sfx(wheel ? 'spin' : 'flip');
     if(wheel && now.status === 'done') setTimeout(()=> sfx('done'), WHEEL_SPIN_MS);
+  } else if(room.mini && room.mini.kind === 'guess' && now.status !== prev.status){
+    if(now.status === 'got') sfx('done');
+    else if(now.status === 'timeout') sfx('skip');
   } else if(wheel && now.status !== prev.status){
     if(now.status === 'done') sfx('done');
     else if(now.status === 'skipped') sfx('skip');
@@ -2372,7 +2395,8 @@ const MODES = [
   {id:'cards', name:'🎴 تحديات', name_en:'🎴 Cards'},
   {id:'know', name:'💭 كم تعرفني؟', name_en:'💭 Know Me?'},
   {id:'wyr', name:'🤔 لو خيّروك', name_en:'🤔 Would You Rather'},
-  {id:'wheel', name:'🎡 عجلة الحظ', name_en:'🎡 Lucky Wheel'}
+  {id:'wheel', name:'🎡 عجلة الحظ', name_en:'🎡 Lucky Wheel'},
+  {id:'guess', name:'🎭 إيش طلع لي؟', name_en:'🎭 What Did I Get?'}
 ];
 const KNOW_POINTS = 10;
 const WYR_POINTS = 5;
@@ -2457,6 +2481,7 @@ async function knowGuess(i){
   });
 }
 async function knowNext(){
+  countFinishedRound();
   await updateRoom(r=>{
     if(!r.mini || !r.mini.revealed) return false;
     r.turn = otherId(r, r.mini.subject) || r.turn;
@@ -2664,6 +2689,7 @@ async function wheelSkip(){
   });
 }
 async function wheelNext(){
+  countFinishedRound();
   await updateRoom(r=>{
     const m = r.mini;
     if(!m || m.kind !== 'wheel' || m.status === 'pending') return false;
@@ -2754,6 +2780,260 @@ function renderWheel(room, stage, banner){
     card.appendChild(el('div', 'mini-hint', L('بدون نقاط هالمرة', 'No points this time')));
   }
   stage.appendChild(miniButton(L('التالي ⬅️', 'Next ➡️'), 'btn-primary', wheelNext));
+}
+
+/* ----- طلب تقييم التطبيق (نافذة آبل وجوجل الرسمية) ----- */
+// نطلبه بعد لحظة حلوة (خلصوا لعب)، مرة كل 30 يوم كحد أقصى، والنظام نفسه يحدد إذا يطلع أو لا
+function maybeAskReview(){
+  const R = IS_NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins.InAppReview : null;
+  if(!R) return;
+  try{
+    const last = Number(localStorage.getItem('cg_review_at') || 0);
+    if(Date.now() - last < 30 * 86400000) return;
+    localStorage.setItem('cg_review_at', String(Date.now()));
+  }catch(e){ return; }
+  setTimeout(()=> R.requestReview().catch(()=>{}), 1200);
+}
+let finishedRounds = 0;
+function countFinishedRound(){ finishedRounds++; if(finishedRounds === 6) maybeAskReview(); }
+
+/* ----- إيش طلع لي؟ (يمثّل الصورة بدون كلام والثاني يخمّن) ----- */
+// الصور من مكتبة Fluent Emoji 3D من مايكروسوفت (رخصة MIT) ومحفوظة داخل التطبيق في assets/guess
+const GUESS_ITEMS = {
+  animals: [["1f981", "أسد", "Lion"], ["1f418", "فيل", "Elephant"], ["1f412", "قرد", "Monkey"], ["1f408", "قطة", "Cat"], ["1f415", "كلب", "Dog"], ["1f40e", "حصان", "Horse"], ["1f42a", "جمل", "Camel"], ["1f404", "بقرة", "Cow"], ["1f414", "دجاجة", "Chicken"], ["1f986", "بطة", "Duck"], ["1f438", "ضفدع", "Frog"], ["1f40d", "ثعبان", "Snake"], ["1f427", "بطريق", "Penguin"], ["1f43b", "دب", "Bear"], ["1f407", "أرنب", "Rabbit"], ["1f989", "بومة", "Owl"], ["1f992", "زرافة", "Giraffe"], ["1f998", "كنغر", "Kangaroo"], ["1f40a", "تمساح", "Crocodile"], ["1f411", "خروف", "Sheep"], ["1f41d", "نحلة", "Bee"], ["1f98b", "فراشة", "Butterfly"], ["1f988", "قرش", "Shark"], ["1f419", "أخطبوط", "Octopus"], ["1f405", "نمر", "Tiger"], ["1f98d", "غوريلا", "Gorilla"], ["1f99c", "ببغاء", "Parrot"], ["1f422", "سلحفاة", "Turtle"], ["1f401", "فأر", "Mouse"], ["1f985", "نسر", "Eagle"]],
+  food: [["1f355", "بيتزا", "Pizza"], ["1f354", "برجر", "Burger"], ["1f349", "بطيخ", "Watermelon"], ["1f34c", "موز", "Banana"], ["1f366", "آيس كريم", "Ice cream"], ["1f37f", "فشار", "Popcorn"], ["1f95a", "بيض", "Egg"], ["2615", "قهوة", "Coffee"], ["1f35d", "مكرونة", "Spaghetti"], ["1f96a", "ساندويتش", "Sandwich"], ["1f382", "كيكة", "Cake"], ["1f369", "دونات", "Donut"], ["1f34b", "ليمون", "Lemon"], ["1f33d", "ذرة", "Corn"], ["1f336-fe0f", "فلفل حار", "Chili pepper"], ["1f955", "جزر", "Carrot"], ["1f9c0", "جبن", "Cheese"], ["1f35e", "خبز", "Bread"], ["1f35a", "رز", "Rice"], ["1f36a", "بسكويت", "Cookie"], ["1f347", "عنب", "Grapes"], ["1f34e", "تفاحة", "Apple"], ["1f34d", "أناناس", "Pineapple"], ["1f36f", "عسل", "Honey"], ["1f357", "دجاج مقلي", "Fried chicken"], ["1f35f", "بطاطس مقلية", "Fries"], ["1f372", "شوربة", "Soup"], ["1f36c", "حلاوة", "Candy"], ["1f965", "جوز هند", "Coconut"], ["1f32d", "هوت دوق", "Hot dog"]],
+  jobs: [["1f9d1-200d-2695-fe0f", "دكتور", "Doctor"], ["1f9d1-200d-1f3eb", "معلم", "Teacher"], ["1f9d1-200d-1f373", "طباخ", "Chef"], ["1f46e", "شرطي", "Police officer"], ["1f9d1-200d-1f692", "إطفائي", "Firefighter"], ["1f9d1-200d-2708-fe0f", "طيار", "Pilot"], ["1f9d1-200d-1f33e", "مزارع", "Farmer"], ["1f9d1-200d-1f680", "رائد فضاء", "Astronaut"], ["1f9d1-200d-1f527", "ميكانيكي", "Mechanic"], ["1f9d1-200d-2696-fe0f", "قاضي", "Judge"], ["1f9d1-200d-1f3a4", "مطرب", "Singer"], ["1f9d1-200d-1f3a8", "رسام", "Painter"], ["1f9d1-200d-1f52c", "عالم", "Scientist"], ["1f9d1-200d-1f4bb", "مبرمج", "Programmer"], ["1f575-fe0f", "محقق", "Detective"], ["1f477", "عامل بناء", "Builder"], ["1f482", "حارس", "Guard"], ["1f9b8", "بطل خارق", "Superhero"], ["1f9d9", "ساحر", "Wizard"], ["1f921", "مهرج", "Clown"], ["1f977", "نينجا", "Ninja"], ["1f9d1-200d-1f393", "طالب", "Student"], ["1f4f8", "مصور", "Photographer"], ["1f9b7", "دكتور أسنان", "Dentist"], ["1f488", "حلاق", "Barber"]],
+  sports: [["26bd", "كرة قدم", "Football"], ["1f3c0", "كرة سلة", "Basketball"], ["1f3be", "تنس", "Tennis"], ["1f3ca", "سباحة", "Swimming"], ["1f94a", "ملاكمة", "Boxing"], ["1f6b4", "ركوب دراجة", "Cycling"], ["1f3c3", "جري", "Running"], ["26f3", "جولف", "Golf"], ["1f3b3", "بولينج", "Bowling"], ["1f3d0", "كرة طائرة", "Volleyball"], ["1f3d3", "تنس طاولة", "Ping pong"], ["26f7-fe0f", "تزلج", "Skiing"], ["1f3c4", "ركوب أمواج", "Surfing"], ["1f3cb-fe0f", "رفع أثقال", "Weightlifting"], ["1f3c7", "سباق خيل", "Horse racing"], ["1f94b", "كاراتيه", "Karate"], ["1f3a3", "صيد سمك", "Fishing"], ["1f9d7", "تسلق", "Climbing"], ["1f6f9", "تزلج على لوح", "Skateboarding"], ["1f3f9", "رماية", "Archery"], ["265f-fe0f", "شطرنج", "Chess"], ["1f3af", "سهام", "Darts"], ["26f8-fe0f", "تزلج على الجليد", "Ice skating"], ["26be", "بيسبول", "Baseball"], ["1f93f", "غوص", "Diving"]],
+  home: [["1f4fa", "تلفزيون", "TV"], ["1f4f1", "جوال", "Phone"], ["1f6cf-fe0f", "سرير", "Bed"], ["1fa91", "كرسي", "Chair"], ["1f6bf", "دش", "Shower"], ["1f6c1", "بانيو", "Bathtub"], ["1f6aa", "باب", "Door"], ["1f511", "مفتاح", "Key"], ["1f4a1", "لمبة", "Light bulb"], ["23f0", "منبه", "Alarm clock"], ["1f9f9", "مكنسة", "Broom"], ["2602-fe0f", "مظلة", "Umbrella"], ["2702-fe0f", "مقص", "Scissors"], ["1f4f7", "كاميرا", "Camera"], ["1f453", "نظارة", "Glasses"], ["1f4bb", "لابتوب", "Laptop"], ["1f6cb-fe0f", "كنب", "Sofa"], ["1fa9e", "مراية", "Mirror"], ["1faa5", "فرشاة أسنان", "Toothbrush"], ["1f9fc", "صابون", "Soap"], ["1f56f-fe0f", "شمعة", "Candle"], ["1f381", "هدية", "Gift"], ["1f388", "بالونة", "Balloon"], ["1f4d6", "كتاب", "Book"], ["1f9f8", "دبدوب", "Teddy bear"], ["1f528", "مطرقة", "Hammer"], ["1f3b8", "جيتار", "Guitar"], ["1f3a7", "سماعات", "Headphones"], ["1f9fa", "سلة غسيل", "Laundry basket"], ["1fab4", "نبتة", "Plant"]]
+};
+const GUESS_CATS = [
+  {id:'mix', name:'🎲 عشوائي', name_en:'🎲 Mixed'},
+  {id:'animals', name:'🐾 حيوانات', name_en:'🐾 Animals'},
+  {id:'food', name:'🍔 أكل', name_en:'🍔 Food'},
+  {id:'jobs', name:'👷 مهن', name_en:'👷 Jobs'},
+  {id:'sports', name:'⚽ رياضة', name_en:'⚽ Sports'},
+  {id:'home', name:'🏠 أشياء البيت', name_en:'🏠 Around the house'}
+];
+const GUESS_SECS = 60;
+const GUESS_SKIP_SECS = 10;
+const GUESS_ROUNDS = 5; // لكل لاعب
+// وقت الخادم عشان العدّاد يكون نفسه على الجوالين
+let serverOffset = 0;
+try{ db.ref('.info/serverTimeOffset').on('value', s=>{ serverOffset = s.val() || 0; }); }catch(e){}
+function serverNow(){ return Date.now() + serverOffset; }
+function guessPoints(leftMs){ return leftMs >= 40000 ? 10 : leftMs >= 20000 ? 7 : 5; }
+function guessItem(m){ const list = GUESS_ITEMS[m.cat] || []; return list[m.idx] || ['1f981', 'أسد', 'Lion']; }
+function guessPick(r){
+  const g = r.guess;
+  const cats = g.cat === 'mix' || !GUESS_ITEMS[g.cat] ? Object.keys(GUESS_ITEMS) : [g.cat];
+  g.used = g.used || [];
+  let pool = [];
+  cats.forEach(c=> GUESS_ITEMS[c].forEach((_, i)=>{ if(!g.used.includes(c + ':' + i)) pool.push([c, i]); }));
+  if(!pool.length){ g.used = []; cats.forEach(c=> GUESS_ITEMS[c].forEach((_, i)=> pool.push([c, i]))); }
+  const [cat, idx] = pool[Math.floor(Math.random() * pool.length)];
+  g.used.push(cat + ':' + idx);
+  if(g.used.length > 400) g.used = g.used.slice(-200);
+  return {cat, idx};
+}
+function guessState(r){ r.guess = r.guess || {cat:'mix', round:0, match:{}}; r.guess.match = r.guess.match || {}; return r.guess; }
+async function guessSetCat(id){
+  await updateRoom(r=>{
+    if(r.mode !== 'guess' || (r.mini && r.mini.status === 'playing')) return false;
+    guessState(r).cat = id;
+    r.updatedAt = Date.now();
+  });
+}
+async function guessStart(){
+  await updateRoom(r=>{
+    const g = guessState(r);
+    if(r.mode !== 'guess' || r.mini || turnOf(r) !== myId || (g.round || 0) >= GUESS_ROUNDS * 2) return false;
+    const now = serverNow();
+    r.mini = Object.assign({kind:'guess', actor:myId, status:'playing', start:now, deadline:now + GUESS_SECS * 1000, pts:0, ts:Date.now()}, guessPick(r));
+    r.updatedAt = Date.now();
+  });
+}
+async function guessGot(){
+  await updateRoom(r=>{
+    const m = r.mini;
+    if(!m || m.kind !== 'guess' || m.status !== 'playing' || m.actor !== myId) return false;
+    const left = m.deadline - serverNow();
+    if(left < -2000) return false;
+    const guesser = otherId(r, m.actor);
+    m.pts = guessPoints(left);
+    m.status = 'got';
+    const g = guessState(r);
+    g.match[guesser] = (g.match[guesser] || 0) + m.pts;
+    addScore(r, guesser, m.pts);
+    r.updatedAt = Date.now();
+  });
+}
+async function guessSkip(){
+  await updateRoom(r=>{
+    const m = r.mini;
+    if(!m || m.kind !== 'guess' || m.status !== 'playing' || m.actor !== myId) return false;
+    m.deadline -= GUESS_SKIP_SECS * 1000;
+    if(m.deadline <= serverNow()) m.status = 'timeout';
+    else Object.assign(m, guessPick(r));
+    r.updatedAt = Date.now();
+  });
+}
+async function guessTimeout(){
+  await updateRoom(r=>{
+    const m = r.mini;
+    if(!m || m.kind !== 'guess' || m.status !== 'playing' || serverNow() < m.deadline) return false;
+    m.status = 'timeout';
+    r.updatedAt = Date.now();
+  });
+}
+async function guessNext(){
+  countFinishedRound();
+  await updateRoom(r=>{
+    const m = r.mini;
+    if(!m || m.kind !== 'guess' || m.status === 'playing') return false;
+    const g = guessState(r);
+    g.round = (g.round || 0) + 1;
+    r.turn = otherId(r, m.actor) || r.turn;
+    r.mini = null;
+    r.updatedAt = Date.now();
+  });
+}
+async function guessRestart(){
+  await updateRoom(r=>{
+    if(r.mode !== 'guess' || r.mini) return false;
+    const g = guessState(r);
+    g.round = 0;
+    g.match = {};
+    r.updatedAt = Date.now();
+  });
+  maybeAskReview();
+}
+let guessTick = null;
+let guessTimedOut = null;
+function stopGuessTimer(){ if(guessTick){ clearInterval(guessTick); guessTick = null; } }
+function guessScoreStrip(room){
+  const g = room.guess || {};
+  const box = el('div', 'guess-score');
+  playerIds(room).forEach(id=>{
+    const d = el('div', '', id === myId && !room.local ? L('أنت', 'You') : playerName(room, id));
+    d.appendChild(el('b', '', String((g.match && g.match[id]) || 0)));
+    box.appendChild(d);
+  });
+  return box;
+}
+function guessPic(file){
+  const p = el('div', 'guess-pic');
+  const img = document.createElement('img');
+  img.src = 'assets/guess/' + file + '.webp';
+  img.alt = '';
+  p.appendChild(img);
+  return p;
+}
+function renderGuess(room, stage, banner){
+  const g = room.guess || {cat:'mix', round:0};
+  const round = g.round || 0;
+  const m = room.mini && room.mini.kind === 'guess' ? room.mini : null;
+  const card = el('div', 'mini-card');
+  stage.appendChild(card);
+  card.appendChild(el('div', 'card-type-tag', L('🎭 إيش طلع لي؟', '🎭 What Did I Get?')));
+
+  if(!m && round >= GUESS_ROUNDS * 2){
+    const ids = playerIds(room);
+    const pts = id=> (g.match && g.match[id]) || 0;
+    const [a, b] = ids;
+    const winner = pts(a) === pts(b) ? null : (pts(a) > pts(b) ? a : b);
+    banner.textContent = L('🏁 خلصت الجولات!', '🏁 All rounds done!');
+    card.appendChild(el('div', 'mini-text', winner
+      ? (winner === myId && !room.local ? L('🏆 فزت أنت!', '🏆 You win!') : L(`🏆 الفايز: ${playerName(room, winner)}`, `🏆 Winner: ${playerName(room, winner)}`))
+      : L('🤝 تعادل! كلكم أبطال', "🤝 It's a tie!")));
+    card.appendChild(guessScoreStrip(room));
+    stage.appendChild(miniButton(L('🔄 العبوا مرة ثانية', '🔄 Play again'), 'btn-primary', guessRestart));
+    return;
+  }
+
+  if(!m){
+    const actor = turnOf(room);
+    const isActor = actor === myId;
+    const actorName = playerName(room, actor);
+    const actorG = playerGender(room, actor);
+    const myRound = Math.floor(round / 2) + 1;
+    banner.textContent = isActor ? L('🎭 دورك تمثّل', '🎭 Your turn to act') : personalize(L(`🎭 دور ${actorName} {يمثّل|تمثّل}`, `🎭 ${actorName}'s turn to act`), actorG);
+    card.appendChild(miniSteps(IS_EN ? [
+      'The player whose turn it is sees a picture on their phone, like a lion 🦁',
+      "They can't speak: they act it out, make its sound, and nod yes or no to questions",
+      `Their partner guesses within ${GUESS_SECS} seconds; the faster, the more points`,
+      'Then you swap roles'
+    ] : [
+      'اللي عليه الدور تطلع له صورة في جواله، مثل أسد 🦁',
+      'ما يتكلم أبداً: يمثّلها ويقلّد صوتها ويأشّر بنعم أو لا',
+      `شريكه يخمّن خلال ${GUESS_SECS} ثانية، وكل ما أسرع زادت النقاط`,
+      'وبعدها تتبادلون الأدوار'
+    ]));
+    card.appendChild(el('div', 'mini-hint', L(`الجولة ${myRound} من ${GUESS_ROUNDS} · عرفها بسرعة = 10 نقاط ⭐`, `Round ${myRound} of ${GUESS_ROUNDS} · Guess fast = 10 points ⭐`)));
+    const cats = el('div', 'guess-cats');
+    GUESS_CATS.forEach(c=>{
+      const o = el('div', 'level-opt' + (c.id === (g.cat || 'mix') ? ' active' : ''));
+      o.appendChild(el('div', 'level-name', L(c.name, c.name_en)));
+      o.onclick = ()=> guessSetCat(c.id);
+      cats.appendChild(o);
+    });
+    card.appendChild(cats);
+    if(round > 0) card.appendChild(guessScoreStrip(room));
+    if(isActor) stage.appendChild(miniButton(L('🎴 اسحب صورة', '🎴 Draw a picture'), 'btn-primary', guessStart));
+    else stage.appendChild(el('p', 'hint-text', personalize(L(`بانتظار ${actorName} {يسحب|تسحب} صورة...`, `Waiting for ${actorName} to draw a picture...`), actorG)));
+    return;
+  }
+
+  const [file, nameAr, nameEn] = guessItem(m);
+  const word = L(nameAr, nameEn);
+  const isActor = m.actor === myId;
+  const actorName = playerName(room, m.actor);
+  const actorG = playerGender(room, m.actor);
+  const guesser = otherId(room, m.actor);
+
+  if(m.status === 'playing'){
+    const timer = el('div', 'guess-timer');
+    const num = el('span', '', '');
+    timer.appendChild(num);
+    card.appendChild(timer);
+    const tick = ()=>{
+      const left = Math.max(0, m.deadline - serverNow());
+      num.textContent = String(Math.ceil(left / 1000));
+      timer.style.setProperty('--p', String(Math.min(100, left / (GUESS_SECS * 10))));
+      timer.classList.toggle('low', left <= 10000);
+      if(left <= 0 && guessTimedOut !== m.ts){ guessTimedOut = m.ts; guessTimeout(); }
+    };
+    tick();
+    guessTick = setInterval(tick, 250);
+    if(isActor){
+      banner.textContent = personalize(L('🤫 لا تتكلم{|ين}! مثّلها', "🤫 Don't speak! Act it out"), myGender);
+      card.appendChild(guessPic(file));
+      card.appendChild(el('div', 'guess-word', word));
+      card.appendChild(el('div', 'mini-hint', personalize(L('قلّد{|ي} صوتها أو حركتها، وأشّر{|ي} بنعم أو لا', 'Make its sound or moves, and nod yes or no'), myGender)));
+      stage.appendChild(miniButton(personalize(L(`✓ ${playerName(room, guesser)} {جاب|جابت} الجواب`, `✓ ${playerName(room, guesser)} got it`), playerGender(room, guesser)), 'btn-primary', guessGot));
+      stage.appendChild(miniButton(L(`⏭️ تخطّي (−${GUESS_SKIP_SECS} ثواني)`, `⏭️ Skip (−${GUESS_SKIP_SECS}s)`), 'btn-ghost opt-btn', guessSkip));
+    } else {
+      banner.textContent = personalize(L(`🤔 ${actorName} {يمثّل|تمثّل} لك.. خمّن{|ي}!`, `🤔 ${actorName} is acting for you.. guess!`), myGender);
+      const q = el('div', 'guess-pic q', '؟');
+      if(IS_EN) q.textContent = '?';
+      card.appendChild(q);
+      card.appendChild(el('div', 'mini-hint', L('اسأل أسئلة تنجاوب بنعم أو لا، وقول الجواب بصوت عالي 🎤', 'Ask yes-or-no questions and say your answer out loud 🎤')));
+    }
+    card.appendChild(guessScoreStrip(room));
+    return;
+  }
+
+  // انتهى الدور
+  card.appendChild(guessPic(file));
+  card.appendChild(el('div', 'guess-word', word));
+  if(m.status === 'got'){
+    banner.textContent = L('🎉 صح عليك!', '🎉 Got it!');
+    card.appendChild(el('div', 'mini-points', L(`+${m.pts} ⭐ لـ ${playerName(room, guesser)}`, `+${m.pts} ⭐ for ${playerName(room, guesser)}`)));
+  } else {
+    banner.textContent = L('⏰ خلص الوقت!', "⏰ Time's up!");
+    card.appendChild(el('div', 'mini-hint', L('بدون نقاط هالمرة', 'No points this time')));
+  }
+  card.appendChild(guessScoreStrip(room));
+  stage.appendChild(miniButton(L('التالي ⬅️', 'Next ➡️'), 'btn-primary', guessNext));
 }
 
 /* ----- النقاط: نرسل نقاط الغرفة للترتيب، 25 نقطة كحد أقصى كل 15 ثانية ----- */
@@ -3337,6 +3617,11 @@ function localPerspective(room){
     if(picks[myId] === undefined) return myId;
     return ids.find(id=> picks[id] === undefined) || myId;
   }
+  if(mode === 'guess'){
+    if(!m || m.kind !== 'guess') return turnOf(room);
+    if(m.status === 'playing') return m.actor;
+    return myId;
+  }
   if(mode === 'wheel'){
     if(!m || m.kind !== 'wheel') return turnOf(room);
     if(m.status === 'pending') return otherId(room, m.spinner);
@@ -3347,7 +3632,7 @@ function localPerspective(room){
 // الأسئلة السرية: نطلب تمرير الجوال قبل ما نكشف شاشة اللاعب الثاني
 function isSecretPhase(room){
   const m = room.mini;
-  return !!(m && !m.revealed && (m.kind === 'wyr' || (m.kind === 'know' && m.answer >= 0)));
+  return !!(m && ((!m.revealed && (m.kind === 'wyr' || (m.kind === 'know' && m.answer >= 0))) || (m.kind === 'guess' && m.status === 'playing')));
 }
 let handoffTo = null;
 function showHandoff(room, id){
@@ -3448,7 +3733,8 @@ function renderRoomView(room){
     return;
   }
 
-  // الألعاب: تحديات، كم تعرفني، لو خيّروك، عجلة الحظ
+  // الألعاب: تحديات، كم تعرفني، لو خيّروك، عجلة الحظ، إيش طلع لي
+  stopGuessTimer();
   const mode = room.mode || 'cards';
   modeRow.classList.remove('hidden');
   renderModeRow(mode);
@@ -3461,6 +3747,7 @@ function renderRoomView(room){
     if(!partnerId){ banner.textContent = L('بانتظار انضمام شريكك...', 'Waiting for your partner to join...'); return; }
     if(mode === 'know') renderKnow(room, miniStage, banner);
     else if(mode === 'wheel') renderWheel(room, miniStage, banner);
+    else if(mode === 'guess') renderGuess(room, miniStage, banner);
     else renderWyr(room, miniStage, banner);
     return;
   }
@@ -3599,6 +3886,7 @@ async function submitReaction(emoji){
   });
   if(room){
     track('cardsDone');
+    countFinishedRound();
     // لعبة "جدّية": كمّلوا فيها 3 تحديات
     const total = Object.values(room.done || {}).reduce((a, b)=> a + b, 0);
     if(total === 3) track('engagedGames');
