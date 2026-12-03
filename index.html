@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="حلالي">
+<meta name="apple-itunes-app" content="app-id=6839286196">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
 // اللغة: المحفوظة، أو لغة الجوال (عربي لو الجوال عربي، وإلا إنجليزي)
@@ -459,6 +460,13 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
 a.link-btn{text-decoration:underline;}
 
 /* info pages */
+.store-card, .promo-banner{display:flex; align-items:center; gap:12px; width:100%; margin-top:14px; padding:12px 14px; border-radius:18px; text-align:start;
+  background:var(--surface); border:1px solid var(--border-strong); color:var(--text); text-decoration:none; font:inherit; cursor:pointer; box-sizing:border-box;}
+.store-card img{width:44px; height:44px; border-radius:11px; flex-shrink:0;}
+.store-card b, .promo-banner b{display:block; font-size:15px; color:var(--accent);}
+.store-card span, .promo-banner span{font-size:12.5px; color:var(--text-dim); line-height:1.6;}
+.promo-banner{background:linear-gradient(135deg, var(--tag-bg), var(--surface)); }
+.promo-banner .ico{font-size:30px; flex-shrink:0;}
 .links-row{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:100%; margin-top:16px;}
 .link-pill{background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:9px 14px;
   color:var(--text); font:700 13px 'Tajawal',sans-serif; cursor:pointer;}
@@ -563,6 +571,7 @@ input[type=date], input[type=number]{width:100%; padding:14px 16px; margin-top:1
         المتابعة بحساب Facebook
       </button>
       <button class="btn btn-ghost" onclick="enterAsGuest()">👤 جرّب كزائر</button>
+      <a class="store-card hidden" id="store-card-welcome" target="_blank" rel="noopener"></a>
       <p class="notice hidden" id="inapp-notice">💡 أنت فاتح اللعبة من داخل تطبيق. عشان تسجّل بحساب Google، افتح الرابط في Safari أو Chrome.</p>
     </div>
   </div>
@@ -585,6 +594,8 @@ input[type=date], input[type=number]{width:100%; padding:14px 16px; margin-top:1
       <button class="btn btn-gold" onclick="openLeaderboard()">🏆 ترتيب اللاعبين <span id="my-points"></span></button>
       <button class="btn btn-ghost" id="btn-admin-home" onclick="openAdmin()">⚙️ إدارة التحديات<span class="count-badge hidden" id="admin-unread-badge"></span></button>
     </div>
+    <a class="store-card hidden" id="store-card-home" target="_blank" rel="noopener"></a>
+    <button class="promo-banner hidden" id="promo-banner" onclick="openAdmin()"></button>
     <div class="links-row">
       <button class="link-pill" onclick="openInfo('sunnah')">📖 من الكتاب والسنة</button>
       <button class="link-pill" onclick="openInfo('health')">🩺 صحة العلاقة</button>
@@ -1728,6 +1739,8 @@ const FACEBOOK_ENABLED = false;
 // نسخة التطبيق (Capacitor) ولا المتصفح
 const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const PUBLIC_URL = 'https://rashedems-hub.github.io/couple-game/';
+const APP_STORE_URL = 'https://apps.apple.com/app/id6839286196';
+const PLAY_STORE_URL = ''; // نحطه بعد ما ينزل التطبيق للعامة في Google Play
 
 /* ---------------- اشتراكات المتجر (RevenueCat) ----------------
    تشتغل في نسخة التطبيق بس، ولما تنحط مفاتيح RevenueCat العامة هنا (مفاتيح العميل، مو السرية).
@@ -1771,12 +1784,51 @@ const auth = firebase.auth ? firebase.auth() : null;
 let currentUser = null;
 let IS_ADMIN = false;
 let SUB_UNTIL = 0;
+// التجربة المجانية للبطاقات الخاصة (تفاصيلها تحت)
+const TRIAL_MS = 24 * 3600000;
+let TRIAL = null;
 function isSubscriber(){ return SUB_UNTIL > Date.now(); }
 function canEditDecks(){ return IS_ADMIN || isSubscriber(); }
 function isGuest(){ return !currentUser || currentUser.isAnonymous; }
 
 // نسخة التطبيق: ما نعرض الاشتراك المدفوع (المتاجر تشترط الدفع عن طريقها)، فتعديل التحديات يظهر للمدير والمشتركين بس
+// الموقع بس: بطاقة تحميل التطبيق، وبنر الاشتراك
+function renderWebBanners(){
+  if(IS_NATIVE) return;
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const url = ios ? APP_STORE_URL : (android ? PLAY_STORE_URL : '');
+  ['store-card-home', 'store-card-welcome'].forEach(id=>{
+    const a = document.getElementById(id);
+    if(!a) return;
+    a.classList.toggle('hidden', !url);
+    if(!url) return;
+    a.href = url;
+    a.innerHTML = '';
+    const img = document.createElement('img'); img.src = 'icon-192.png'; img.alt = '';
+    a.appendChild(img);
+    const t = el('div');
+    t.appendChild(el('b', '', ios ? L('📲 حمّل تطبيق حلالي من الآب ستور', '📲 Get Halalii on the App Store') : L('📲 حمّل تطبيق حلالي من Google Play', '📲 Get Halalii on Google Play')));
+    t.appendChild(el('span', '', L('أسرع وأسهل، وتوصلكم الألعاب الجديدة أول بأول', 'Faster and easier, with new games as they arrive')));
+    a.appendChild(t);
+  });
+  const promo = document.getElementById('promo-banner');
+  if(promo){
+    const show = !IS_ADMIN && !isSubscriber();
+    promo.classList.toggle('hidden', !show);
+    if(show){
+      promo.innerHTML = '';
+      promo.appendChild(el('div', 'ico', trialUsedUp() ? '⭐' : '🎁'));
+      const t = el('div');
+      t.appendChild(el('b', '', trialUsedUp() ? L('اشترك وأضف بطاقاتك بلا حدود', 'Subscribe for unlimited cards of your own') : L('جرّب مجاناً: أضف بطاقتين من عندك', 'Free trial: add two cards of your own')));
+      t.appendChild(el('span', '', trialUsedUp() ? L('اكتب طلباتك وتحدياتك لشريكك، وعدّل بطاقات اللعبة كلها', 'Write your own requests and dares, and edit every card in the game') : L('اطلب من شريكك اللي تبيه، وتطلع بطاقاتك في لعبكم 24 ساعة', 'Ask your partner for anything; your cards play for 24 hours')));
+      promo.appendChild(t);
+    }
+  }
+}
 function applyStoreVisibility(){
+  renderWebBanners();
   const btn = document.getElementById('btn-admin-home');
   // المدير يشوف إدارة التحديات، والباقي يشوفون بطاقاتهم الخاصة (والتجربة المجانية)
   if(btn.firstChild && btn.firstChild.nodeType === 3) btn.firstChild.textContent = IS_ADMIN ? L('⚙️ إدارة التحديات', '⚙️ Manage challenges') : L('✍️ بطاقاتي الخاصة', '✍️ My own cards');
@@ -2173,7 +2225,7 @@ async function shareInvite(){
   const code = currentRoomCode;
   if(!code) return;
   const url = inviteUrl(code);
-  const text = L(`تعال نلعب حلالي 💞\nافتح الرابط واضغط "انضم الآن"، الكود: ${formatCode(code)}`, `Come play Halalii with me 💞\nOpen the link and tap "Join now". Code: ${formatCode(code)}`);
+  const text = L(`تعال نلعب حلالي 💞\nافتح الرابط واضغط "انضم الآن"، الكود: ${formatCode(code)}\n📲 أو حمّل التطبيق من الآب ستور: ${APP_STORE_URL}`, `Come play Halalii with me 💞\nOpen the link and tap "Join now". Code: ${formatCode(code)}\n📲 Or get the app on the App Store: ${APP_STORE_URL}`);
   const note = document.getElementById('share-note');
   if(navigator.share){
     try{ await navigator.share({title:L('حلالي', 'Halalii'), text, url}); return; }
@@ -3496,8 +3548,6 @@ async function deleteFeedback(key){
 
 /* ---------------- التجربة المجانية: بطاقتين خاصة لمدة 24 ساعة، مرة وحدة لكل حساب ---------------- */
 // البطاقات تنحذف بعد 24 ساعة، ويبقى في الحساب وقت بدء التجربة بس عشان ما تتكرر. قواعد الأمان تمنع إعادتها.
-const TRIAL_MS = 24 * 3600000;
-let TRIAL = null;
 async function loadTrial(){
   TRIAL = null;
   if(isGuest()) return;
