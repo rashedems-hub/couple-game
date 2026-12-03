@@ -478,8 +478,24 @@ a.link-btn{text-decoration:underline;}
 .info-card-title{font-weight:800; color:var(--accent); font-size:15px; margin-bottom:6px;}
 .info-text{margin:0; font-size:14.5px; line-height:1.9; color:var(--text);}
 /* حاسبة الحمل والتبويض */
-input[type=date], input[type=number]{width:100%; padding:14px 16px; margin-top:10px; border-radius:16px; border:1px solid var(--border); background:var(--input-bg);
-  color:var(--text); font-family:'Tajawal',sans-serif; font-size:16px; outline:none; text-align:center; box-sizing:border-box; min-height:52px;}
+input[type=date], input[type=number]{display:block; width:100%; max-width:100%; min-width:0; padding:14px 16px; margin-top:10px; border-radius:16px; border:1px solid var(--border); background:var(--input-bg);
+  color:var(--text); font-family:'Tajawal',sans-serif; font-size:16px; outline:none; text-align:center; box-sizing:border-box; min-height:52px;
+  -webkit-appearance:none; appearance:none;}
+/* سفاري في الآيفون: خانة التاريخ تطلع أعرض من الصندوق وفاضية بدون نص */
+input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4em;}
+.date-wrap{position:relative; width:100%;}
+.date-box{position:relative; width:100%;}
+.cal-tabs{display:flex; gap:6px; justify-content:flex-start; margin-top:8px;}
+.cal-tab{border:1px solid var(--border); background:transparent; color:var(--text-dim); border-radius:999px; padding:5px 14px; font:700 13px 'Tajawal',sans-serif; cursor:pointer;}
+.cal-tab.active{background:var(--surface-strong); color:var(--accent); border-color:var(--border-strong);}
+.hijri-row{display:grid; grid-template-columns:0.8fr 1.6fr 1.1fr; gap:6px; margin-top:10px;}
+.hijri-row select{width:100%; min-width:0; padding:13px 8px; border-radius:14px; border:1px solid var(--border); background:var(--input-bg); color:var(--text);
+  font:15px 'Tajawal',sans-serif; text-align:center; -webkit-appearance:none; appearance:none; box-sizing:border-box;}
+.date-wrap .date-ph{position:absolute; inset:10px 0 0 0; display:flex; align-items:center; justify-content:center; gap:6px; pointer-events:none;
+  color:var(--text-faint); font-size:15px;}
+.date-wrap.has-value .date-ph{display:none;}
+.date-wrap:not(.has-value) input{color:transparent;}
+.date-wrap:not(.has-value) input::-webkit-datetime-edit{color:transparent;}
 .calc-res{width:100%; display:flex; flex-direction:column; gap:12px; margin-top:16px;}
 .calc-hero{display:flex; align-items:center; gap:14px; padding:14px; border-radius:18px; background:var(--surface); border:1px solid var(--border); text-align:start;}
 .calc-hero img{width:76px; height:76px; flex-shrink:0;}
@@ -1464,6 +1480,88 @@ function fmtDay(d, withWeekday){
   return d.toLocaleDateString(IS_EN ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', o);
 }
 function fmtHijri(d){ try{ return d.toLocaleDateString(IS_EN ? 'en-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura-nu-latn', {day:'numeric', month:'long', year:'numeric'}); }catch(e){ return ''; } }
+// خانة تاريخ مع نص يوضح وش تختار لما تكون فاضية
+// التقويم الهجري (أم القرى) عن طريق Intl في المتصفح
+const HIJRI_MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+const HIJRI_MONTHS_EN = ['Muharram', 'Safar', 'Rabi I', 'Rabi II', 'Jumada I', 'Jumada II', 'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', "Dhu al-Qa'dah", 'Dhu al-Hijjah'];
+let hijriFmt = null;
+function hijriParts(d){
+  try{
+    hijriFmt = hijriFmt || new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {day:'numeric', month:'numeric', year:'numeric'});
+    const o = {};
+    hijriFmt.formatToParts(d).forEach(p=>{ if(p.type === 'day' || p.type === 'month' || p.type === 'year') o[p.type] = parseInt(p.value, 10); });
+    return o.year ? o : null;
+  }catch(e){ return null; }
+}
+// يحوّل تاريخ هجري لميلادي بالبحث في الأيام القريبة (من 14 شهر قبل إلى 11 شهر بعد)
+function hijriToDate(y, m, d){
+  for(let i = -430; i <= 340; i++){
+    const g = addDays(today0(), i);
+    const h = hijriParts(g);
+    if(h && h.year === y && h.month === m && h.day === d) return g;
+  }
+  return null;
+}
+function hijriShort(d){ const h = hijriParts(d); return h ? `${h.day} ${(IS_EN ? HIJRI_MONTHS_EN : HIJRI_MONTHS)[h.month - 1]}` : ''; }
+// خانة تاريخ: ميلادي (منتقي الجوال) أو هجري (يوم وشهر وسنة). القيمة دايماً تاريخ ميلادي
+function dateField(value, max, onChange){
+  const wrap = el('div', 'date-wrap');
+  const cal = calcLoad().cal === 'h' && hijriParts(today0()) ? 'h' : 'g';
+  const tabs = el('div', 'cal-tabs');
+  [['g', L('ميلادي', 'Gregorian')], ['h', L('هجري', 'Hijri')]].forEach(([id, name])=>{
+    const b = el('button', 'cal-tab' + (id === cal ? ' active' : ''), name);
+    b.type = 'button';
+    b.onclick = ()=>{ calcSave({cal:id}); renderCalc(); };
+    tabs.appendChild(b);
+  });
+  const inp = document.createElement('input');
+  inp.type = 'date';
+  inp.value = value || '';
+  if(max) inp.max = max;
+  const box = el('div', 'date-box');
+  const sync = ()=>{ wrap.classList.toggle('has-value', !!inp.value); onChange(); };
+  if(cal === 'g'){
+    const ph = el('div', 'date-ph', L('📅 اضغطي هنا واختاري التاريخ', '📅 Tap to pick a date'));
+    inp.onchange = sync;
+    inp.oninput = sync;
+    box.appendChild(inp);
+    box.appendChild(ph);
+  } else {
+    const cur = inp.value ? hijriParts(parseDay(inp.value)) : null;
+    const nowH = hijriParts(today0());
+    const row = el('div', 'hijri-row');
+    const mk = (opts, sel, label)=>{
+      const s = document.createElement('select');
+      s.setAttribute('aria-label', label);
+      s.appendChild(new Option(label, ''));
+      opts.forEach(([v, t])=> s.appendChild(new Option(t, String(v))));
+      if(sel) s.value = String(sel);
+      row.appendChild(s);
+      return s;
+    };
+    const dd = mk([...Array(30)].map((_, i)=> [i + 1, String(i + 1)]), cur && cur.day, L('اليوم', 'Day'));
+    const mm = mk((IS_EN ? HIJRI_MONTHS_EN : HIJRI_MONTHS).map((n, i)=> [i + 1, n]), cur && cur.month, L('الشهر', 'Month'));
+    const yy = mk([nowH.year - 1, nowH.year, nowH.year + 1].map(y=> [y, IS_EN ? `${y} AH` : `${y} هـ`]), cur ? cur.year : nowH.year, L('السنة', 'Year'));
+    const note = el('p', 'hint-text error-text hidden');
+    const conv = ()=>{
+      note.classList.add('hidden');
+      if(!dd.value || !mm.value || !yy.value){ inp.value = ''; sync(); return; }
+      const g = hijriToDate(+yy.value, +mm.value, +dd.value);
+      if(!g){ inp.value = ''; note.textContent = L('هذا التاريخ غير موجود في التقويم، جربي يوم قبله', "That date doesn't exist in the calendar, try the day before"); note.classList.remove('hidden'); sync(); return; }
+      inp.value = isoDay(g);
+      sync();
+    };
+    [dd, mm, yy].forEach(s=> s.onchange = conv);
+    box.appendChild(row);
+    box.appendChild(note);
+  }
+  wrap.appendChild(tabs);
+  wrap.appendChild(box);
+  wrap.classList.toggle('has-value', !!inp.value);
+  return {wrap, inp};
+}
+// تاريخ قصير بالتقويمين: 5 يناير · 6 رجب
+function fmtBoth(d){ const h = hijriShort(d); return h ? `${fmtShort(d)} · ${h}` : fmtShort(d); }
 function fmtShort(d){ return d.toLocaleDateString(IS_EN ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', {day:'numeric', month:'short'}); }
 
 function openCalc(tab){
@@ -1504,16 +1602,14 @@ function renderPreg(body){
   body.appendChild(modeRow);
   const lab = el('label', 'field-label', mode === 'lmp' ? L('أول يوم من آخر دورة شهرية', 'First day of your last period') : L('موعد الولادة اللي حدده الطبيب', 'Due date from your doctor'));
   body.appendChild(lab);
-  const inp = document.createElement('input');
-  inp.type = 'date';
-  inp.value = (mode === 'lmp' ? saved.lmp : saved.due) || '';
-  inp.max = mode === 'lmp' ? isoDay(today0()) : isoDay(addDays(today0(), 300));
-  body.appendChild(inp);
+  let show = ()=>{};
+  const {wrap, inp} = dateField((mode === 'lmp' ? saved.lmp : saved.due) || '', mode === 'lmp' ? isoDay(today0()) : isoDay(addDays(today0(), 300)), ()=> show());
+  body.appendChild(wrap);
   const err = el('p', 'hint-text error-text hidden');
   body.appendChild(err);
   const res = el('div', 'calc-res');
   body.appendChild(res);
-  const show = ()=>{
+  show = ()=>{
     res.innerHTML = '';
     err.classList.add('hidden');
     const d = parseDay(inp.value);
@@ -1574,22 +1670,18 @@ function renderPreg(body){
     cell(L('المرحلة', 'Stage'), triName);
     cell(left >= 0 ? L('باقي على الولادة', 'Days to go') : L('بعد الموعد', 'Past due'), left >= 0 ? L(`${left} يوم`, `${left} days`) : L(`${-left} يوم`, `${-left} days`));
     cell(L('عمر الحمل بالأشهر', 'Months'), L(`الشهر ${Math.min(9, Math.floor(days / 30.4) + 1)}`, `Month ${Math.min(9, Math.floor(days / 30.4) + 1)}`));
-    cell(L('بداية الحمل', 'Pregnancy started'), fmtShort(lmp));
+    cell(L('بداية الحمل', 'Pregnancy started'), fmtBoth(lmp));
     res.appendChild(grid);
   };
-  inp.onchange = show;
-  inp.oninput = show;
   show();
 }
 
 function renderOvu(body){
   const saved = calcLoad();
   body.appendChild(el('label', 'field-label', L('أول يوم من آخر دورة شهرية', 'First day of your last period')));
-  const inp = document.createElement('input');
-  inp.type = 'date';
-  inp.value = saved.ovuLmp || '';
-  inp.max = isoDay(today0());
-  body.appendChild(inp);
+  let show = ()=>{};
+  const {wrap, inp} = dateField(saved.ovuLmp || '', isoDay(today0()), ()=> show());
+  body.appendChild(wrap);
   body.appendChild(el('label', 'field-label', L('طول الدورة (من أول يوم دورة إلى أول يوم الدورة اللي بعدها)', 'Cycle length (first day of one period to the next)')));
   const len = document.createElement('input');
   len.type = 'number'; len.min = '21'; len.max = '40'; len.inputMode = 'numeric';
@@ -1600,7 +1692,7 @@ function renderOvu(body){
   body.appendChild(err);
   const res = el('div', 'calc-res');
   body.appendChild(res);
-  const show = ()=>{
+  show = ()=>{
     res.innerHTML = '';
     err.classList.add('hidden');
     const d = parseDay(inp.value);
@@ -1622,14 +1714,16 @@ function renderOvu(body){
       shown++;
       const box = el('div', 'calc-cycle');
       box.appendChild(el('div', 'h', shown === 1 ? L('🌸 الدورة الحالية', '🌸 This cycle') : L(`🌸 الدورة ${shown}`, `🌸 Cycle ${shown}`)));
-      box.appendChild(el('div', '', L(`💗 أيام الخصوبة: من ${fmtShort(fStart)} إلى ${fmtShort(fEnd)}`, `💗 Fertile days: ${fmtShort(fStart)} to ${fmtShort(fEnd)}`)));
+      box.appendChild(el('div', '', L(`💗 أيام الخصوبة: من ${fmtBoth(fStart)} إلى ${fmtBoth(fEnd)}`, `💗 Fertile days: ${fmtBoth(fStart)} to ${fmtBoth(fEnd)}`)));
       box.appendChild(el('div', '', L(`🥚 يوم التبويض المتوقع: ${fmtDay(ovu, true)}`, `🥚 Expected ovulation: ${fmtDay(ovu, true)}`)));
-      box.appendChild(el('div', '', L(`📅 الدورة الجاية تقريباً: ${fmtShort(next)}`, `📅 Next period around: ${fmtShort(next)}`)));
+      const ovH = fmtHijri(ovu);
+      if(ovH) box.appendChild(el('div', 'calc-small', `🌙 ${ovH}`));
+      box.appendChild(el('div', '', L(`📅 الدورة الجاية تقريباً: ${fmtBoth(next)}`, `📅 Next period around: ${fmtBoth(next)}`)));
       res.appendChild(box);
     }
     res.appendChild(el('p', 'hint-text', L('أعلى فرصة للحمل تكون في اليومين اللي قبل التبويض ويوم التبويض نفسه. الحساب أدق إذا كانت دورتك منتظمة.', 'The best chance is the two days before ovulation and the day itself. It is more accurate if your cycle is regular.')));
   };
-  inp.onchange = show; inp.oninput = show; len.oninput = show;
+  len.oninput = show;
   show();
 }
 
