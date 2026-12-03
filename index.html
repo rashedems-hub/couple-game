@@ -478,8 +478,17 @@ a.link-btn{text-decoration:underline;}
 .info-card-title{font-weight:800; color:var(--accent); font-size:15px; margin-bottom:6px;}
 .info-text{margin:0; font-size:14.5px; line-height:1.9; color:var(--text);}
 /* حاسبة الحمل والتبويض */
-input[type=date], input[type=number]{width:100%; padding:14px 16px; margin-top:10px; border-radius:16px; border:1px solid var(--border); background:var(--input-bg);
-  color:var(--text); font-family:'Tajawal',sans-serif; font-size:16px; outline:none; text-align:center; box-sizing:border-box; min-height:52px;}
+input[type=date], input[type=number]{display:block; width:100%; max-width:100%; min-width:0; padding:14px 16px; margin-top:10px; border-radius:16px; border:1px solid var(--border); background:var(--input-bg);
+  color:var(--text); font-family:'Tajawal',sans-serif; font-size:16px; outline:none; text-align:center; box-sizing:border-box; min-height:52px;
+  -webkit-appearance:none; appearance:none;}
+/* سفاري في الآيفون: خانة التاريخ تطلع أعرض من الصندوق وفاضية بدون نص */
+input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4em;}
+.date-wrap{position:relative; width:100%;}
+.date-wrap .date-ph{position:absolute; inset:10px 0 0 0; display:flex; align-items:center; justify-content:center; gap:6px; pointer-events:none;
+  color:var(--text-faint); font-size:15px;}
+.date-wrap.has-value .date-ph{display:none;}
+.date-wrap:not(.has-value) input{color:transparent;}
+.date-wrap:not(.has-value) input::-webkit-datetime-edit{color:transparent;}
 .calc-res{width:100%; display:flex; flex-direction:column; gap:12px; margin-top:16px;}
 .calc-hero{display:flex; align-items:center; gap:14px; padding:14px; border-radius:18px; background:var(--surface); border:1px solid var(--border); text-align:start;}
 .calc-hero img{width:76px; height:76px; flex-shrink:0;}
@@ -1464,6 +1473,22 @@ function fmtDay(d, withWeekday){
   return d.toLocaleDateString(IS_EN ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', o);
 }
 function fmtHijri(d){ try{ return d.toLocaleDateString(IS_EN ? 'en-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura-nu-latn', {day:'numeric', month:'long', year:'numeric'}); }catch(e){ return ''; } }
+// خانة تاريخ مع نص يوضح وش تختار لما تكون فاضية
+function dateField(value, max, onChange){
+  const wrap = el('div', 'date-wrap');
+  const inp = document.createElement('input');
+  inp.type = 'date';
+  inp.value = value || '';
+  if(max) inp.max = max;
+  const ph = el('div', 'date-ph', L('📅 اضغطي هنا واختاري التاريخ', '📅 Tap to pick a date'));
+  const sync = ()=>{ wrap.classList.toggle('has-value', !!inp.value); onChange(); };
+  inp.onchange = sync;
+  inp.oninput = sync;
+  wrap.appendChild(inp);
+  wrap.appendChild(ph);
+  wrap.classList.toggle('has-value', !!inp.value);
+  return {wrap, inp};
+}
 function fmtShort(d){ return d.toLocaleDateString(IS_EN ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', {day:'numeric', month:'short'}); }
 
 function openCalc(tab){
@@ -1504,16 +1529,14 @@ function renderPreg(body){
   body.appendChild(modeRow);
   const lab = el('label', 'field-label', mode === 'lmp' ? L('أول يوم من آخر دورة شهرية', 'First day of your last period') : L('موعد الولادة اللي حدده الطبيب', 'Due date from your doctor'));
   body.appendChild(lab);
-  const inp = document.createElement('input');
-  inp.type = 'date';
-  inp.value = (mode === 'lmp' ? saved.lmp : saved.due) || '';
-  inp.max = mode === 'lmp' ? isoDay(today0()) : isoDay(addDays(today0(), 300));
-  body.appendChild(inp);
+  let show = ()=>{};
+  const {wrap, inp} = dateField((mode === 'lmp' ? saved.lmp : saved.due) || '', mode === 'lmp' ? isoDay(today0()) : isoDay(addDays(today0(), 300)), ()=> show());
+  body.appendChild(wrap);
   const err = el('p', 'hint-text error-text hidden');
   body.appendChild(err);
   const res = el('div', 'calc-res');
   body.appendChild(res);
-  const show = ()=>{
+  show = ()=>{
     res.innerHTML = '';
     err.classList.add('hidden');
     const d = parseDay(inp.value);
@@ -1577,19 +1600,15 @@ function renderPreg(body){
     cell(L('بداية الحمل', 'Pregnancy started'), fmtShort(lmp));
     res.appendChild(grid);
   };
-  inp.onchange = show;
-  inp.oninput = show;
   show();
 }
 
 function renderOvu(body){
   const saved = calcLoad();
   body.appendChild(el('label', 'field-label', L('أول يوم من آخر دورة شهرية', 'First day of your last period')));
-  const inp = document.createElement('input');
-  inp.type = 'date';
-  inp.value = saved.ovuLmp || '';
-  inp.max = isoDay(today0());
-  body.appendChild(inp);
+  let show = ()=>{};
+  const {wrap, inp} = dateField(saved.ovuLmp || '', isoDay(today0()), ()=> show());
+  body.appendChild(wrap);
   body.appendChild(el('label', 'field-label', L('طول الدورة (من أول يوم دورة إلى أول يوم الدورة اللي بعدها)', 'Cycle length (first day of one period to the next)')));
   const len = document.createElement('input');
   len.type = 'number'; len.min = '21'; len.max = '40'; len.inputMode = 'numeric';
@@ -1600,7 +1619,7 @@ function renderOvu(body){
   body.appendChild(err);
   const res = el('div', 'calc-res');
   body.appendChild(res);
-  const show = ()=>{
+  show = ()=>{
     res.innerHTML = '';
     err.classList.add('hidden');
     const d = parseDay(inp.value);
@@ -1629,7 +1648,7 @@ function renderOvu(body){
     }
     res.appendChild(el('p', 'hint-text', L('أعلى فرصة للحمل تكون في اليومين اللي قبل التبويض ويوم التبويض نفسه. الحساب أدق إذا كانت دورتك منتظمة.', 'The best chance is the two days before ovulation and the day itself. It is more accurate if your cycle is regular.')));
   };
-  inp.onchange = show; inp.oninput = show; len.oninput = show;
+  len.oninput = show;
   show();
 }
 
