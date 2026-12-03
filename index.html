@@ -469,6 +469,21 @@ a.link-btn{text-decoration:underline;}
 .info-card{background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:16px;}
 .info-card-title{font-weight:800; color:var(--accent); font-size:15px; margin-bottom:6px;}
 .info-text{margin:0; font-size:14.5px; line-height:1.9; color:var(--text);}
+/* حاسبة الحمل والتبويض */
+input[type=date], input[type=number]{width:100%; padding:14px 16px; margin-top:10px; border-radius:16px; border:1px solid var(--border); background:var(--input-bg);
+  color:var(--text); font-family:'Tajawal',sans-serif; font-size:16px; outline:none; text-align:center; box-sizing:border-box; min-height:52px;}
+.calc-res{width:100%; display:flex; flex-direction:column; gap:12px; margin-top:16px;}
+.calc-hero{display:flex; align-items:center; gap:14px; padding:14px; border-radius:18px; background:var(--surface); border:1px solid var(--border); text-align:start;}
+.calc-hero img{width:76px; height:76px; flex-shrink:0;}
+.calc-big{font-size:22px; font-weight:900; color:var(--accent); line-height:1.4;}
+.calc-small{font-size:13.5px; color:var(--text-dim); line-height:1.7;}
+.calc-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.calc-grid div{padding:12px 10px; border-radius:16px; background:var(--surface); border:1px solid var(--border);}
+.calc-grid b{display:block; font-size:18px; color:var(--text); margin-top:2px;}
+.calc-bar{height:12px; border-radius:99px; background:var(--surface-strong); overflow:hidden;}
+.calc-bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, var(--primary-1), var(--primary-2, var(--accent)));}
+.calc-cycle{padding:12px 14px; border-radius:16px; background:var(--surface); border:1px solid var(--border); text-align:start; font-size:14px; line-height:1.9;}
+.calc-cycle .h{font-weight:900; color:var(--accent);}
 .info-quote{margin:0; font-family:'Amiri', var(--title-font); font-size:18px; line-height:2; color:var(--text);}
 .info-source{margin-top:8px; font-size:12px; color:var(--text-dim);}
 
@@ -569,6 +584,7 @@ a.link-btn{text-decoration:underline;}
     <div class="links-row">
       <button class="link-pill" onclick="openInfo('sunnah')">📖 من الكتاب والسنة</button>
       <button class="link-pill" onclick="openInfo('health')">🩺 صحة العلاقة</button>
+      <button class="link-pill" onclick="openCalc('preg')">🤰 حاسبة الحمل والتبويض</button>
       <button class="link-pill" onclick="openInfo('terms')">📜 الشروط والأحكام</button>
       <button class="link-pill" onclick="openFeedback()">💬 اقتراحات وتواصل</button>
     </div>
@@ -700,6 +716,19 @@ a.link-btn{text-decoration:underline;}
       <div class="level-row" id="modal-level-row"></div>
       <button class="small-close" onclick="closeLevelModal()">إغلاق</button>
     </div>
+  </div>
+
+  <!-- SCREEN: CALC (حاسبة الحمل والتبويض) -->
+  <div class="screen hidden" id="screen-calc">
+    <div class="brand">
+      <span class="brand-icon" id="calc-icon">🤰</span>
+      <h1 class="title" id="calc-title"></h1>
+      <p class="subtitle" id="calc-intro"></p>
+    </div>
+    <div class="level-row" id="calc-tabs" style="margin-bottom:14px;"></div>
+    <div class="card-panel" id="calc-body"></div>
+    <p class="hint-text" id="calc-note" style="margin-top:14px;"></p>
+    <button class="btn btn-ghost" onclick="goTo('home')">رجوع</button>
   </div>
 
   <!-- SCREEN: INFO (آيات وأحاديث، صحة، شروط) -->
@@ -972,6 +1001,7 @@ const STATIC_EN = {
   '⚙️ إدارة التحديات': '⚙️ Manage challenges',
   '📖 من الكتاب والسنة': '📖 From the Quran & Sunnah',
   '🩺 صحة العلاقة': '🩺 Relationship health',
+  '🤰 حاسبة الحمل والتبويض': '🤰 Pregnancy & ovulation',
   '📜 الشروط والأحكام': '📜 Terms & Conditions',
   '💬 اقتراحات وتواصل': '💬 Feedback & contact',
   'الألوان': 'Colors',
@@ -1385,6 +1415,201 @@ function openInfo(key){
 }
 let infoReturnTo = 'home';
 function closeInfo(){ goTo(infoReturnTo === 'info' ? 'home' : infoReturnTo); }
+
+/* ---------------- حاسبة الحمل والتبويض (الحسبة كلها على الجوال، وما نرسل أي بيانات) ---------------- */
+const BABY_SIZES = [ // [من أسبوع، صورة، عربي، إنجليزي]
+  [4, '1fad8', 'حبة فول صغيرة', 'a small bean'], [7, '1fad0', 'حبة توت أزرق', 'a blueberry'], [8, '1f347', 'حبة عنب', 'a grape'],
+  [9, '1f352', 'حبة كرز', 'a cherry'], [10, '1f353', 'حبة فراولة', 'a strawberry'], [11, '1f330', 'حبة كستناء', 'a chestnut'],
+  [12, '1f34b', 'ليمونة', 'a lemon'], [13, '1f351', 'خوخة', 'a peach'], [14, '1f34e', 'تفاحة', 'an apple'],
+  [15, '1f350', 'كمثرى', 'a pear'], [16, '1f951', 'أفوكادو', 'an avocado'], [17, '1f9c5', 'بصلة', 'an onion'],
+  [18, '1fad1', 'فلفل رومي', 'a bell pepper'], [19, '1f96d', 'مانجو', 'a mango'], [20, '1f34c', 'موزة', 'a banana'],
+  [21, '1f955', 'جزرة', 'a carrot'], [22, '1f33d', 'كوز ذرة', 'an ear of corn'], [23, '1f346', 'باذنجانة', 'an aubergine'],
+  [24, '1f966', 'حبة بروكلي', 'a head of broccoli'], [25, '1f96c', 'خسّة', 'a lettuce'], [26, '1f952', 'خيارة كبيرة', 'a large cucumber'],
+  [27, '1f965', 'جوز هند', 'a coconut'], [29, '1f34d', 'أناناسة', 'a pineapple'], [32, '1f348', 'شمامة', 'a melon'],
+  [36, '1f349', 'بطيخة صغيرة', 'a small watermelon'], [39, '1f349', 'بطيخة', 'a watermelon']
+];
+const DAY_MS = 86400000;
+let calcTab = 'preg';
+function calcLoad(){ try{ return JSON.parse(localStorage.getItem('cg_calc') || '{}'); }catch(e){ return {}; } }
+function calcSave(o){ try{ localStorage.setItem('cg_calc', JSON.stringify(Object.assign(calcLoad(), o))); }catch(e){} }
+function parseDay(v){ if(!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return null; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); }
+function today0(){ const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function isoDay(d){ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function fmtDay(d, withWeekday){
+  const o = {day:'numeric', month:'long', year:'numeric'};
+  if(withWeekday) o.weekday = 'long';
+  return d.toLocaleDateString(IS_EN ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', o);
+}
+function fmtHijri(d){ try{ return d.toLocaleDateString(IS_EN ? 'en-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura-nu-latn', {day:'numeric', month:'long', year:'numeric'}); }catch(e){ return ''; } }
+function fmtShort(d){ return d.toLocaleDateString(IS_EN ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', {day:'numeric', month:'short'}); }
+
+function openCalc(tab){
+  calcTab = tab || calcTab;
+  goTo('calc');
+  renderCalc();
+}
+function renderCalc(){
+  const tabs = document.getElementById('calc-tabs');
+  tabs.innerHTML = '';
+  [['preg', L('🤰 الحمل', '🤰 Pregnancy')], ['ovu', L('🌸 التبويض', '🌸 Ovulation')]].forEach(([id, name])=>{
+    const o = el('div', 'level-opt' + (id === calcTab ? ' active' : ''));
+    o.appendChild(el('div', 'level-name', name));
+    o.onclick = ()=>{ calcTab = id; renderCalc(); };
+    tabs.appendChild(o);
+  });
+  document.getElementById('calc-icon').textContent = calcTab === 'preg' ? '🤰' : '🌸';
+  document.getElementById('calc-title').textContent = calcTab === 'preg' ? L('حاسبة الحمل', 'Pregnancy calculator') : L('حاسبة التبويض', 'Ovulation calculator');
+  document.getElementById('calc-intro').textContent = calcTab === 'preg'
+    ? L('اعرفي موعد الولادة المتوقع وعمر الحمل وحجم الجنين', 'Find your estimated due date, how far along you are and your baby’s size')
+    : L('اعرفي أيام الخصوبة والتبويض المتوقعة للأشهر الجاية', 'Find your expected fertile days and ovulation for the coming months');
+  document.getElementById('calc-note').textContent = L('⚕️ الحساب تقريبي ومبني على متوسطات، ولا يغني عن مراجعة الطبيب. بياناتك تنحفظ على جوالك بس، وما تنرسل لأي جهة.', '⚕️ These are estimates based on averages and do not replace a doctor. Your data stays on your phone and is never sent anywhere.');
+  const body = document.getElementById('calc-body');
+  body.innerHTML = '';
+  if(calcTab === 'preg') renderPreg(body); else renderOvu(body);
+}
+
+function renderPreg(body){
+  const saved = calcLoad();
+  let mode = saved.pregMode || 'lmp';
+  const modeRow = el('div', 'level-row');
+  [['lmp', L('آخر دورة', 'Last period')], ['due', L('موعد الولادة', 'Due date')]].forEach(([id, name])=>{
+    const o = el('div', 'level-opt' + (id === mode ? ' active' : ''));
+    o.appendChild(el('div', 'level-name', name));
+    o.onclick = ()=>{ calcSave({pregMode:id}); renderCalc(); };
+    modeRow.appendChild(o);
+  });
+  body.appendChild(modeRow);
+  const lab = el('label', 'field-label', mode === 'lmp' ? L('أول يوم من آخر دورة شهرية', 'First day of your last period') : L('موعد الولادة اللي حدده الطبيب', 'Due date from your doctor'));
+  body.appendChild(lab);
+  const inp = document.createElement('input');
+  inp.type = 'date';
+  inp.value = (mode === 'lmp' ? saved.lmp : saved.due) || '';
+  inp.max = mode === 'lmp' ? isoDay(today0()) : isoDay(addDays(today0(), 300));
+  body.appendChild(inp);
+  const err = el('p', 'hint-text error-text hidden');
+  body.appendChild(err);
+  const res = el('div', 'calc-res');
+  body.appendChild(res);
+  const show = ()=>{
+    res.innerHTML = '';
+    err.classList.add('hidden');
+    const d = parseDay(inp.value);
+    if(!d) return;
+    const lmp = mode === 'lmp' ? d : addDays(d, -280);
+    const days = Math.round((today0() - lmp) / DAY_MS);
+    if(days < 0 || days > 300){
+      err.textContent = mode === 'lmp' ? L('التاريخ لازم يكون خلال آخر 10 شهور', 'The date must be within the last 10 months') : L('موعد الولادة لازم يكون خلال الـ 10 شهور الجاية', 'The due date must be within the next 10 months');
+      err.classList.remove('hidden');
+      return;
+    }
+    calcSave(mode === 'lmp' ? {lmp:inp.value} : {due:inp.value});
+    const due = addDays(lmp, 280);
+    const wk = Math.floor(days / 7), dd = days % 7;
+    const left = Math.round((due - today0()) / DAY_MS);
+    const tri = wk < 13 ? 1 : wk < 27 ? 2 : 3;
+    const triName = [null, L('الثلث الأول', 'First trimester'), L('الثلث الثاني', 'Second trimester'), L('الثلث الثالث', 'Third trimester')][tri];
+    // حجم الجنين
+    if(wk >= 4){
+      const sz = BABY_SIZES.filter(b=> wk >= b[0]).pop();
+      const hero = el('div', 'calc-hero');
+      const img = document.createElement('img');
+      img.src = 'assets/baby/' + sz[1] + '.webp'; img.alt = '';
+      hero.appendChild(img);
+      const t = el('div');
+      t.appendChild(el('div', 'calc-big', L(`الأسبوع ${wk} واليوم ${dd}`, `Week ${wk}, day ${dd}`)));
+      t.appendChild(el('div', 'calc-small', L(`جنينك تقريباً بحجم ${sz[2]} 💕`, `Your baby is about the size of ${sz[3]} 💕`)));
+      hero.appendChild(t);
+      res.appendChild(hero);
+    } else {
+      const hero = el('div', 'calc-hero');
+      const img = document.createElement('img');
+      img.src = 'assets/baby/1f338.webp'; img.alt = '';
+      hero.appendChild(img);
+      const t = el('div');
+      t.appendChild(el('div', 'calc-big', L(`الأسبوع ${wk} واليوم ${dd}`, `Week ${wk}, day ${dd}`)));
+      t.appendChild(el('div', 'calc-small', L('بداية الرحلة 🌱 غالباً يبان الحمل في التحليل من الأسبوع الرابع', 'The journey begins 🌱 A test usually shows it from week 4')));
+      hero.appendChild(t);
+      res.appendChild(hero);
+    }
+    const dueBox = el('div', 'calc-hero');
+    const di = document.createElement('img'); di.src = 'assets/baby/1f476.webp'; di.alt = '';
+    dueBox.appendChild(di);
+    const dt = el('div');
+    dt.appendChild(el('div', 'calc-small', L('موعد الولادة المتوقع', 'Estimated due date')));
+    dt.appendChild(el('div', 'calc-big', fmtDay(due, true)));
+    const hij = fmtHijri(due);
+    if(hij) dt.appendChild(el('div', 'calc-small', hij));
+    dueBox.appendChild(dt);
+    res.appendChild(dueBox);
+    const bar = el('div', 'calc-bar');
+    const fill = document.createElement('i');
+    fill.style.width = Math.min(100, Math.round(days / 280 * 100)) + '%';
+    bar.appendChild(fill);
+    res.appendChild(bar);
+    const grid = el('div', 'calc-grid');
+    const cell = (label, value)=>{ const c = el('div', 'calc-small', label); c.appendChild(el('b', '', value)); grid.appendChild(c); };
+    cell(L('المرحلة', 'Stage'), triName);
+    cell(left >= 0 ? L('باقي على الولادة', 'Days to go') : L('بعد الموعد', 'Past due'), left >= 0 ? L(`${left} يوم`, `${left} days`) : L(`${-left} يوم`, `${-left} days`));
+    cell(L('عمر الحمل بالأشهر', 'Months'), L(`الشهر ${Math.min(9, Math.floor(days / 30.4) + 1)}`, `Month ${Math.min(9, Math.floor(days / 30.4) + 1)}`));
+    cell(L('بداية الحمل', 'Pregnancy started'), fmtShort(lmp));
+    res.appendChild(grid);
+  };
+  inp.onchange = show;
+  inp.oninput = show;
+  show();
+}
+
+function renderOvu(body){
+  const saved = calcLoad();
+  body.appendChild(el('label', 'field-label', L('أول يوم من آخر دورة شهرية', 'First day of your last period')));
+  const inp = document.createElement('input');
+  inp.type = 'date';
+  inp.value = saved.ovuLmp || '';
+  inp.max = isoDay(today0());
+  body.appendChild(inp);
+  body.appendChild(el('label', 'field-label', L('طول الدورة (من أول يوم دورة إلى أول يوم الدورة اللي بعدها)', 'Cycle length (first day of one period to the next)')));
+  const len = document.createElement('input');
+  len.type = 'number'; len.min = '21'; len.max = '40'; len.inputMode = 'numeric';
+  len.value = saved.cycle || 28;
+  body.appendChild(len);
+  body.appendChild(el('p', 'hint-text', L('إذا ما تعرفين، خليها 28 يوم، وهو المتوسط', "If you're not sure, leave it at 28 days, the average")));
+  const err = el('p', 'hint-text error-text hidden');
+  body.appendChild(err);
+  const res = el('div', 'calc-res');
+  body.appendChild(res);
+  const show = ()=>{
+    res.innerHTML = '';
+    err.classList.add('hidden');
+    const d = parseDay(inp.value);
+    const n = Math.round(Number(len.value));
+    if(!d) return;
+    if(!(n >= 21 && n <= 40)){ err.textContent = L('طول الدورة لازم يكون بين 21 و40 يوم', 'Cycle length must be between 21 and 40 days'); err.classList.remove('hidden'); return; }
+    if((today0() - d) / DAY_MS > 120){ err.textContent = L('اختاري تاريخ آخر دورة خلال آخر 4 شهور', 'Pick a last period within the last 4 months'); err.classList.remove('hidden'); return; }
+    calcSave({ovuLmp:inp.value, cycle:n});
+    // نبدأ من الدورة الحالية ونعرض 3 دورات جاية
+    let start = new Date(d);
+    while(addDays(start, n) <= addDays(today0(), -n)) start = addDays(start, n);
+    let shown = 0;
+    for(let i = 0; i < 5 && shown < 3; i++){
+      const cycleStart = addDays(start, i * n);
+      const next = addDays(cycleStart, n);
+      const ovu = addDays(next, -14);
+      const fStart = addDays(ovu, -5), fEnd = addDays(ovu, 1);
+      if(fEnd < today0()) continue;
+      shown++;
+      const box = el('div', 'calc-cycle');
+      box.appendChild(el('div', 'h', shown === 1 ? L('🌸 الدورة الحالية', '🌸 This cycle') : L(`🌸 الدورة ${shown}`, `🌸 Cycle ${shown}`)));
+      box.appendChild(el('div', '', L(`💗 أيام الخصوبة: من ${fmtShort(fStart)} إلى ${fmtShort(fEnd)}`, `💗 Fertile days: ${fmtShort(fStart)} to ${fmtShort(fEnd)}`)));
+      box.appendChild(el('div', '', L(`🥚 يوم التبويض المتوقع: ${fmtDay(ovu, true)}`, `🥚 Expected ovulation: ${fmtDay(ovu, true)}`)));
+      box.appendChild(el('div', '', L(`📅 الدورة الجاية تقريباً: ${fmtShort(next)}`, `📅 Next period around: ${fmtShort(next)}`)));
+      res.appendChild(box);
+    }
+    res.appendChild(el('p', 'hint-text', L('أعلى فرصة للحمل تكون في اليومين اللي قبل التبويض ويوم التبويض نفسه. الحساب أدق إذا كانت دورتك منتظمة.', 'The best chance is the two days before ovulation and the day itself. It is more accurate if your cycle is regular.')));
+  };
+  inp.onchange = show; inp.oninput = show; len.oninput = show;
+  show();
+}
 
 /* ---------------- nav ---------------- */
 async function copyRoomCode(){
