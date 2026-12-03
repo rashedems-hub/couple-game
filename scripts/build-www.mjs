@@ -12,8 +12,11 @@ const FILES = [
   'stats.html',
   'privacy.html',
 ];
+// مجلدات تنسخ كاملة (صور لعبة «إيش طلع لي؟»)
+const DIRS = ['assets'];
 
 rmSync('www', { recursive: true, force: true });
 mkdirSync('www');
 for (const f of FILES) cpSync(f, `www/${f}`);
+for (const d of DIRS) cpSync(d, `www/${d}`, { recursive: true });
 console.log(`Copied ${FILES.length} files to www/`);

@@ -43,6 +43,9 @@
 • نقاط وترتيب أسبوعي وترتيب لكل الأوقات، وتقدر تخفي نفسك من الترتيب.
 • صفحة «من الكتاب والسنة» فيها آيات وأحاديث صحيحة عن المودة وحسن العشرة.
 • صفحة «صحة العلاقة» فيها معلومات عامة مكتوبة باحترام.
+• لعبة «إيش طلع لي؟»: صورة كرتونية يمثّلها واحد بدون كلام، والثاني يخمّن قبل ما يخلص الوقت.
+• حاسبة الحمل والتبويض: موعد الولادة وعمر الحمل وحجم الجنين، وأيام الخصوبة، وكلها على جوالك بس.
+• جرّب مجاناً: أضف بطاقتين من عندك تطلب فيها اللي تبيه من شريكك.
 • عربي وإنجليزي، وكل شريك يقدر يلعب بلغته في نفس الغرفة.
 • تصاميم بألوان مختلفة وأصوات خفيفة.
 • تقدر تلعب كزائر بدون تسجيل، وتقدر تحذف حسابك وبياناتك في أي وقت.
@@ -55,7 +58,7 @@
 
 ### Keywords (100، مفصولة بفواصل بدون مسافات)
 ```
-زوجين,زوج,زوجة,تحديات,أسئلة,لعبة,رومانسي,حب,عرسان,متزوجين,كم تعرفني,لو خيروك,عجلة,ليلة,شريك
+زوج,زوجة,متزوجين,أزواج,عرسان,رومانسي,حب,تحدي,سؤال,خمن,تمثيل,حمل,تبويض,حاسبة,سهرة,شريك,كم تعرفني
 ```
 
 ### الروابط
@@ -115,6 +118,9 @@ Halalii is a light, fun game for married couples that brings you closer and brea
 • Points with a weekly and an all-time leaderboard, and you can hide yourself from it.
 • A "Quran & Sunnah" page with authentic verses and hadiths on love and kindness between spouses.
 • A "Relationship health" page with general information, written respectfully.
+• What Did I Get?: one of you acts out a cartoon picture without speaking while the other guesses before time runs out.
+• Pregnancy & ovulation calculator: due date, how far along you are, baby size and fertile days, all kept on your phone.
+• Free trial: add two cards of your own to ask your partner for anything.
 • Arabic and English, and each partner can play in their own language in the same room.
 • Several color themes and gentle sounds.
 • Play as a guest without signing up, and delete your account and data at any time.
@@ -127,7 +133,7 @@ Contact & feedback: halalii.app@gmail.com
 
 ### Keywords
 ```
-couple,married,husband,wife,dares,questions,romantic,love,newlyweds,would you rather,date night
+couple,married,husband,wife,dares,charades,pregnancy,ovulation,romantic,date night,would you rather
 ```
 
 الروابط والصور نفس العربي.

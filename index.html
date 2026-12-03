@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="حلالي">
+<meta name="apple-itunes-app" content="app-id=6839286196">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
 // اللغة: المحفوظة، أو لغة الجوال (عربي لو الجوال عربي، وإلا إنجليزي)
@@ -383,6 +384,26 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
 /* mini games */
 .mode-row{margin:0 0 14px; display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 .mode-row .level-opt{padding:10px 4px;}
+.mode-row .level-opt:last-child:nth-child(odd){grid-column:1 / -1;}
+/* إيش طلع لي؟ */
+.guess-cats{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; width:100%;}
+.guess-cats .level-opt{flex:0 0 auto; padding:7px 12px; min-width:0; background:var(--tag-bg); border:1px solid transparent; color:var(--card-ink); opacity:1;}
+.guess-cats .level-opt .level-name{color:var(--card-ink); font-size:13.5px;}
+.guess-cats .level-opt.active{border-color:var(--tag-ink); box-shadow:0 0 0 2px var(--tag-ink) inset;}
+.guess-cats .level-opt.active .level-name{color:var(--tag-ink); font-weight:900;}
+.guess-timer{--p:100; width:92px; height:92px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; position:relative;
+  background:conic-gradient(var(--tag-ink) calc(var(--p) * 1%), var(--tag-bg) 0);}
+.guess-timer::after{content:''; position:absolute; inset:8px; border-radius:50%; background:var(--card-1);}
+.guess-timer span{position:relative; z-index:1; font-size:34px; font-weight:900; font-variant-numeric:tabular-nums;}
+.guess-timer.low span{color:var(--danger);}
+.guess-pic{width:210px; height:210px; max-width:70vw; max-height:70vw; border-radius:28px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(160deg, #fbe9ec, #f3d3db); box-shadow:0 14px 34px -14px rgba(0,0,0,0.5);}
+.guess-pic img{width:78%; height:78%; object-fit:contain;}
+.guess-pic.q{background:transparent; border:2px dashed var(--tag-ink); box-shadow:none; font-size:96px; font-weight:900; color:var(--tag-ink);}
+.guess-word{font-family:var(--title-font); font-size:32px; font-weight:900;}
+.guess-score{display:flex; gap:8px; width:100%; margin-top:4px;}
+.guess-score div{flex:1; border-radius:14px; padding:8px; background:var(--tag-bg); font-size:13px; font-weight:700;}
+.guess-score b{display:block; font-size:22px;}
 .mini-card{width:100%; min-height:200px; border-radius:26px; padding:24px 20px; margin-bottom:6px;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center;
   background:radial-gradient(circle at 100% 0%, var(--tag-bg), transparent 45%), linear-gradient(160deg, var(--card-1), var(--card-2));
@@ -439,6 +460,13 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
 a.link-btn{text-decoration:underline;}
 
 /* info pages */
+.store-card, .promo-banner{display:flex; align-items:center; gap:12px; width:100%; margin-top:14px; padding:12px 14px; border-radius:18px; text-align:start;
+  background:var(--surface); border:1px solid var(--border-strong); color:var(--text); text-decoration:none; font:inherit; cursor:pointer; box-sizing:border-box;}
+.store-card img{width:44px; height:44px; border-radius:11px; flex-shrink:0;}
+.store-card b, .promo-banner b{display:block; font-size:15px; color:var(--accent);}
+.store-card span, .promo-banner span{font-size:12.5px; color:var(--text-dim); line-height:1.6;}
+.promo-banner{background:linear-gradient(135deg, var(--tag-bg), var(--surface)); }
+.promo-banner .ico{font-size:30px; flex-shrink:0;}
 .links-row{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:100%; margin-top:16px;}
 .link-pill{background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:9px 14px;
   color:var(--text); font:700 13px 'Tajawal',sans-serif; cursor:pointer;}
@@ -449,6 +477,25 @@ a.link-btn{text-decoration:underline;}
 .info-card{background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:16px;}
 .info-card-title{font-weight:800; color:var(--accent); font-size:15px; margin-bottom:6px;}
 .info-text{margin:0; font-size:14.5px; line-height:1.9; color:var(--text);}
+/* حاسبة الحمل والتبويض */
+input[type=date], input[type=number]{width:100%; padding:14px 16px; margin-top:10px; border-radius:16px; border:1px solid var(--border); background:var(--input-bg);
+  color:var(--text); font-family:'Tajawal',sans-serif; font-size:16px; outline:none; text-align:center; box-sizing:border-box; min-height:52px;}
+.calc-res{width:100%; display:flex; flex-direction:column; gap:12px; margin-top:16px;}
+.calc-hero{display:flex; align-items:center; gap:14px; padding:14px; border-radius:18px; background:var(--surface); border:1px solid var(--border); text-align:start;}
+.calc-hero img{width:76px; height:76px; flex-shrink:0;}
+.calc-big{font-size:22px; font-weight:900; color:var(--accent); line-height:1.4;}
+.calc-small{font-size:13.5px; color:var(--text-dim); line-height:1.7;}
+.calc-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.calc-grid div{padding:12px 10px; border-radius:16px; background:var(--surface); border:1px solid var(--border);}
+.calc-grid b{display:block; font-size:18px; color:var(--text); margin-top:2px;}
+.calc-bar{height:12px; border-radius:99px; background:var(--surface-strong); overflow:hidden;}
+.calc-bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, var(--primary-1), var(--primary-2, var(--accent)));}
+.calc-cycle{padding:12px 14px; border-radius:16px; background:var(--surface); border:1px solid var(--border); text-align:start; font-size:14px; line-height:1.9;}
+.calc-cycle .h{font-weight:900; color:var(--accent);}
+.admin-chart{display:flex; align-items:flex-end; gap:4px; height:110px; width:100%; padding-top:6px;}
+.admin-bar{flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px;}
+.admin-bar i{display:block; width:100%; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg, var(--primary-1), var(--accent));}
+.admin-bar span{font-size:10px; color:var(--text-dim);}
 .info-quote{margin:0; font-family:'Amiri', var(--title-font); font-size:18px; line-height:2; color:var(--text);}
 .info-source{margin-top:8px; font-size:12px; color:var(--text-dim);}
 
@@ -524,6 +571,7 @@ a.link-btn{text-decoration:underline;}
         المتابعة بحساب Facebook
       </button>
       <button class="btn btn-ghost" onclick="enterAsGuest()">👤 جرّب كزائر</button>
+      <a class="store-card hidden" id="store-card-welcome" target="_blank" rel="noopener"></a>
       <p class="notice hidden" id="inapp-notice">💡 أنت فاتح اللعبة من داخل تطبيق. عشان تسجّل بحساب Google، افتح الرابط في Safari أو Chrome.</p>
     </div>
   </div>
@@ -546,9 +594,12 @@ a.link-btn{text-decoration:underline;}
       <button class="btn btn-gold" onclick="openLeaderboard()">🏆 ترتيب اللاعبين <span id="my-points"></span></button>
       <button class="btn btn-ghost" id="btn-admin-home" onclick="openAdmin()">⚙️ إدارة التحديات<span class="count-badge hidden" id="admin-unread-badge"></span></button>
     </div>
+    <a class="store-card hidden" id="store-card-home" target="_blank" rel="noopener"></a>
+    <button class="promo-banner hidden" id="promo-banner" onclick="openAdmin()"></button>
     <div class="links-row">
       <button class="link-pill" onclick="openInfo('sunnah')">📖 من الكتاب والسنة</button>
       <button class="link-pill" onclick="openInfo('health')">🩺 صحة العلاقة</button>
+      <button class="link-pill" onclick="openCalc('preg')">🤰 حاسبة الحمل والتبويض</button>
       <button class="link-pill" onclick="openInfo('terms')">📜 الشروط والأحكام</button>
       <button class="link-pill" onclick="openFeedback()">💬 اقتراحات وتواصل</button>
     </div>
@@ -682,6 +733,19 @@ a.link-btn{text-decoration:underline;}
     </div>
   </div>
 
+  <!-- SCREEN: CALC (حاسبة الحمل والتبويض) -->
+  <div class="screen hidden" id="screen-calc">
+    <div class="brand">
+      <span class="brand-icon" id="calc-icon">🤰</span>
+      <h1 class="title" id="calc-title"></h1>
+      <p class="subtitle" id="calc-intro"></p>
+    </div>
+    <div class="level-row" id="calc-tabs" style="margin-bottom:14px;"></div>
+    <div class="card-panel" id="calc-body"></div>
+    <p class="hint-text" id="calc-note" style="margin-top:14px;"></p>
+    <button class="btn btn-ghost" onclick="goTo('home')">رجوع</button>
+  </div>
+
   <!-- SCREEN: INFO (آيات وأحاديث، صحة، شروط) -->
   <div class="screen hidden" id="screen-info">
     <div class="brand">
@@ -759,6 +823,7 @@ a.link-btn{text-decoration:underline;}
       <div class="locked-icon">🔒</div>
       <p class="hint-text" id="admin-locked-text"></p>
       <div id="admin-paywall" class="hidden"></div>
+      <div id="admin-trial" class="hidden" style="width:100%;"></div>
       <button class="btn btn-primary hidden" id="admin-locked-login" onclick="goTo('welcome')">سجّل دخولك</button>
       <button class="btn btn-ghost" onclick="goTo('home')">رجوع للرئيسية</button>
     </div>
@@ -777,6 +842,11 @@ a.link-btn{text-decoration:underline;}
       <button class="btn btn-ghost" onclick="resetMyDeck()">↩️ رجّع التحديات الأصلية</button>
 
       <button class="btn btn-ghost" onclick="goTo('home')">رجوع للرئيسية</button>
+    </div>
+
+    <div class="card-panel hidden" id="admin-stats" style="margin-top:16px;">
+      <h1 class="title" style="font-size:24px;">📊 الإحصائيات</h1>
+      <div id="admin-stats-body"></div>
     </div>
 
     <div class="card-panel hidden" id="admin-subs" style="margin-top:16px;">
@@ -952,6 +1022,7 @@ const STATIC_EN = {
   '⚙️ إدارة التحديات': '⚙️ Manage challenges',
   '📖 من الكتاب والسنة': '📖 From the Quran & Sunnah',
   '🩺 صحة العلاقة': '🩺 Relationship health',
+  '🤰 حاسبة الحمل والتبويض': '🤰 Pregnancy & ovulation',
   '📜 الشروط والأحكام': '📜 Terms & Conditions',
   '💬 اقتراحات وتواصل': '💬 Feedback & contact',
   'الألوان': 'Colors',
@@ -1021,6 +1092,7 @@ const STATIC_EN = {
   '➕ إضافة': '➕ Add',
   '↩️ رجّع التحديات الأصلية': '↩️ Restore the original challenges',
   '👥 المشتركين': '👥 Subscribers',
+  '📊 الإحصائيات': '📊 Stats',
   'الحسابات المسجّلة. فعّل الاشتراك لأي حساب بعد ما يدفع.': 'Registered accounts. Activate a subscription for any account after they pay.',
   'ابحث بالإيميل أو الاسم': 'Search by email or name',
   '📬 الرسائل': '📬 Messages',
@@ -1206,6 +1278,9 @@ function playRoomSounds(room){
   if(now.miniTs && now.miniTs !== prev.miniTs){
     sfx(wheel ? 'spin' : 'flip');
     if(wheel && now.status === 'done') setTimeout(()=> sfx('done'), WHEEL_SPIN_MS);
+  } else if(room.mini && room.mini.kind === 'guess' && now.status !== prev.status){
+    if(now.status === 'got') sfx('done');
+    else if(now.status === 'timeout') sfx('skip');
   } else if(wheel && now.status !== prev.status){
     if(now.status === 'done') sfx('done');
     else if(now.status === 'skipped') sfx('skip');
@@ -1293,7 +1368,7 @@ const INFO_PAGES = {
         {nativeOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل كتابة التحديات الخاصة، متاحة للمشتركين. الاشتراك يندفع عن طريق حسابك في App Store أو Google Play، ويظهر السعر والمدة قبل الدفع. يتجدد الاشتراك تلقائياً في نهاية كل فترة، إلا إذا ألغيته قبل نهايتها بـ 24 ساعة على الأقل من إعدادات الاشتراكات في جوالك، ويبقى فعّال لين نهاية الفترة المدفوعة.', title_en:'6. Paid subscription', text_en:'Some features, such as writing your own challenges, are available to subscribers. The subscription is paid through your App Store or Google Play account, and the price and period are shown before payment. It renews automatically at the end of each period unless you cancel it at least 24 hours before the period ends in your phone\'s subscription settings, and it stays active until the end of the paid period.'},
         {webOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل كتابة التحديات الخاصة، متاحة للمشتركين فقط. مدة الاشتراك وسعره يتم توضيحهما قبل الدفع، ويتفعّل الاشتراك بعد تأكيد الدفع.', title_en:'6. Paid subscription', text_en:'Some features, such as writing your own challenges, are available to subscribers only. The subscription period and price are shown before payment, and the subscription is activated once payment is confirmed.'},
         {title: '7. الاستخدام الممنوع', text: 'يُمنع استخدام التطبيق لأي غرض مخالف للأنظمة أو للآداب العامة، أو محاولة الوصول لبيانات المستخدمين الآخرين، أو تعطيل الخدمة.', title_en:'7. Prohibited use', text_en:'You may not use the app for any purpose that breaks the law or public morals, try to access other users’ data, or disrupt the service.'},
-        {title: '8. البيانات اللي نجمعها', text: 'عند التسجيل: الإيميل والاسم (إن وُجد) وطريقة الدخول وتاريخ التسجيل. أثناء اللعب: الاسم اللي تكتبه وبيانات الغرفة وحالتها، وتنحذف الغرفة لما يطلع الطرفين. والتحديات الخاصة للمشترك محفوظة في حسابه ولا يطلع عليها غيره. ونجمع كذلك أرقام استخدام مجهولة (مثل عدد الغرف والتحديات المكتملة) بدون أسماء ولا محتوى.', title_en:'8. Data we collect', text_en:'When you sign up: your email, name (if provided), sign-in method and sign-up date. While playing: the name you enter and the room’s data and state; the room is deleted when both players leave. A subscriber’s private challenges are stored in their account and nobody else can see them. We also collect anonymous usage numbers (such as the number of rooms and completed challenges) without names or content.'},
+        {title: '8. البيانات اللي نجمعها', text: 'عند التسجيل: الإيميل والاسم (إن وُجد) وطريقة الدخول وتاريخ التسجيل. أثناء اللعب: الاسم اللي تكتبه وبيانات الغرفة وحالتها، وتنحذف الغرفة لما يطلع الطرفين. والتحديات الخاصة للمشترك محفوظة في حسابه ولا يطلع عليها غيره، وبطاقات التجربة المجانية تنحذف تلقائياً بعد 24 ساعة. ونجمع كذلك أرقام استخدام مجهولة (مثل عدد الغرف والتحديات المكتملة) بدون أسماء ولا محتوى.', title_en:'8. Data we collect', text_en:'When you sign up: your email, name (if provided), sign-in method and sign-up date. While playing: the name you enter and the room’s data and state; the room is deleted when both players leave. A subscriber’s private challenges are stored in their account and nobody else can see them, and free-trial cards are deleted automatically after 24 hours. We also collect anonymous usage numbers (such as the number of rooms and completed challenges) without names or content.'},
         {title: '9. كيف نستخدم البيانات ونحميها', text: 'نستخدم البيانات لتشغيل اللعبة وإدارة الاشتراكات وتحسين التطبيق فقط، ولا نبيعها لأي طرف. البيانات محفوظة في خدمات Google Firebase، ومحمية بقواعد تمنع أي مستخدم من الوصول لبيانات غيره.', title_en:'9. How we use and protect data', text_en:'We use data only to run the game, manage subscriptions and improve the app, and we never sell it to anyone. Data is stored in Google Firebase and protected by rules that stop any user from accessing anyone else’s data.'},
         {title: '10. حذف الحساب', text: 'تقدر تحذف حسابك وبياناتك (نقاطك وتحدياتك الخاصة وبيانات حسابك) في أي وقت من زر "حذف حسابي وبياناتي" أسفل هذي الصفحة وأنت مسجّل دخول، أو تطلب الحذف بالتواصل معنا.', title_en:'10. Deleting your account', text_en:'You can delete your account and data (your points, private challenges and account details) at any time with the “Delete my account and data” button at the bottom of this page while signed in, or by contacting us.'},
         {title: '11. إخلاء المسؤولية', text: 'التطبيق مقدّم "كما هو"، ولا نضمن خلوه من الأعطال أو توفره بشكل دائم، ولا نتحمل مسؤولية أي ضرر ناتج عن سوء استخدامه.', title_en:'11. Disclaimer', text_en:'The app is provided “as is”. We do not guarantee it will be free of errors or always available, and we are not responsible for any harm caused by misuse.'},
@@ -1362,6 +1437,201 @@ function openInfo(key){
 }
 let infoReturnTo = 'home';
 function closeInfo(){ goTo(infoReturnTo === 'info' ? 'home' : infoReturnTo); }
+
+/* ---------------- حاسبة الحمل والتبويض (الحسبة كلها على الجوال، وما نرسل أي بيانات) ---------------- */
+const BABY_SIZES = [ // [من أسبوع، صورة، عربي، إنجليزي]
+  [4, '1fad8', 'حبة فول صغيرة', 'a small bean'], [7, '1fad0', 'حبة توت أزرق', 'a blueberry'], [8, '1f347', 'حبة عنب', 'a grape'],
+  [9, '1f352', 'حبة كرز', 'a cherry'], [10, '1f353', 'حبة فراولة', 'a strawberry'], [11, '1f330', 'حبة كستناء', 'a chestnut'],
+  [12, '1f34b', 'ليمونة', 'a lemon'], [13, '1f351', 'خوخة', 'a peach'], [14, '1f34e', 'تفاحة', 'an apple'],
+  [15, '1f350', 'كمثرى', 'a pear'], [16, '1f951', 'أفوكادو', 'an avocado'], [17, '1f9c5', 'بصلة', 'an onion'],
+  [18, '1fad1', 'فلفل رومي', 'a bell pepper'], [19, '1f96d', 'مانجو', 'a mango'], [20, '1f34c', 'موزة', 'a banana'],
+  [21, '1f955', 'جزرة', 'a carrot'], [22, '1f33d', 'كوز ذرة', 'an ear of corn'], [23, '1f346', 'باذنجانة', 'an aubergine'],
+  [24, '1f966', 'حبة بروكلي', 'a head of broccoli'], [25, '1f96c', 'خسّة', 'a lettuce'], [26, '1f952', 'خيارة كبيرة', 'a large cucumber'],
+  [27, '1f965', 'جوز هند', 'a coconut'], [29, '1f34d', 'أناناسة', 'a pineapple'], [32, '1f348', 'شمامة', 'a melon'],
+  [36, '1f349', 'بطيخة صغيرة', 'a small watermelon'], [39, '1f349', 'بطيخة', 'a watermelon']
+];
+const DAY_MS = 86400000;
+let calcTab = 'preg';
+function calcLoad(){ try{ return JSON.parse(localStorage.getItem('cg_calc') || '{}'); }catch(e){ return {}; } }
+function calcSave(o){ try{ localStorage.setItem('cg_calc', JSON.stringify(Object.assign(calcLoad(), o))); }catch(e){} }
+function parseDay(v){ if(!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return null; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); }
+function today0(){ const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function isoDay(d){ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function fmtDay(d, withWeekday){
+  const o = {day:'numeric', month:'long', year:'numeric'};
+  if(withWeekday) o.weekday = 'long';
+  return d.toLocaleDateString(IS_EN ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', o);
+}
+function fmtHijri(d){ try{ return d.toLocaleDateString(IS_EN ? 'en-u-ca-islamic-umalqura' : 'ar-SA-u-ca-islamic-umalqura-nu-latn', {day:'numeric', month:'long', year:'numeric'}); }catch(e){ return ''; } }
+function fmtShort(d){ return d.toLocaleDateString(IS_EN ? 'en-GB' : 'ar-SA-u-ca-gregory-nu-latn', {day:'numeric', month:'short'}); }
+
+function openCalc(tab){
+  calcTab = tab || calcTab;
+  goTo('calc');
+  renderCalc();
+}
+function renderCalc(){
+  const tabs = document.getElementById('calc-tabs');
+  tabs.innerHTML = '';
+  [['preg', L('🤰 الحمل', '🤰 Pregnancy')], ['ovu', L('🌸 التبويض', '🌸 Ovulation')]].forEach(([id, name])=>{
+    const o = el('div', 'level-opt' + (id === calcTab ? ' active' : ''));
+    o.appendChild(el('div', 'level-name', name));
+    o.onclick = ()=>{ calcTab = id; renderCalc(); };
+    tabs.appendChild(o);
+  });
+  document.getElementById('calc-icon').textContent = calcTab === 'preg' ? '🤰' : '🌸';
+  document.getElementById('calc-title').textContent = calcTab === 'preg' ? L('حاسبة الحمل', 'Pregnancy calculator') : L('حاسبة التبويض', 'Ovulation calculator');
+  document.getElementById('calc-intro').textContent = calcTab === 'preg'
+    ? L('اعرفي موعد الولادة المتوقع وعمر الحمل وحجم الجنين', 'Find your estimated due date, how far along you are and your baby’s size')
+    : L('اعرفي أيام الخصوبة والتبويض المتوقعة للأشهر الجاية', 'Find your expected fertile days and ovulation for the coming months');
+  document.getElementById('calc-note').textContent = L('⚕️ الحساب تقريبي ومبني على متوسطات، ولا يغني عن مراجعة الطبيب. بياناتك تنحفظ على جوالك بس، وما تنرسل لأي جهة.', '⚕️ These are estimates based on averages and do not replace a doctor. Your data stays on your phone and is never sent anywhere.');
+  const body = document.getElementById('calc-body');
+  body.innerHTML = '';
+  if(calcTab === 'preg') renderPreg(body); else renderOvu(body);
+}
+
+function renderPreg(body){
+  const saved = calcLoad();
+  let mode = saved.pregMode || 'lmp';
+  const modeRow = el('div', 'level-row');
+  [['lmp', L('آخر دورة', 'Last period')], ['due', L('موعد الولادة', 'Due date')]].forEach(([id, name])=>{
+    const o = el('div', 'level-opt' + (id === mode ? ' active' : ''));
+    o.appendChild(el('div', 'level-name', name));
+    o.onclick = ()=>{ calcSave({pregMode:id}); renderCalc(); };
+    modeRow.appendChild(o);
+  });
+  body.appendChild(modeRow);
+  const lab = el('label', 'field-label', mode === 'lmp' ? L('أول يوم من آخر دورة شهرية', 'First day of your last period') : L('موعد الولادة اللي حدده الطبيب', 'Due date from your doctor'));
+  body.appendChild(lab);
+  const inp = document.createElement('input');
+  inp.type = 'date';
+  inp.value = (mode === 'lmp' ? saved.lmp : saved.due) || '';
+  inp.max = mode === 'lmp' ? isoDay(today0()) : isoDay(addDays(today0(), 300));
+  body.appendChild(inp);
+  const err = el('p', 'hint-text error-text hidden');
+  body.appendChild(err);
+  const res = el('div', 'calc-res');
+  body.appendChild(res);
+  const show = ()=>{
+    res.innerHTML = '';
+    err.classList.add('hidden');
+    const d = parseDay(inp.value);
+    if(!d) return;
+    const lmp = mode === 'lmp' ? d : addDays(d, -280);
+    const days = Math.round((today0() - lmp) / DAY_MS);
+    if(days < 0 || days > 300){
+      err.textContent = mode === 'lmp' ? L('التاريخ لازم يكون خلال آخر 10 شهور', 'The date must be within the last 10 months') : L('موعد الولادة لازم يكون خلال الـ 10 شهور الجاية', 'The due date must be within the next 10 months');
+      err.classList.remove('hidden');
+      return;
+    }
+    calcSave(mode === 'lmp' ? {lmp:inp.value} : {due:inp.value});
+    const due = addDays(lmp, 280);
+    const wk = Math.floor(days / 7), dd = days % 7;
+    const left = Math.round((due - today0()) / DAY_MS);
+    const tri = wk < 13 ? 1 : wk < 27 ? 2 : 3;
+    const triName = [null, L('الثلث الأول', 'First trimester'), L('الثلث الثاني', 'Second trimester'), L('الثلث الثالث', 'Third trimester')][tri];
+    // حجم الجنين
+    if(wk >= 4){
+      const sz = BABY_SIZES.filter(b=> wk >= b[0]).pop();
+      const hero = el('div', 'calc-hero');
+      const img = document.createElement('img');
+      img.src = 'assets/baby/' + sz[1] + '.webp'; img.alt = '';
+      hero.appendChild(img);
+      const t = el('div');
+      t.appendChild(el('div', 'calc-big', L(`الأسبوع ${wk} واليوم ${dd}`, `Week ${wk}, day ${dd}`)));
+      t.appendChild(el('div', 'calc-small', L(`جنينك تقريباً بحجم ${sz[2]} 💕`, `Your baby is about the size of ${sz[3]} 💕`)));
+      hero.appendChild(t);
+      res.appendChild(hero);
+    } else {
+      const hero = el('div', 'calc-hero');
+      const img = document.createElement('img');
+      img.src = 'assets/baby/1f338.webp'; img.alt = '';
+      hero.appendChild(img);
+      const t = el('div');
+      t.appendChild(el('div', 'calc-big', L(`الأسبوع ${wk} واليوم ${dd}`, `Week ${wk}, day ${dd}`)));
+      t.appendChild(el('div', 'calc-small', L('بداية الرحلة 🌱 غالباً يبان الحمل في التحليل من الأسبوع الرابع', 'The journey begins 🌱 A test usually shows it from week 4')));
+      hero.appendChild(t);
+      res.appendChild(hero);
+    }
+    const dueBox = el('div', 'calc-hero');
+    const di = document.createElement('img'); di.src = 'assets/baby/1f476.webp'; di.alt = '';
+    dueBox.appendChild(di);
+    const dt = el('div');
+    dt.appendChild(el('div', 'calc-small', L('موعد الولادة المتوقع', 'Estimated due date')));
+    dt.appendChild(el('div', 'calc-big', fmtDay(due, true)));
+    const hij = fmtHijri(due);
+    if(hij) dt.appendChild(el('div', 'calc-small', hij));
+    dueBox.appendChild(dt);
+    res.appendChild(dueBox);
+    const bar = el('div', 'calc-bar');
+    const fill = document.createElement('i');
+    fill.style.width = Math.min(100, Math.round(days / 280 * 100)) + '%';
+    bar.appendChild(fill);
+    res.appendChild(bar);
+    const grid = el('div', 'calc-grid');
+    const cell = (label, value)=>{ const c = el('div', 'calc-small', label); c.appendChild(el('b', '', value)); grid.appendChild(c); };
+    cell(L('المرحلة', 'Stage'), triName);
+    cell(left >= 0 ? L('باقي على الولادة', 'Days to go') : L('بعد الموعد', 'Past due'), left >= 0 ? L(`${left} يوم`, `${left} days`) : L(`${-left} يوم`, `${-left} days`));
+    cell(L('عمر الحمل بالأشهر', 'Months'), L(`الشهر ${Math.min(9, Math.floor(days / 30.4) + 1)}`, `Month ${Math.min(9, Math.floor(days / 30.4) + 1)}`));
+    cell(L('بداية الحمل', 'Pregnancy started'), fmtShort(lmp));
+    res.appendChild(grid);
+  };
+  inp.onchange = show;
+  inp.oninput = show;
+  show();
+}
+
+function renderOvu(body){
+  const saved = calcLoad();
+  body.appendChild(el('label', 'field-label', L('أول يوم من آخر دورة شهرية', 'First day of your last period')));
+  const inp = document.createElement('input');
+  inp.type = 'date';
+  inp.value = saved.ovuLmp || '';
+  inp.max = isoDay(today0());
+  body.appendChild(inp);
+  body.appendChild(el('label', 'field-label', L('طول الدورة (من أول يوم دورة إلى أول يوم الدورة اللي بعدها)', 'Cycle length (first day of one period to the next)')));
+  const len = document.createElement('input');
+  len.type = 'number'; len.min = '21'; len.max = '40'; len.inputMode = 'numeric';
+  len.value = saved.cycle || 28;
+  body.appendChild(len);
+  body.appendChild(el('p', 'hint-text', L('إذا ما تعرفين، خليها 28 يوم، وهو المتوسط', "If you're not sure, leave it at 28 days, the average")));
+  const err = el('p', 'hint-text error-text hidden');
+  body.appendChild(err);
+  const res = el('div', 'calc-res');
+  body.appendChild(res);
+  const show = ()=>{
+    res.innerHTML = '';
+    err.classList.add('hidden');
+    const d = parseDay(inp.value);
+    const n = Math.round(Number(len.value));
+    if(!d) return;
+    if(!(n >= 21 && n <= 40)){ err.textContent = L('طول الدورة لازم يكون بين 21 و40 يوم', 'Cycle length must be between 21 and 40 days'); err.classList.remove('hidden'); return; }
+    if((today0() - d) / DAY_MS > 120){ err.textContent = L('اختاري تاريخ آخر دورة خلال آخر 4 شهور', 'Pick a last period within the last 4 months'); err.classList.remove('hidden'); return; }
+    calcSave({ovuLmp:inp.value, cycle:n});
+    // نبدأ من الدورة الحالية ونعرض 3 دورات جاية
+    let start = new Date(d);
+    while(addDays(start, n) <= addDays(today0(), -n)) start = addDays(start, n);
+    let shown = 0;
+    for(let i = 0; i < 5 && shown < 3; i++){
+      const cycleStart = addDays(start, i * n);
+      const next = addDays(cycleStart, n);
+      const ovu = addDays(next, -14);
+      const fStart = addDays(ovu, -5), fEnd = addDays(ovu, 1);
+      if(fEnd < today0()) continue;
+      shown++;
+      const box = el('div', 'calc-cycle');
+      box.appendChild(el('div', 'h', shown === 1 ? L('🌸 الدورة الحالية', '🌸 This cycle') : L(`🌸 الدورة ${shown}`, `🌸 Cycle ${shown}`)));
+      box.appendChild(el('div', '', L(`💗 أيام الخصوبة: من ${fmtShort(fStart)} إلى ${fmtShort(fEnd)}`, `💗 Fertile days: ${fmtShort(fStart)} to ${fmtShort(fEnd)}`)));
+      box.appendChild(el('div', '', L(`🥚 يوم التبويض المتوقع: ${fmtDay(ovu, true)}`, `🥚 Expected ovulation: ${fmtDay(ovu, true)}`)));
+      box.appendChild(el('div', '', L(`📅 الدورة الجاية تقريباً: ${fmtShort(next)}`, `📅 Next period around: ${fmtShort(next)}`)));
+      res.appendChild(box);
+    }
+    res.appendChild(el('p', 'hint-text', L('أعلى فرصة للحمل تكون في اليومين اللي قبل التبويض ويوم التبويض نفسه. الحساب أدق إذا كانت دورتك منتظمة.', 'The best chance is the two days before ovulation and the day itself. It is more accurate if your cycle is regular.')));
+  };
+  inp.onchange = show; inp.oninput = show; len.oninput = show;
+  show();
+}
 
 /* ---------------- nav ---------------- */
 async function copyRoomCode(){
@@ -1469,6 +1739,8 @@ const FACEBOOK_ENABLED = false;
 // نسخة التطبيق (Capacitor) ولا المتصفح
 const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const PUBLIC_URL = 'https://rashedems-hub.github.io/couple-game/';
+const APP_STORE_URL = 'https://apps.apple.com/app/id6839286196';
+const PLAY_STORE_URL = ''; // نحطه بعد ما ينزل التطبيق للعامة في Google Play
 
 /* ---------------- اشتراكات المتجر (RevenueCat) ----------------
    تشتغل في نسخة التطبيق بس، ولما تنحط مفاتيح RevenueCat العامة هنا (مفاتيح العميل، مو السرية).
@@ -1512,14 +1784,55 @@ const auth = firebase.auth ? firebase.auth() : null;
 let currentUser = null;
 let IS_ADMIN = false;
 let SUB_UNTIL = 0;
+// التجربة المجانية للبطاقات الخاصة (تفاصيلها تحت)
+const TRIAL_MS = 24 * 3600000;
+let TRIAL = null;
 function isSubscriber(){ return SUB_UNTIL > Date.now(); }
 function canEditDecks(){ return IS_ADMIN || isSubscriber(); }
 function isGuest(){ return !currentUser || currentUser.isAnonymous; }
 
 // نسخة التطبيق: ما نعرض الاشتراك المدفوع (المتاجر تشترط الدفع عن طريقها)، فتعديل التحديات يظهر للمدير والمشتركين بس
+// الموقع بس: بطاقة تحميل التطبيق، وبنر الاشتراك
+function renderWebBanners(){
+  if(IS_NATIVE) return;
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(ua);
+  const url = ios ? APP_STORE_URL : (android ? PLAY_STORE_URL : '');
+  ['store-card-home', 'store-card-welcome'].forEach(id=>{
+    const a = document.getElementById(id);
+    if(!a) return;
+    a.classList.toggle('hidden', !url);
+    if(!url) return;
+    a.href = url;
+    a.innerHTML = '';
+    const img = document.createElement('img'); img.src = 'icon-192.png'; img.alt = '';
+    a.appendChild(img);
+    const t = el('div');
+    t.appendChild(el('b', '', ios ? L('📲 حمّل تطبيق حلالي من الآب ستور', '📲 Get Halalii on the App Store') : L('📲 حمّل تطبيق حلالي من Google Play', '📲 Get Halalii on Google Play')));
+    t.appendChild(el('span', '', L('أسرع وأسهل، وتوصلكم الألعاب الجديدة أول بأول', 'Faster and easier, with new games as they arrive')));
+    a.appendChild(t);
+  });
+  const promo = document.getElementById('promo-banner');
+  if(promo){
+    const show = !IS_ADMIN && !isSubscriber();
+    promo.classList.toggle('hidden', !show);
+    if(show){
+      promo.innerHTML = '';
+      promo.appendChild(el('div', 'ico', trialUsedUp() ? '⭐' : '🎁'));
+      const t = el('div');
+      t.appendChild(el('b', '', trialUsedUp() ? L('اشترك وأضف بطاقاتك بلا حدود', 'Subscribe for unlimited cards of your own') : L('جرّب مجاناً: أضف بطاقتين من عندك', 'Free trial: add two cards of your own')));
+      t.appendChild(el('span', '', trialUsedUp() ? L('اكتب طلباتك وتحدياتك لشريكك، وعدّل بطاقات اللعبة كلها', 'Write your own requests and dares, and edit every card in the game') : L('اطلب من شريكك اللي تبيه، وتطلع بطاقاتك في لعبكم 24 ساعة', 'Ask your partner for anything; your cards play for 24 hours')));
+      promo.appendChild(t);
+    }
+  }
+}
 function applyStoreVisibility(){
-  if(!IS_NATIVE) return;
-  document.getElementById('btn-admin-home').classList.toggle('hidden', !(IS_ADMIN || isSubscriber() || purchasesEnabled()));
+  renderWebBanners();
+  const btn = document.getElementById('btn-admin-home');
+  // المدير يشوف إدارة التحديات، والباقي يشوفون بطاقاتهم الخاصة (والتجربة المجانية)
+  if(btn.firstChild && btn.firstChild.nodeType === 3) btn.firstChild.textContent = IS_ADMIN ? L('⚙️ إدارة التحديات', '⚙️ Manage challenges') : L('✍️ بطاقاتي الخاصة', '✍️ My own cards');
+  btn.classList.remove('hidden');
 }
 
 async function loadRoles(){
@@ -1530,6 +1843,7 @@ async function loadRoles(){
   }catch(e){ IS_ADMIN = false; }
   SUB_UNTIL = 0;
   try{ SUB_UNTIL = (await db.ref('subscribers/' + REAL_ID + '/until').once('value')).val() || 0; }catch(e){}
+  await loadTrial();
   renderAccountBar();
   loadMyPoints();
   applyStoreVisibility();
@@ -1791,7 +2105,7 @@ async function deleteAccount(){
   const user = currentUser;
   const uid = user.uid;
   if(currentRoomCode) await leaveRoom();
-  await Promise.allSettled(['leaderboard', 'userDecks', 'users'].map(n=> db.ref(n + '/' + uid).remove()));
+  await Promise.allSettled(['leaderboard', 'userDecks', 'users'].map(n=> db.ref(n + '/' + uid).remove()).concat(['c1', 'c2'].map(k=> db.ref(`userTrial/${uid}/cards/${k}`).remove())));
   try{
     await user.delete(); // بعدها يدخل تلقائياً كزائر جديد
   }catch(e){
@@ -1911,7 +2225,7 @@ async function shareInvite(){
   const code = currentRoomCode;
   if(!code) return;
   const url = inviteUrl(code);
-  const text = L(`تعال نلعب حلالي 💞\nافتح الرابط واضغط "انضم الآن"، الكود: ${formatCode(code)}`, `Come play Halalii with me 💞\nOpen the link and tap "Join now". Code: ${formatCode(code)}`);
+  const text = L(`تعال نلعب حلالي 💞\nافتح الرابط واضغط "انضم الآن"، الكود: ${formatCode(code)}\n📲 أو حمّل التطبيق من الآب ستور: ${APP_STORE_URL}`, `Come play Halalii with me 💞\nOpen the link and tap "Join now". Code: ${formatCode(code)}\n📲 Or get the app on the App Store: ${APP_STORE_URL}`);
   const note = document.getElementById('share-note');
   if(navigator.share){
     try{ await navigator.share({title:L('حلالي', 'Halalii'), text, url}); return; }
@@ -1963,6 +2277,15 @@ async function loadOfficialDeck(){
 // التحديات اللي تنسخ للغرفة الجديدة: المشترك ياخذ نسخته الخاصة لو عنده، والباقي الرسمية
 async function deckForNewRoom(){
   await authReady;
+  const trial = trialActive() ? Object.values(TRIAL.cards || {}) : [];
+  if(trial.length && !isSubscriber() && !IS_ADMIN){
+    const deck = await loadOfficialDeck();
+    trial.forEach((c, i)=>{
+      deck[c.level] = deck[c.level] || {};
+      deck[c.level]['trial' + i] = {type:'تحدي', text:c.text, prio:true};
+    });
+    return deck;
+  }
   if(isSubscriber() && !IS_ADMIN){
     try{
       const snap = await db.ref('userDecks/' + REAL_ID).once('value');
@@ -2133,7 +2456,7 @@ async function openAdmin(){
   const locked = document.getElementById('admin-locked');
   const subs = document.getElementById('admin-subs');
   const inbox = document.getElementById('admin-inbox');
-  [editor, locked, subs, inbox].forEach(el=> el.classList.add('hidden'));
+  [editor, locked, subs, inbox, document.getElementById('admin-stats')].forEach(el=> el.classList.add('hidden'));
   await authReady;
   await loadRoles();
 
@@ -2145,6 +2468,18 @@ async function openAdmin(){
     const lockedText = document.getElementById('admin-locked-text');
     const loginBtn = document.getElementById('admin-locked-login');
     document.getElementById('admin-paywall').classList.add('hidden');
+    const trialBox = document.getElementById('admin-trial');
+    trialBox.classList.add('hidden');
+    document.querySelector('#admin-locked .locked-icon').textContent = isGuest() || trialUsedUp() ? '🔒' : '🎁';
+    if(!isGuest() && !trialUsedUp()){
+      title.textContent = L('بطاقاتي الخاصة', 'My own cards');
+      lockedText.textContent = '';
+      loginBtn.classList.add('hidden');
+      renderTrial();
+      locked.classList.remove('hidden');
+      return;
+    }
+    if(!isGuest()) lockedText.textContent = '';
     if(purchasesEnabled()){
       if(isGuest()){
         lockedText.textContent = L('كتابة تحدياتك الخاصة ميزة للمشتركين. سجّل دخولك أول، عشان يكون اشتراكك محفوظ في حسابك ويشتغل على أي جهاز.', 'Writing your own challenges is a subscriber feature. Sign in first, so your subscription is saved to your account and works on any device.');
@@ -2155,10 +2490,14 @@ async function openAdmin(){
         renderPaywall();
       }
     } else if(isGuest()){
-      lockedText.textContent = L('تعديل التحديات وإضافة تحدياتك الخاصة ميزة للمشتركين. سجّل دخولك أول، وبعدها تقدر تشترك.', 'Editing challenges and adding your own is a subscriber feature. Sign in first, then you can subscribe.');
+      lockedText.textContent = L('🎁 جرّب مجاناً: سجّل دخولك، وأضف بطاقتين خاصة فيك تطلب فيها اللي تبيه من شريكك، وتشتغل في ألعابك لمدة 24 ساعة.', '🎁 Try it free: sign in and add two cards of your own with anything you want to ask your partner. They play in your games for 24 hours.');
       loginBtn.classList.remove('hidden');
+    } else if(IS_NATIVE){
+      // داخل التطبيق ما نعرض طريقة دفع غير دفع المتجر
+      lockedText.textContent = L('🔒 استخدمت تجربتك المجانية. قريباً تقدر تضيف بطاقات أكثر بلا حدود.', '🔒 You have used your free trial. Soon you will be able to add unlimited cards.');
+      loginBtn.classList.add('hidden');
     } else {
-      lockedText.textContent = L(`تعديل التحديات وإضافة تحدياتك الخاصة ميزة للمشتركين. لتفعيل الاشتراك تواصل مع الإدارة وأرسل لهم إيميلك: ${currentUser.email || ''}`, `Editing challenges and adding your own is a subscriber feature. To subscribe, contact us and send your email: ${currentUser.email || ''}`);
+      lockedText.textContent = L(`🔒 استخدمت تجربتك المجانية. اشترك عشان تضيف بطاقات بلا حدود وتعدّل بطاقات اللعبة كلها. لتفعيل الاشتراك تواصل معنا وأرسل إيميلك: ${currentUser.email || ''}`, `🔒 You have used your free trial. Subscribe to add unlimited cards and edit every card in the game. To subscribe, contact us with your email: ${currentUser.email || ''}`);
       loginBtn.classList.add('hidden');
     }
     locked.classList.remove('hidden');
@@ -2182,7 +2521,8 @@ async function openAdmin(){
   renderAdminCards();
   if(IS_ADMIN){
     subs.classList.remove('hidden');
-    loadSubscribers();
+    document.getElementById('admin-stats').classList.remove('hidden');
+    loadSubscribers().then(loadAdminStats);
     inbox.classList.remove('hidden');
     loadInbox();
   }
@@ -2372,7 +2712,8 @@ const MODES = [
   {id:'cards', name:'🎴 تحديات', name_en:'🎴 Cards'},
   {id:'know', name:'💭 كم تعرفني؟', name_en:'💭 Know Me?'},
   {id:'wyr', name:'🤔 لو خيّروك', name_en:'🤔 Would You Rather'},
-  {id:'wheel', name:'🎡 عجلة الحظ', name_en:'🎡 Lucky Wheel'}
+  {id:'wheel', name:'🎡 عجلة الحظ', name_en:'🎡 Lucky Wheel'},
+  {id:'guess', name:'🎭 إيش طلع لي؟', name_en:'🎭 What Did I Get?'}
 ];
 const KNOW_POINTS = 10;
 const WYR_POINTS = 5;
@@ -2457,6 +2798,7 @@ async function knowGuess(i){
   });
 }
 async function knowNext(){
+  countFinishedRound();
   await updateRoom(r=>{
     if(!r.mini || !r.mini.revealed) return false;
     r.turn = otherId(r, r.mini.subject) || r.turn;
@@ -2664,6 +3006,7 @@ async function wheelSkip(){
   });
 }
 async function wheelNext(){
+  countFinishedRound();
   await updateRoom(r=>{
     const m = r.mini;
     if(!m || m.kind !== 'wheel' || m.status === 'pending') return false;
@@ -2754,6 +3097,260 @@ function renderWheel(room, stage, banner){
     card.appendChild(el('div', 'mini-hint', L('بدون نقاط هالمرة', 'No points this time')));
   }
   stage.appendChild(miniButton(L('التالي ⬅️', 'Next ➡️'), 'btn-primary', wheelNext));
+}
+
+/* ----- طلب تقييم التطبيق (نافذة آبل وجوجل الرسمية) ----- */
+// نطلبه بعد لحظة حلوة (خلصوا لعب)، مرة كل 30 يوم كحد أقصى، والنظام نفسه يحدد إذا يطلع أو لا
+function maybeAskReview(){
+  const R = IS_NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins.InAppReview : null;
+  if(!R) return;
+  try{
+    const last = Number(localStorage.getItem('cg_review_at') || 0);
+    if(Date.now() - last < 30 * 86400000) return;
+    localStorage.setItem('cg_review_at', String(Date.now()));
+  }catch(e){ return; }
+  setTimeout(()=> R.requestReview().catch(()=>{}), 1200);
+}
+let finishedRounds = 0;
+function countFinishedRound(){ finishedRounds++; if(finishedRounds === 6) maybeAskReview(); }
+
+/* ----- إيش طلع لي؟ (يمثّل الصورة بدون كلام والثاني يخمّن) ----- */
+// الصور من مكتبة Fluent Emoji 3D من مايكروسوفت (رخصة MIT) ومحفوظة داخل التطبيق في assets/guess
+const GUESS_ITEMS = {
+  animals: [["1f981", "أسد", "Lion"], ["1f418", "فيل", "Elephant"], ["1f412", "قرد", "Monkey"], ["1f408", "قطة", "Cat"], ["1f415", "كلب", "Dog"], ["1f40e", "حصان", "Horse"], ["1f42a", "جمل", "Camel"], ["1f404", "بقرة", "Cow"], ["1f414", "دجاجة", "Chicken"], ["1f986", "بطة", "Duck"], ["1f438", "ضفدع", "Frog"], ["1f40d", "ثعبان", "Snake"], ["1f427", "بطريق", "Penguin"], ["1f43b", "دب", "Bear"], ["1f407", "أرنب", "Rabbit"], ["1f989", "بومة", "Owl"], ["1f992", "زرافة", "Giraffe"], ["1f998", "كنغر", "Kangaroo"], ["1f40a", "تمساح", "Crocodile"], ["1f411", "خروف", "Sheep"], ["1f41d", "نحلة", "Bee"], ["1f98b", "فراشة", "Butterfly"], ["1f988", "قرش", "Shark"], ["1f419", "أخطبوط", "Octopus"], ["1f405", "نمر", "Tiger"], ["1f98d", "غوريلا", "Gorilla"], ["1f99c", "ببغاء", "Parrot"], ["1f422", "سلحفاة", "Turtle"], ["1f401", "فأر", "Mouse"], ["1f985", "نسر", "Eagle"]],
+  food: [["1f355", "بيتزا", "Pizza"], ["1f354", "برجر", "Burger"], ["1f349", "بطيخ", "Watermelon"], ["1f34c", "موز", "Banana"], ["1f366", "آيس كريم", "Ice cream"], ["1f37f", "فشار", "Popcorn"], ["1f95a", "بيض", "Egg"], ["2615", "قهوة", "Coffee"], ["1f35d", "مكرونة", "Spaghetti"], ["1f96a", "ساندويتش", "Sandwich"], ["1f382", "كيكة", "Cake"], ["1f369", "دونات", "Donut"], ["1f34b", "ليمون", "Lemon"], ["1f33d", "ذرة", "Corn"], ["1f336-fe0f", "فلفل حار", "Chili pepper"], ["1f955", "جزر", "Carrot"], ["1f9c0", "جبن", "Cheese"], ["1f35e", "خبز", "Bread"], ["1f35a", "رز", "Rice"], ["1f36a", "بسكويت", "Cookie"], ["1f347", "عنب", "Grapes"], ["1f34e", "تفاحة", "Apple"], ["1f34d", "أناناس", "Pineapple"], ["1f36f", "عسل", "Honey"], ["1f357", "دجاج مقلي", "Fried chicken"], ["1f35f", "بطاطس مقلية", "Fries"], ["1f372", "شوربة", "Soup"], ["1f36c", "حلاوة", "Candy"], ["1f965", "جوز هند", "Coconut"], ["1f32d", "هوت دوق", "Hot dog"]],
+  jobs: [["1f9d1-200d-2695-fe0f", "دكتور", "Doctor"], ["1f9d1-200d-1f3eb", "معلم", "Teacher"], ["1f9d1-200d-1f373", "طباخ", "Chef"], ["1f46e", "شرطي", "Police officer"], ["1f9d1-200d-1f692", "إطفائي", "Firefighter"], ["1f9d1-200d-2708-fe0f", "طيار", "Pilot"], ["1f9d1-200d-1f33e", "مزارع", "Farmer"], ["1f9d1-200d-1f680", "رائد فضاء", "Astronaut"], ["1f9d1-200d-1f527", "ميكانيكي", "Mechanic"], ["1f9d1-200d-2696-fe0f", "قاضي", "Judge"], ["1f9d1-200d-1f3a4", "مطرب", "Singer"], ["1f9d1-200d-1f3a8", "رسام", "Painter"], ["1f9d1-200d-1f52c", "عالم", "Scientist"], ["1f9d1-200d-1f4bb", "مبرمج", "Programmer"], ["1f575-fe0f", "محقق", "Detective"], ["1f477", "عامل بناء", "Builder"], ["1f482", "حارس", "Guard"], ["1f9b8", "بطل خارق", "Superhero"], ["1f9d9", "ساحر", "Wizard"], ["1f921", "مهرج", "Clown"], ["1f977", "نينجا", "Ninja"], ["1f9d1-200d-1f393", "طالب", "Student"], ["1f4f8", "مصور", "Photographer"], ["1f9b7", "دكتور أسنان", "Dentist"], ["1f488", "حلاق", "Barber"]],
+  sports: [["26bd", "كرة قدم", "Football"], ["1f3c0", "كرة سلة", "Basketball"], ["1f3be", "تنس", "Tennis"], ["1f3ca", "سباحة", "Swimming"], ["1f94a", "ملاكمة", "Boxing"], ["1f6b4", "ركوب دراجة", "Cycling"], ["1f3c3", "جري", "Running"], ["26f3", "جولف", "Golf"], ["1f3b3", "بولينج", "Bowling"], ["1f3d0", "كرة طائرة", "Volleyball"], ["1f3d3", "تنس طاولة", "Ping pong"], ["26f7-fe0f", "تزلج", "Skiing"], ["1f3c4", "ركوب أمواج", "Surfing"], ["1f3cb-fe0f", "رفع أثقال", "Weightlifting"], ["1f3c7", "سباق خيل", "Horse racing"], ["1f94b", "كاراتيه", "Karate"], ["1f3a3", "صيد سمك", "Fishing"], ["1f9d7", "تسلق", "Climbing"], ["1f6f9", "تزلج على لوح", "Skateboarding"], ["1f3f9", "رماية", "Archery"], ["265f-fe0f", "شطرنج", "Chess"], ["1f3af", "سهام", "Darts"], ["26f8-fe0f", "تزلج على الجليد", "Ice skating"], ["26be", "بيسبول", "Baseball"], ["1f93f", "غوص", "Diving"]],
+  home: [["1f4fa", "تلفزيون", "TV"], ["1f4f1", "جوال", "Phone"], ["1f6cf-fe0f", "سرير", "Bed"], ["1fa91", "كرسي", "Chair"], ["1f6bf", "دش", "Shower"], ["1f6c1", "بانيو", "Bathtub"], ["1f6aa", "باب", "Door"], ["1f511", "مفتاح", "Key"], ["1f4a1", "لمبة", "Light bulb"], ["23f0", "منبه", "Alarm clock"], ["1f9f9", "مكنسة", "Broom"], ["2602-fe0f", "مظلة", "Umbrella"], ["2702-fe0f", "مقص", "Scissors"], ["1f4f7", "كاميرا", "Camera"], ["1f453", "نظارة", "Glasses"], ["1f4bb", "لابتوب", "Laptop"], ["1f6cb-fe0f", "كنب", "Sofa"], ["1fa9e", "مراية", "Mirror"], ["1faa5", "فرشاة أسنان", "Toothbrush"], ["1f9fc", "صابون", "Soap"], ["1f56f-fe0f", "شمعة", "Candle"], ["1f381", "هدية", "Gift"], ["1f388", "بالونة", "Balloon"], ["1f4d6", "كتاب", "Book"], ["1f9f8", "دبدوب", "Teddy bear"], ["1f528", "مطرقة", "Hammer"], ["1f3b8", "جيتار", "Guitar"], ["1f3a7", "سماعات", "Headphones"], ["1f9fa", "سلة غسيل", "Laundry basket"], ["1fab4", "نبتة", "Plant"]]
+};
+const GUESS_CATS = [
+  {id:'mix', name:'🎲 عشوائي', name_en:'🎲 Mixed'},
+  {id:'animals', name:'🐾 حيوانات', name_en:'🐾 Animals'},
+  {id:'food', name:'🍔 أكل', name_en:'🍔 Food'},
+  {id:'jobs', name:'👷 مهن', name_en:'👷 Jobs'},
+  {id:'sports', name:'⚽ رياضة', name_en:'⚽ Sports'},
+  {id:'home', name:'🏠 أشياء البيت', name_en:'🏠 Around the house'}
+];
+const GUESS_SECS = 60;
+const GUESS_SKIP_SECS = 10;
+const GUESS_ROUNDS = 5; // لكل لاعب
+// وقت الخادم عشان العدّاد يكون نفسه على الجوالين
+let serverOffset = 0;
+try{ db.ref('.info/serverTimeOffset').on('value', s=>{ serverOffset = s.val() || 0; }); }catch(e){}
+function serverNow(){ return Date.now() + serverOffset; }
+function guessPoints(leftMs){ return leftMs >= 40000 ? 10 : leftMs >= 20000 ? 7 : 5; }
+function guessItem(m){ const list = GUESS_ITEMS[m.cat] || []; return list[m.idx] || ['1f981', 'أسد', 'Lion']; }
+function guessPick(r){
+  const g = r.guess;
+  const cats = g.cat === 'mix' || !GUESS_ITEMS[g.cat] ? Object.keys(GUESS_ITEMS) : [g.cat];
+  g.used = g.used || [];
+  let pool = [];
+  cats.forEach(c=> GUESS_ITEMS[c].forEach((_, i)=>{ if(!g.used.includes(c + ':' + i)) pool.push([c, i]); }));
+  if(!pool.length){ g.used = []; cats.forEach(c=> GUESS_ITEMS[c].forEach((_, i)=> pool.push([c, i]))); }
+  const [cat, idx] = pool[Math.floor(Math.random() * pool.length)];
+  g.used.push(cat + ':' + idx);
+  if(g.used.length > 400) g.used = g.used.slice(-200);
+  return {cat, idx};
+}
+function guessState(r){ r.guess = r.guess || {cat:'mix', round:0, match:{}}; r.guess.match = r.guess.match || {}; return r.guess; }
+async function guessSetCat(id){
+  await updateRoom(r=>{
+    if(r.mode !== 'guess' || (r.mini && r.mini.status === 'playing')) return false;
+    guessState(r).cat = id;
+    r.updatedAt = Date.now();
+  });
+}
+async function guessStart(){
+  await updateRoom(r=>{
+    const g = guessState(r);
+    if(r.mode !== 'guess' || r.mini || turnOf(r) !== myId || (g.round || 0) >= GUESS_ROUNDS * 2) return false;
+    const now = serverNow();
+    r.mini = Object.assign({kind:'guess', actor:myId, status:'playing', start:now, deadline:now + GUESS_SECS * 1000, pts:0, ts:Date.now()}, guessPick(r));
+    r.updatedAt = Date.now();
+  });
+}
+async function guessGot(){
+  await updateRoom(r=>{
+    const m = r.mini;
+    if(!m || m.kind !== 'guess' || m.status !== 'playing' || m.actor !== myId) return false;
+    const left = m.deadline - serverNow();
+    if(left < -2000) return false;
+    const guesser = otherId(r, m.actor);
+    m.pts = guessPoints(left);
+    m.status = 'got';
+    const g = guessState(r);
+    g.match[guesser] = (g.match[guesser] || 0) + m.pts;
+    addScore(r, guesser, m.pts);
+    r.updatedAt = Date.now();
+  });
+}
+async function guessSkip(){
+  await updateRoom(r=>{
+    const m = r.mini;
+    if(!m || m.kind !== 'guess' || m.status !== 'playing' || m.actor !== myId) return false;
+    m.deadline -= GUESS_SKIP_SECS * 1000;
+    if(m.deadline <= serverNow()) m.status = 'timeout';
+    else Object.assign(m, guessPick(r));
+    r.updatedAt = Date.now();
+  });
+}
+async function guessTimeout(){
+  await updateRoom(r=>{
+    const m = r.mini;
+    if(!m || m.kind !== 'guess' || m.status !== 'playing' || serverNow() < m.deadline) return false;
+    m.status = 'timeout';
+    r.updatedAt = Date.now();
+  });
+}
+async function guessNext(){
+  countFinishedRound();
+  await updateRoom(r=>{
+    const m = r.mini;
+    if(!m || m.kind !== 'guess' || m.status === 'playing') return false;
+    const g = guessState(r);
+    g.round = (g.round || 0) + 1;
+    r.turn = otherId(r, m.actor) || r.turn;
+    r.mini = null;
+    r.updatedAt = Date.now();
+  });
+}
+async function guessRestart(){
+  await updateRoom(r=>{
+    if(r.mode !== 'guess' || r.mini) return false;
+    const g = guessState(r);
+    g.round = 0;
+    g.match = {};
+    r.updatedAt = Date.now();
+  });
+  maybeAskReview();
+}
+let guessTick = null;
+let guessTimedOut = null;
+function stopGuessTimer(){ if(guessTick){ clearInterval(guessTick); guessTick = null; } }
+function guessScoreStrip(room){
+  const g = room.guess || {};
+  const box = el('div', 'guess-score');
+  playerIds(room).forEach(id=>{
+    const d = el('div', '', id === myId && !room.local ? L('أنت', 'You') : playerName(room, id));
+    d.appendChild(el('b', '', String((g.match && g.match[id]) || 0)));
+    box.appendChild(d);
+  });
+  return box;
+}
+function guessPic(file){
+  const p = el('div', 'guess-pic');
+  const img = document.createElement('img');
+  img.src = 'assets/guess/' + file + '.webp';
+  img.alt = '';
+  p.appendChild(img);
+  return p;
+}
+function renderGuess(room, stage, banner){
+  const g = room.guess || {cat:'mix', round:0};
+  const round = g.round || 0;
+  const m = room.mini && room.mini.kind === 'guess' ? room.mini : null;
+  const card = el('div', 'mini-card');
+  stage.appendChild(card);
+  card.appendChild(el('div', 'card-type-tag', L('🎭 إيش طلع لي؟', '🎭 What Did I Get?')));
+
+  if(!m && round >= GUESS_ROUNDS * 2){
+    const ids = playerIds(room);
+    const pts = id=> (g.match && g.match[id]) || 0;
+    const [a, b] = ids;
+    const winner = pts(a) === pts(b) ? null : (pts(a) > pts(b) ? a : b);
+    banner.textContent = L('🏁 خلصت الجولات!', '🏁 All rounds done!');
+    card.appendChild(el('div', 'mini-text', winner
+      ? (winner === myId && !room.local ? L('🏆 فزت أنت!', '🏆 You win!') : L(`🏆 الفايز: ${playerName(room, winner)}`, `🏆 Winner: ${playerName(room, winner)}`))
+      : L('🤝 تعادل! كلكم أبطال', "🤝 It's a tie!")));
+    card.appendChild(guessScoreStrip(room));
+    stage.appendChild(miniButton(L('🔄 العبوا مرة ثانية', '🔄 Play again'), 'btn-primary', guessRestart));
+    return;
+  }
+
+  if(!m){
+    const actor = turnOf(room);
+    const isActor = actor === myId;
+    const actorName = playerName(room, actor);
+    const actorG = playerGender(room, actor);
+    const myRound = Math.floor(round / 2) + 1;
+    banner.textContent = isActor ? L('🎭 دورك تمثّل', '🎭 Your turn to act') : personalize(L(`🎭 دور ${actorName} {يمثّل|تمثّل}`, `🎭 ${actorName}'s turn to act`), actorG);
+    card.appendChild(miniSteps(IS_EN ? [
+      'The player whose turn it is sees a picture on their phone, like a lion 🦁',
+      "They can't speak: they act it out, make its sound, and nod yes or no to questions",
+      `Their partner guesses within ${GUESS_SECS} seconds; the faster, the more points`,
+      'Then you swap roles'
+    ] : [
+      'اللي عليه الدور تطلع له صورة في جواله، مثل أسد 🦁',
+      'ما يتكلم أبداً: يمثّلها ويقلّد صوتها ويأشّر بنعم أو لا',
+      `شريكه يخمّن خلال ${GUESS_SECS} ثانية، وكل ما أسرع زادت النقاط`,
+      'وبعدها تتبادلون الأدوار'
+    ]));
+    card.appendChild(el('div', 'mini-hint', L(`الجولة ${myRound} من ${GUESS_ROUNDS} · عرفها بسرعة = 10 نقاط ⭐`, `Round ${myRound} of ${GUESS_ROUNDS} · Guess fast = 10 points ⭐`)));
+    const cats = el('div', 'guess-cats');
+    GUESS_CATS.forEach(c=>{
+      const o = el('div', 'level-opt' + (c.id === (g.cat || 'mix') ? ' active' : ''));
+      o.appendChild(el('div', 'level-name', L(c.name, c.name_en)));
+      o.onclick = ()=> guessSetCat(c.id);
+      cats.appendChild(o);
+    });
+    card.appendChild(cats);
+    if(round > 0) card.appendChild(guessScoreStrip(room));
+    if(isActor) stage.appendChild(miniButton(L('🎴 اسحب صورة', '🎴 Draw a picture'), 'btn-primary', guessStart));
+    else stage.appendChild(el('p', 'hint-text', personalize(L(`بانتظار ${actorName} {يسحب|تسحب} صورة...`, `Waiting for ${actorName} to draw a picture...`), actorG)));
+    return;
+  }
+
+  const [file, nameAr, nameEn] = guessItem(m);
+  const word = L(nameAr, nameEn);
+  const isActor = m.actor === myId;
+  const actorName = playerName(room, m.actor);
+  const actorG = playerGender(room, m.actor);
+  const guesser = otherId(room, m.actor);
+
+  if(m.status === 'playing'){
+    const timer = el('div', 'guess-timer');
+    const num = el('span', '', '');
+    timer.appendChild(num);
+    card.appendChild(timer);
+    const tick = ()=>{
+      const left = Math.max(0, m.deadline - serverNow());
+      num.textContent = String(Math.ceil(left / 1000));
+      timer.style.setProperty('--p', String(Math.min(100, left / (GUESS_SECS * 10))));
+      timer.classList.toggle('low', left <= 10000);
+      if(left <= 0 && guessTimedOut !== m.ts){ guessTimedOut = m.ts; guessTimeout(); }
+    };
+    tick();
+    guessTick = setInterval(tick, 250);
+    if(isActor){
+      banner.textContent = personalize(L('🤫 لا تتكلم{|ين}! مثّلها', "🤫 Don't speak! Act it out"), myGender);
+      card.appendChild(guessPic(file));
+      card.appendChild(el('div', 'guess-word', word));
+      card.appendChild(el('div', 'mini-hint', personalize(L('قلّد{|ي} صوتها أو حركتها، وأشّر{|ي} بنعم أو لا', 'Make its sound or moves, and nod yes or no'), myGender)));
+      stage.appendChild(miniButton(personalize(L(`✓ ${playerName(room, guesser)} {جاب|جابت} الجواب`, `✓ ${playerName(room, guesser)} got it`), playerGender(room, guesser)), 'btn-primary', guessGot));
+      stage.appendChild(miniButton(L(`⏭️ تخطّي (−${GUESS_SKIP_SECS} ثواني)`, `⏭️ Skip (−${GUESS_SKIP_SECS}s)`), 'btn-ghost opt-btn', guessSkip));
+    } else {
+      banner.textContent = personalize(L(`🤔 ${actorName} {يمثّل|تمثّل} لك.. خمّن{|ي}!`, `🤔 ${actorName} is acting for you.. guess!`), myGender);
+      const q = el('div', 'guess-pic q', '؟');
+      if(IS_EN) q.textContent = '?';
+      card.appendChild(q);
+      card.appendChild(el('div', 'mini-hint', L('اسأل أسئلة تنجاوب بنعم أو لا، وقول الجواب بصوت عالي 🎤', 'Ask yes-or-no questions and say your answer out loud 🎤')));
+    }
+    card.appendChild(guessScoreStrip(room));
+    return;
+  }
+
+  // انتهى الدور
+  card.appendChild(guessPic(file));
+  card.appendChild(el('div', 'guess-word', word));
+  if(m.status === 'got'){
+    banner.textContent = L('🎉 صح عليك!', '🎉 Got it!');
+    card.appendChild(el('div', 'mini-points', L(`+${m.pts} ⭐ لـ ${playerName(room, guesser)}`, `+${m.pts} ⭐ for ${playerName(room, guesser)}`)));
+  } else {
+    banner.textContent = L('⏰ خلص الوقت!', "⏰ Time's up!");
+    card.appendChild(el('div', 'mini-hint', L('بدون نقاط هالمرة', 'No points this time')));
+  }
+  card.appendChild(guessScoreStrip(room));
+  stage.appendChild(miniButton(L('التالي ⬅️', 'Next ➡️'), 'btn-primary', guessNext));
 }
 
 /* ----- النقاط: نرسل نقاط الغرفة للترتيب، 25 نقطة كحد أقصى كل 15 ثانية ----- */
@@ -2949,6 +3546,136 @@ async function deleteFeedback(key){
   }catch(e){ alert(L('صار خلل بالحذف، جرب مرة ثانية', "Couldn't delete it, please try again")); }
 }
 
+/* ---------------- التجربة المجانية: بطاقتين خاصة لمدة 24 ساعة، مرة وحدة لكل حساب ---------------- */
+// البطاقات تنحذف بعد 24 ساعة، ويبقى في الحساب وقت بدء التجربة بس عشان ما تتكرر. قواعد الأمان تمنع إعادتها.
+async function loadTrial(){
+  TRIAL = null;
+  if(isGuest()) return;
+  try{ TRIAL = (await db.ref('userTrial/' + REAL_ID).once('value')).val(); }catch(e){ console.warn('trial read failed', e); }
+  if(TRIAL && TRIAL.startedAt && !trialActive() && TRIAL.cards){
+    ['c1', 'c2'].forEach(k=> db.ref(`userTrial/${REAL_ID}/cards/${k}`).remove().catch(()=>{}));
+    TRIAL.cards = null;
+  }
+}
+function trialActive(){ return !!(TRIAL && TRIAL.startedAt && Date.now() - TRIAL.startedAt < TRIAL_MS); }
+function trialUsedUp(){ return !!(TRIAL && TRIAL.startedAt && !trialActive()); }
+let trialLevel = 'warm';
+function renderTrial(){
+  const box = document.getElementById('admin-trial');
+  box.innerHTML = '';
+  box.classList.remove('hidden');
+  const cards = (TRIAL && TRIAL.cards) || {};
+  const slots = ['c1', 'c2'].filter(k=> !cards[k]);
+  if(!trialActive()){
+    box.appendChild(el('div', 'mini-text', L('🎁 جرّب مجاناً', '🎁 Try it free')));
+    box.appendChild(el('p', 'hint-text', L('اكتب بطاقتين من عندك، تطلب فيها اللي تبيه من شريكك: رومانسي أو جريء أو مضحك. تطلع لكم في ألعابك لمدة 24 ساعة. التجربة مرة وحدة بس لكل حساب.', 'Write two cards of your own asking your partner for anything you like: romantic, bold or funny. They show up in your games for 24 hours. The trial is once per account.')));
+  } else {
+    const left = TRIAL_MS - (Date.now() - TRIAL.startedAt);
+    const h = Math.max(1, Math.ceil(left / 3600000));
+    box.appendChild(el('div', 'mini-text', L('🎁 تجربتك المجانية فعّالة', '🎁 Your free trial is on')));
+    box.appendChild(el('p', 'hint-text', L(`باقي تقريباً ${h} ساعة، وبعدها تنحذف البطاقات. ابدأ لعبة جديدة وبتطلع بطاقاتك أول ما تسحبون بطاقة من مستواها.`, `About ${h} hours left, then the cards are removed. Start a new game and your cards come up first when you draw at their level.`)));
+    Object.values(cards).forEach(c=>{
+      const row = el('div', 'calc-cycle');
+      row.style.marginTop = '10px';
+      const lv = levelInfo(c.level);
+      row.appendChild(el('div', 'h', `${lv.flames} ${L(lv.name, lv.name_en)}`));
+      row.appendChild(el('div', '', c.text));
+      box.appendChild(row);
+    });
+  }
+  if(!slots.length) return;
+  box.appendChild(el('label', 'field-label', L(`البطاقة ${3 - slots.length} من 2: المستوى`, `Card ${3 - slots.length} of 2: level`)));
+  const lvRow = el('div', 'level-row');
+  box.appendChild(lvRow);
+  renderLevelRow(lvRow, trialLevel, id=>{ trialLevel = id; renderTrial(); });
+  const ta = document.createElement('textarea');
+  ta.maxLength = 300;
+  ta.placeholder = L('مثلاً: اطلب من شريكك يسوي لك شي تحبه 😉', 'For example: ask your partner to do something you love 😉');
+  box.appendChild(ta);
+  const err = el('p', 'hint-text error-text hidden');
+  box.appendChild(err);
+  const btn = el('button', 'btn btn-gold', trialActive() ? L('➕ أضف البطاقة الثانية', '➕ Add the second card') : L('🎁 أضف البطاقة وابدأ التجربة', '🎁 Add the card and start the trial'));
+  btn.onclick = async ()=>{
+    const text = ta.value.trim();
+    err.classList.add('hidden');
+    if(text.length < 3){ err.textContent = L('اكتب نص البطاقة أول', 'Write the card text first'); err.classList.remove('hidden'); return; }
+    if(!trialActive() && !confirm(L('بتبدأ تجربتك المجانية الحين، ومدتها 24 ساعة ومرة وحدة بس. نكمل؟', 'Your one-time 24-hour free trial starts now. Continue?'))) return;
+    btn.disabled = true;
+    try{
+      const card = {text: text.slice(0, 300), level: trialLevel};
+      if(!trialActive()){
+        await db.ref('userTrial/' + REAL_ID).update({startedAt: firebase.database.ServerValue.TIMESTAMP, ['cards/' + slots[0]]: card});
+      } else {
+        await db.ref(`userTrial/${REAL_ID}/cards/${slots[0]}`).set(card);
+      }
+      await loadTrial();
+      if(TRIAL && !TRIAL.startedAt) TRIAL.startedAt = Date.now();
+      track('trialCards');
+      renderTrial();
+    }catch(e){
+      console.error('trial save failed', e);
+      err.textContent = L('ما قدرنا نحفظ البطاقة. يمكن انتهت تجربتك، أو جرب مرة ثانية.', "Couldn't save the card. Your trial may have ended, or try again.");
+      err.classList.remove('hidden');
+      btn.disabled = false;
+    }
+  };
+  box.appendChild(btn);
+}
+
+/* ---------------- إحصائيات المدير ---------------- */
+function providerName(p){ return p.includes('google') ? 'Google' : p.includes('apple') ? 'Apple' : p.includes('facebook') ? 'Facebook' : L('إيميل', 'Email'); }
+async function loadAdminStats(){
+  const box = document.getElementById('admin-stats-body');
+  box.innerHTML = `<p class="hint-text">${L('جاري التحميل...', 'Loading...')}</p>`;
+  let days = [];
+  try{
+    const snap = await db.ref('stats').orderByKey().limitToLast(30).once('value');
+    days = Object.entries(snap.val() || {}).sort((a, b)=> a[0] < b[0] ? 1 : -1);
+  }catch(e){ console.warn('stats read failed', e); }
+  const todayKey = statsDay();
+  const sum = (metric, n)=> days.slice(0, n).reduce((a, [, m])=> a + ((m && m[metric]) || 0), 0);
+  const today = (days.find(d=> d[0] === todayKey) || [null, {}])[1];
+  const now = Date.now();
+  const users = Object.values(SUBS_USERS);
+  const since = ms=> users.filter(u=> (u.createdAt || 0) >= now - ms).length;
+  const subsActive = Object.values(SUBS).filter(x=> (x.until || 0) > now);
+  const expiring = subsActive.filter(x=> x.until - now < 7 * 86400000).length;
+  const active7 = users.filter(u=> (u.lastSeen || 0) >= now - 7 * 86400000).length;
+  const lv = {light:sum('drawn_light', 30), warm:sum('drawn_warm', 30), hot:sum('drawn_hot', 30)};
+  const topLv = Object.entries(lv).sort((a, b)=> b[1] - a[1])[0];
+  const lvName = {light:L('🔥 خفيف', '🔥 Light'), warm:L('🔥🔥 دافئ', '🔥🔥 Warm'), hot:L('🔥🔥🔥 حماسي', '🔥🔥🔥 Spicy')};
+  box.innerHTML = '';
+  const section = (title, cells)=>{
+    box.appendChild(el('div', 'divider-word', title));
+    const g = el('div', 'calc-grid');
+    cells.forEach(([label, value])=>{ const c = el('div', 'calc-small', label); c.appendChild(el('b', '', String(value))); g.appendChild(c); });
+    box.appendChild(g);
+  };
+  section(L('👀 الزيارات (أجهزة)', '👀 Visits (devices)'), [[L('اليوم', 'Today'), (today && today.devices) || 0], [L('آخر 7 أيام', 'Last 7 days'), sum('devices', 7)], [L('آخر 30 يوم', 'Last 30 days'), sum('devices', 30)], [L('حسابات نشطة هالأسبوع', 'Active accounts this week'), active7]]);
+  section(L('👥 الأعضاء', '👥 Members'), [[L('كل الحسابات', 'All accounts'), users.length], [L('سجّلوا اليوم', 'Joined today'), since(86400000)], [L('سجّلوا هالأسبوع', 'Joined this week'), since(7 * 86400000)], [L('سجّلوا هالشهر', 'Joined this month'), since(30 * 86400000)]]);
+  section(L('⭐ الاشتراكات', '⭐ Subscriptions'), [[L('مشتركين حالياً', 'Active subscribers'), subsActive.length], [L('ينتهي خلال أسبوع', 'Ending within a week'), expiring]]);
+  section(L('🎮 اللعب (آخر 7 أيام)', '🎮 Play (last 7 days)'), [[L('غرف جديدة', 'New rooms'), sum('roomsCreated', 7)], [L('غرف دخلها شريك', 'Rooms joined'), sum('roomsJoined', 7)], [L('تحديات انلعبت', 'Challenges done'), sum('cardsDone', 7)], [L('أكثر مستوى', 'Top level'), topLv && topLv[1] ? lvName[topLv[0]] : '—']]);
+  // رسم بسيط للزيارات آخر 14 يوم
+  const recent = days.slice(0, 14).reverse();
+  const max = Math.max(1, ...recent.map(([, m])=> (m && m.devices) || 0));
+  const chart = el('div', 'admin-chart');
+  recent.forEach(([d, m])=>{
+    const v = (m && m.devices) || 0;
+    const col = el('div', 'admin-bar');
+    const bar = el('i');
+    bar.style.height = Math.max(4, Math.round(v / max * 100)) + '%';
+    bar.title = `${d}: ${v}`;
+    col.appendChild(bar);
+    col.appendChild(el('span', '', d.slice(8)));
+    chart.appendChild(col);
+  });
+  if(recent.length){ box.appendChild(el('div', 'divider-word', L('📈 الزيارات آخر 14 يوم', '📈 Visits, last 14 days'))); box.appendChild(chart); }
+  const a = document.createElement('a');
+  a.href = 'stats.html'; a.target = '_blank'; a.className = 'hint-text'; a.style.display = 'block'; a.style.marginTop = '10px';
+  a.textContent = L('📊 الإحصائيات التفصيلية ←', '📊 Detailed stats →');
+  box.appendChild(a);
+}
+
 /* ---------------- subscribers (للمدير) ---------------- */
 let SUBS_USERS = {};
 let SUBS = {};
@@ -2989,7 +3716,7 @@ function renderSubscribers(){
     const until = (SUBS[uid] && SUBS[uid].until) || 0;
     const active = until > Date.now();
     status.className = 'status' + (active ? ' on' : '');
-    status.textContent = (u.name ? u.name + ' · ' : '') + (active ? L(`⭐ مشترك لين ${fmt(until)}`, `⭐ Subscribed until ${fmt(until)}`) : L('غير مشترك', 'Not subscribed')) + (u.createdAt ? L(` · سجّل ${fmt(u.createdAt)}`, ` · Joined ${fmt(u.createdAt)}`) : '');
+    status.textContent = (u.name ? u.name + ' · ' : '') + (active ? L(`⭐ مشترك لين ${fmt(until)}`, `⭐ Subscribed until ${fmt(until)}`) : L('غير مشترك', 'Not subscribed')) + (u.createdAt ? L(` · سجّل ${fmt(u.createdAt)}`, ` · Joined ${fmt(u.createdAt)}`) : '') + (u.lastSeen ? L(` · آخر دخول ${fmt(u.lastSeen)}`, ` · Last seen ${fmt(u.lastSeen)}`) : '') + (u.provider ? ` · ${providerName(u.provider)}` : '');
     const btns = document.createElement('div');
     btns.className = 'btn-row';
     [[L('+ شهر', '+ Month'), 30], [L('+ سنة', '+ Year'), 365]].forEach(([label, days])=>{
@@ -3337,6 +4064,11 @@ function localPerspective(room){
     if(picks[myId] === undefined) return myId;
     return ids.find(id=> picks[id] === undefined) || myId;
   }
+  if(mode === 'guess'){
+    if(!m || m.kind !== 'guess') return turnOf(room);
+    if(m.status === 'playing') return m.actor;
+    return myId;
+  }
   if(mode === 'wheel'){
     if(!m || m.kind !== 'wheel') return turnOf(room);
     if(m.status === 'pending') return otherId(room, m.spinner);
@@ -3347,7 +4079,7 @@ function localPerspective(room){
 // الأسئلة السرية: نطلب تمرير الجوال قبل ما نكشف شاشة اللاعب الثاني
 function isSecretPhase(room){
   const m = room.mini;
-  return !!(m && !m.revealed && (m.kind === 'wyr' || (m.kind === 'know' && m.answer >= 0)));
+  return !!(m && ((!m.revealed && (m.kind === 'wyr' || (m.kind === 'know' && m.answer >= 0))) || (m.kind === 'guess' && m.status === 'playing')));
 }
 let handoffTo = null;
 function showHandoff(room, id){
@@ -3448,7 +4180,8 @@ function renderRoomView(room){
     return;
   }
 
-  // الألعاب: تحديات، كم تعرفني، لو خيّروك، عجلة الحظ
+  // الألعاب: تحديات، كم تعرفني، لو خيّروك، عجلة الحظ، إيش طلع لي
+  stopGuessTimer();
   const mode = room.mode || 'cards';
   modeRow.classList.remove('hidden');
   renderModeRow(mode);
@@ -3461,6 +4194,7 @@ function renderRoomView(room){
     if(!partnerId){ banner.textContent = L('بانتظار انضمام شريكك...', 'Waiting for your partner to join...'); return; }
     if(mode === 'know') renderKnow(room, miniStage, banner);
     else if(mode === 'wheel') renderWheel(room, miniStage, banner);
+    else if(mode === 'guess') renderGuess(room, miniStage, banner);
     else renderWyr(room, miniStage, banner);
     return;
   }
@@ -3533,6 +4267,9 @@ function pickCard(room){
   let used = (room.usedIds[room.level] || []).filter(k=>deck[k]);
   let available = keys.filter(k=>!used.includes(k));
   if(available.length === 0){ used = []; available = keys; }
+  // بطاقات التجربة المجانية تطلع أول
+  const prio = available.filter(k=> deck[k].prio);
+  if(prio.length) available = prio;
   const key = available[Math.floor(Math.random()*available.length)];
   used.push(key);
   room.usedIds[room.level] = used;
@@ -3599,6 +4336,7 @@ async function submitReaction(emoji){
   });
   if(room){
     track('cardsDone');
+    countFinishedRound();
     // لعبة "جدّية": كمّلوا فيها 3 تحديات
     const total = Object.values(room.done || {}).reduce((a, b)=> a + b, 0);
     if(total === 3) track('engagedGames');
