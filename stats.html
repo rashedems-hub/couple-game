@@ -42,6 +42,10 @@ td:first-child, th:first-child{text-align:right;}
 .box ol{margin:6px 0 0; padding-right:20px;}
 code{direction:ltr; display:inline-block; background:rgba(0,0,0,0.3); padding:2px 8px; border-radius:6px; font-size:13px; user-select:all; word-break:break-all;}
 .muted{font-size:12px; color:rgba(247,234,217,0.55); margin-top:24px; line-height:1.8;}
+.field{display:block; width:100%; margin-top:10px; padding:12px 14px; border-radius:12px; border:1px solid rgba(201,161,90,0.4); background:rgba(247,234,217,0.06); color:var(--cream); font:16px 'Tajawal',sans-serif; direction:ltr; text-align:center;}
+.btn{display:block; width:100%; margin-top:12px; padding:12px; border-radius:12px; border:0; background:var(--gold); color:var(--wine-950); font:700 15px 'Tajawal',sans-serif; cursor:pointer;}
+.btn.ghost{background:transparent; color:var(--gold-light); border:1px solid rgba(201,161,90,0.5);}
+.err{margin-top:10px; color:var(--ember-light); font-size:13px; min-height:1em;}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" crossorigin="anonymous"></script>
@@ -154,21 +158,29 @@ function render(){
   root.appendChild(table);
 }
 
-function showLocked(uid){
+function showLocked(uid, signedIn){
   const root = document.getElementById('content');
   root.innerHTML = '';
   const box = el('div', {className:'box'});
-  box.appendChild(el('div', {}, '🔒 هذي الصفحة لصاحب اللعبة بس. عشان تفتحها من هذا الجهاز:'));
-  const ol = el('ol');
-  [
-    'افتح Firebase Console ← Realtime Database ← تبويب Data',
-    'اضغط ➕ جنب اسم قاعدة البيانات وأضف: Key اسمه admins (بدون Value)',
-    'داخل admins أضف: Key هو المعرّف اللي تحت، و Value هو true',
-    'ارجع لهذي الصفحة وحدّثها'
-  ].forEach(t=> ol.appendChild(el('li', {}, t)));
-  box.appendChild(ol);
-  box.appendChild(el('div', {style:'margin-top:10px;'}, 'معرّف هذا الجهاز:'));
-  box.appendChild(el('code', {}, uid || 'غير متاح'));
+  box.appendChild(el('div', {}, signedIn
+    ? '🔒 هذا الحساب ما عنده صلاحية المدير. سجّل دخول بحساب المدير:'
+    : '🔒 هذي الصفحة لصاحب اللعبة بس. سجّل دخول بحساب المدير:'));
+  const email = el('input', {type:'email', placeholder:'الإيميل', autocomplete:'username', className:'field'});
+  const pass = el('input', {type:'password', placeholder:'كلمة المرور', autocomplete:'current-password', className:'field'});
+  const err = el('div', {className:'err'});
+  const btn = el('button', {className:'btn'}, 'دخول');
+  const gbtn = el('button', {className:'btn ghost'}, 'دخول بحساب Google');
+  const fail = e=>{ console.warn('sign-in failed', e); err.textContent = (e && /password|credential|user-not-found/.test(e.code||'')) ? 'الإيميل أو كلمة المرور غلط' : 'ما قدرنا ندخل، جرب مرة ثانية'; };
+  btn.onclick = async ()=>{
+    err.textContent = '';
+    if(!email.value.trim() || !pass.value){ err.textContent = 'اكتب الإيميل وكلمة المرور'; return; }
+    try{ await firebase.auth().signInWithEmailAndPassword(email.value.trim(), pass.value); location.reload(); }catch(e){ fail(e); }
+  };
+  gbtn.onclick = async ()=>{
+    err.textContent = '';
+    try{ await firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()); location.reload(); }catch(e){ if(e && e.code !== 'auth/popup-closed-by-user') fail(e); }
+  };
+  [email, pass, btn, gbtn, err].forEach(x=> box.appendChild(x));
   root.appendChild(box);
   document.getElementById('my-id').textContent = '';
 }
@@ -176,19 +188,18 @@ function showLocked(uid){
 // نستخدم الحساب المسجّل لو موجود، وإلا ندخل كزائر
 new Promise(resolve=>{
   const unsub = firebase.auth().onAuthStateChanged(user=>{
-    if(user){ unsub(); resolve(user.uid); return; }
+    if(user){ unsub(); resolve(user); return; }
     firebase.auth().signInAnonymously().catch(e=>{ console.warn('auth failed', e); unsub(); resolve(null); });
   });
 })
-  .then(async uid=>{
-    if(uid) document.getElementById('my-id').textContent = 'معرّف هذا الجهاز: ' + uid;
+  .then(async user=>{
     try{
       const snap = await db.ref('stats').orderByKey().limitToLast(60).once('value');
       DAYS = Object.entries(snap.val() || {}).reverse();
       render();
     }catch(e){
       console.warn('stats read failed', e);
-      showLocked(uid);
+      showLocked(user && user.uid, !!(user && !user.isAnonymous));
     }
   });
 </script>
