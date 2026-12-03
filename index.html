@@ -484,6 +484,10 @@ input[type=date], input[type=number]{width:100%; padding:14px 16px; margin-top:1
 .calc-bar i{display:block; height:100%; border-radius:99px; background:linear-gradient(90deg, var(--primary-1), var(--primary-2, var(--accent)));}
 .calc-cycle{padding:12px 14px; border-radius:16px; background:var(--surface); border:1px solid var(--border); text-align:start; font-size:14px; line-height:1.9;}
 .calc-cycle .h{font-weight:900; color:var(--accent);}
+.admin-chart{display:flex; align-items:flex-end; gap:4px; height:110px; width:100%; padding-top:6px;}
+.admin-bar{flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:3px;}
+.admin-bar i{display:block; width:100%; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg, var(--primary-1), var(--accent));}
+.admin-bar span{font-size:10px; color:var(--text-dim);}
 .info-quote{margin:0; font-family:'Amiri', var(--title-font); font-size:18px; line-height:2; color:var(--text);}
 .info-source{margin-top:8px; font-size:12px; color:var(--text-dim);}
 
@@ -828,6 +832,11 @@ input[type=date], input[type=number]{width:100%; padding:14px 16px; margin-top:1
       <button class="btn btn-ghost" onclick="goTo('home')">رجوع للرئيسية</button>
     </div>
 
+    <div class="card-panel hidden" id="admin-stats" style="margin-top:16px;">
+      <h1 class="title" style="font-size:24px;">📊 الإحصائيات</h1>
+      <div id="admin-stats-body"></div>
+    </div>
+
     <div class="card-panel hidden" id="admin-subs" style="margin-top:16px;">
       <h1 class="title" style="font-size:24px;">👥 المشتركين</h1>
       <p class="hint-text">الحسابات المسجّلة. فعّل الاشتراك لأي حساب بعد ما يدفع.</p>
@@ -1071,6 +1080,7 @@ const STATIC_EN = {
   '➕ إضافة': '➕ Add',
   '↩️ رجّع التحديات الأصلية': '↩️ Restore the original challenges',
   '👥 المشتركين': '👥 Subscribers',
+  '📊 الإحصائيات': '📊 Stats',
   'الحسابات المسجّلة. فعّل الاشتراك لأي حساب بعد ما يدفع.': 'Registered accounts. Activate a subscription for any account after they pay.',
   'ابحث بالإيميل أو الاسم': 'Search by email or name',
   '📬 الرسائل': '📬 Messages',
@@ -2381,7 +2391,7 @@ async function openAdmin(){
   const locked = document.getElementById('admin-locked');
   const subs = document.getElementById('admin-subs');
   const inbox = document.getElementById('admin-inbox');
-  [editor, locked, subs, inbox].forEach(el=> el.classList.add('hidden'));
+  [editor, locked, subs, inbox, document.getElementById('admin-stats')].forEach(el=> el.classList.add('hidden'));
   await authReady;
   await loadRoles();
 
@@ -2430,7 +2440,8 @@ async function openAdmin(){
   renderAdminCards();
   if(IS_ADMIN){
     subs.classList.remove('hidden');
-    loadSubscribers();
+    document.getElementById('admin-stats').classList.remove('hidden');
+    loadSubscribers().then(loadAdminStats);
     inbox.classList.remove('hidden');
     loadInbox();
   }
@@ -3454,6 +3465,60 @@ async function deleteFeedback(key){
   }catch(e){ alert(L('صار خلل بالحذف، جرب مرة ثانية', "Couldn't delete it, please try again")); }
 }
 
+/* ---------------- إحصائيات المدير ---------------- */
+function providerName(p){ return p.includes('google') ? 'Google' : p.includes('apple') ? 'Apple' : p.includes('facebook') ? 'Facebook' : L('إيميل', 'Email'); }
+async function loadAdminStats(){
+  const box = document.getElementById('admin-stats-body');
+  box.innerHTML = `<p class="hint-text">${L('جاري التحميل...', 'Loading...')}</p>`;
+  let days = [];
+  try{
+    const snap = await db.ref('stats').orderByKey().limitToLast(30).once('value');
+    days = Object.entries(snap.val() || {}).sort((a, b)=> a[0] < b[0] ? 1 : -1);
+  }catch(e){ console.warn('stats read failed', e); }
+  const todayKey = statsDay();
+  const sum = (metric, n)=> days.slice(0, n).reduce((a, [, m])=> a + ((m && m[metric]) || 0), 0);
+  const today = (days.find(d=> d[0] === todayKey) || [null, {}])[1];
+  const now = Date.now();
+  const users = Object.values(SUBS_USERS);
+  const since = ms=> users.filter(u=> (u.createdAt || 0) >= now - ms).length;
+  const subsActive = Object.values(SUBS).filter(x=> (x.until || 0) > now);
+  const expiring = subsActive.filter(x=> x.until - now < 7 * 86400000).length;
+  const active7 = users.filter(u=> (u.lastSeen || 0) >= now - 7 * 86400000).length;
+  const lv = {light:sum('drawn_light', 30), warm:sum('drawn_warm', 30), hot:sum('drawn_hot', 30)};
+  const topLv = Object.entries(lv).sort((a, b)=> b[1] - a[1])[0];
+  const lvName = {light:L('🔥 خفيف', '🔥 Light'), warm:L('🔥🔥 دافئ', '🔥🔥 Warm'), hot:L('🔥🔥🔥 حماسي', '🔥🔥🔥 Spicy')};
+  box.innerHTML = '';
+  const section = (title, cells)=>{
+    box.appendChild(el('div', 'divider-word', title));
+    const g = el('div', 'calc-grid');
+    cells.forEach(([label, value])=>{ const c = el('div', 'calc-small', label); c.appendChild(el('b', '', String(value))); g.appendChild(c); });
+    box.appendChild(g);
+  };
+  section(L('👀 الزيارات (أجهزة)', '👀 Visits (devices)'), [[L('اليوم', 'Today'), (today && today.devices) || 0], [L('آخر 7 أيام', 'Last 7 days'), sum('devices', 7)], [L('آخر 30 يوم', 'Last 30 days'), sum('devices', 30)], [L('حسابات نشطة هالأسبوع', 'Active accounts this week'), active7]]);
+  section(L('👥 الأعضاء', '👥 Members'), [[L('كل الحسابات', 'All accounts'), users.length], [L('سجّلوا اليوم', 'Joined today'), since(86400000)], [L('سجّلوا هالأسبوع', 'Joined this week'), since(7 * 86400000)], [L('سجّلوا هالشهر', 'Joined this month'), since(30 * 86400000)]]);
+  section(L('⭐ الاشتراكات', '⭐ Subscriptions'), [[L('مشتركين حالياً', 'Active subscribers'), subsActive.length], [L('ينتهي خلال أسبوع', 'Ending within a week'), expiring]]);
+  section(L('🎮 اللعب (آخر 7 أيام)', '🎮 Play (last 7 days)'), [[L('غرف جديدة', 'New rooms'), sum('roomsCreated', 7)], [L('غرف دخلها شريك', 'Rooms joined'), sum('roomsJoined', 7)], [L('تحديات انلعبت', 'Challenges done'), sum('cardsDone', 7)], [L('أكثر مستوى', 'Top level'), topLv && topLv[1] ? lvName[topLv[0]] : '—']]);
+  // رسم بسيط للزيارات آخر 14 يوم
+  const recent = days.slice(0, 14).reverse();
+  const max = Math.max(1, ...recent.map(([, m])=> (m && m.devices) || 0));
+  const chart = el('div', 'admin-chart');
+  recent.forEach(([d, m])=>{
+    const v = (m && m.devices) || 0;
+    const col = el('div', 'admin-bar');
+    const bar = el('i');
+    bar.style.height = Math.max(4, Math.round(v / max * 100)) + '%';
+    bar.title = `${d}: ${v}`;
+    col.appendChild(bar);
+    col.appendChild(el('span', '', d.slice(8)));
+    chart.appendChild(col);
+  });
+  if(recent.length){ box.appendChild(el('div', 'divider-word', L('📈 الزيارات آخر 14 يوم', '📈 Visits, last 14 days'))); box.appendChild(chart); }
+  const a = document.createElement('a');
+  a.href = 'stats.html'; a.target = '_blank'; a.className = 'hint-text'; a.style.display = 'block'; a.style.marginTop = '10px';
+  a.textContent = L('📊 الإحصائيات التفصيلية ←', '📊 Detailed stats →');
+  box.appendChild(a);
+}
+
 /* ---------------- subscribers (للمدير) ---------------- */
 let SUBS_USERS = {};
 let SUBS = {};
@@ -3494,7 +3559,7 @@ function renderSubscribers(){
     const until = (SUBS[uid] && SUBS[uid].until) || 0;
     const active = until > Date.now();
     status.className = 'status' + (active ? ' on' : '');
-    status.textContent = (u.name ? u.name + ' · ' : '') + (active ? L(`⭐ مشترك لين ${fmt(until)}`, `⭐ Subscribed until ${fmt(until)}`) : L('غير مشترك', 'Not subscribed')) + (u.createdAt ? L(` · سجّل ${fmt(u.createdAt)}`, ` · Joined ${fmt(u.createdAt)}`) : '');
+    status.textContent = (u.name ? u.name + ' · ' : '') + (active ? L(`⭐ مشترك لين ${fmt(until)}`, `⭐ Subscribed until ${fmt(until)}`) : L('غير مشترك', 'Not subscribed')) + (u.createdAt ? L(` · سجّل ${fmt(u.createdAt)}`, ` · Joined ${fmt(u.createdAt)}`) : '') + (u.lastSeen ? L(` · آخر دخول ${fmt(u.lastSeen)}`, ` · Last seen ${fmt(u.lastSeen)}`) : '') + (u.provider ? ` · ${providerName(u.provider)}` : '');
     const btns = document.createElement('div');
     btns.className = 'btn-row';
     [[L('+ شهر', '+ Month'), 30], [L('+ سنة', '+ Year'), 365]].forEach(([label, days])=>{
