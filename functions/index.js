@@ -49,9 +49,13 @@ async function premiumUntil(uid) {
   });
   if (!res.ok) throw new Error(`RevenueCat API ${res.status} for ${uid}`);
   const body = await res.json();
-  const ent = body.subscriber && body.subscriber.entitlements && body.subscriber.entitlements[ENTITLEMENT];
-  if (!ent) return 0;
-  return ent.expires_date ? Date.parse(ent.expires_date) || 0 : LIFETIME;
+  // we use one entitlement; its identifier may differ, so take the latest expiry of any
+  const all = (body.subscriber && body.subscriber.entitlements) || {};
+  const ents = all[ENTITLEMENT] ? [all[ENTITLEMENT]] : Object.values(all);
+  return ents.reduce((max, ent) => {
+    const until = ent.expires_date ? Date.parse(ent.expires_date) || 0 : LIFETIME;
+    return Math.max(max, until);
+  }, 0);
 }
 
 async function writeUntil(uid, until) {
