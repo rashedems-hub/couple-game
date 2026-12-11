@@ -347,6 +347,8 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
   border:1px solid var(--border); border-radius:24px; padding:24px 20px; max-width:380px; width:100%;
   box-shadow:0 30px 60px -30px rgba(0,0,0,0.7);
 }
+.pro-modal{max-height:88vh; overflow-y:auto; text-align:center;}
+.pro-modal .btn{display:block; width:100%; margin-top:8px; text-decoration:none; box-sizing:border-box;}
 .small-close{margin-top:12px; font-size:13px; color:var(--text-dim); text-decoration:underline; cursor:pointer; background:none; border:none; font-family:'Tajawal',sans-serif;}
 
 .top-actions{display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:12px;}
@@ -749,6 +751,14 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
       <p class="hint-text" style="margin-bottom:14px;">غيّروا المستوى وقت ما تبون</p>
       <div class="level-row" id="modal-level-row"></div>
       <button class="small-close" onclick="closeLevelModal()">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- PRO MODAL -->
+  <div class="level-modal-backdrop hidden" id="pro-modal-backdrop">
+    <div class="level-modal pro-modal">
+      <div id="pro-modal-body"></div>
+      <button class="small-close" onclick="closeProModal()">إغلاق</button>
     </div>
   </div>
 
@@ -1385,7 +1395,7 @@ const INFO_PAGES = {
         {title: '3. طبيعة المحتوى', text: 'التطبيق لعبة ترفيهية لتقوية العلاقة بين الزوجين، وبعض المستويات فيها محتوى رومانسي للمتزوجين. كل تحدي اختياري، ويقدر أي طرف يتخطاه في أي وقت.', title_en:'3. Nature of the content', text_en:'The app is an entertainment game to strengthen the bond between spouses, and some levels include romantic content for married couples. Every challenge is optional, and either partner can skip it at any time.'},
         {title: '4. المحتوى الديني والطبي', text: 'الآيات والأحاديث والمعلومات الصحية في التطبيق للتذكير والتثقيف العام، وليست فتوى ولا استشارة طبية. ارجعوا لأهل العلم أو للطبيب المختص عند الحاجة.', title_en:'4. Religious and medical content', text_en:'The verses, hadiths and health information in the app are for general reminder and awareness only. They are not a fatwa or medical advice. Consult scholars or a specialist doctor when needed.'},
         {title: '5. الحساب', text: 'أنت مسؤول عن حماية بيانات دخولك وعن أي استخدام يتم من حسابك. ويحق لنا إيقاف أي حساب يخالف هذي الشروط.', title_en:'5. Your account', text_en:'You are responsible for keeping your login details safe and for any use of your account. We may suspend any account that violates these terms.'},
-        {nativeOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل كتابة التحديات الخاصة، متاحة للمشتركين. الاشتراك يندفع عن طريق حسابك في App Store أو Google Play، ويظهر السعر والمدة قبل الدفع. يتجدد الاشتراك تلقائياً في نهاية كل فترة، إلا إذا ألغيته قبل نهايتها بـ 24 ساعة على الأقل من إعدادات الاشتراكات في جوالك، ويبقى فعّال لين نهاية الفترة المدفوعة.', title_en:'6. Paid subscription', text_en:'Some features, such as writing your own challenges, are available to subscribers. The subscription is paid through your App Store or Google Play account, and the price and period are shown before payment. It renews automatically at the end of each period unless you cancel it at least 24 hours before the period ends in your phone\'s subscription settings, and it stays active until the end of the paid period.'},
+        {nativeOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل البطاقات بلا حد يومي والمستوى الحماسي وكتابة التحديات الخاصة، متاحة للمشتركين، واشتراك واحد يشمل الزوجين وهم يلعبون مع بعض. الاشتراك يندفع عن طريق حسابك في App Store أو Google Play، ويظهر السعر والمدة قبل الدفع. الاشتراك الشهري والسنوي يتجدد تلقائياً في نهاية كل فترة، إلا إذا ألغيته قبل نهايتها بـ 24 ساعة على الأقل من إعدادات الاشتراكات في جوالك، ويبقى فعّال لين نهاية الفترة المدفوعة.', title_en:'6. Paid subscription', text_en:'Some features, such as unlimited daily cards, the Spicy level and writing your own challenges, are available to subscribers, and one subscription covers both partners while they play together. The subscription is paid through your App Store or Google Play account, and the price and period are shown before payment. Monthly and yearly subscriptions renew automatically at the end of each period unless you cancel it at least 24 hours before the period ends in your phone\'s subscription settings, and it stays active until the end of the paid period.'},
         {webOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل كتابة التحديات الخاصة، متاحة للمشتركين فقط. مدة الاشتراك وسعره يتم توضيحهما قبل الدفع، ويتفعّل الاشتراك بعد تأكيد الدفع.', title_en:'6. Paid subscription', text_en:'Some features, such as writing your own challenges, are available to subscribers only. The subscription period and price are shown before payment, and the subscription is activated once payment is confirmed.'},
         {title: '7. الاستخدام الممنوع', text: 'يُمنع استخدام التطبيق لأي غرض مخالف للأنظمة أو للآداب العامة، أو محاولة الوصول لبيانات المستخدمين الآخرين، أو تعطيل الخدمة.', title_en:'7. Prohibited use', text_en:'You may not use the app for any purpose that breaks the law or public morals, try to access other users’ data, or disrupt the service.'},
         {title: '8. البيانات اللي نجمعها', text: 'عند التسجيل: الإيميل والاسم (إن وُجد) وطريقة الدخول وتاريخ التسجيل. أثناء اللعب: الاسم اللي تكتبه وبيانات الغرفة وحالتها، وتنحذف الغرفة لما يطلع الطرفين. والتحديات الخاصة للمشترك محفوظة في حسابه ولا يطلع عليها غيره، وبطاقات التجربة المجانية تنحذف تلقائياً بعد 24 ساعة. ونجمع كذلك أرقام استخدام مجهولة (مثل عدد الغرف والتحديات المكتملة) بدون أسماء ولا محتوى.', title_en:'8. Data we collect', text_en:'When you sign up: your email, name (if provided), sign-in method and sign-up date. While playing: the name you enter and the room’s data and state; the room is deleted when both players leave. A subscriber’s private challenges are stored in their account and nobody else can see them, and free-trial cards are deleted automatically after 24 hours. We also collect anonymous usage numbers (such as the number of rooms and completed challenges) without names or content.'},
@@ -1757,15 +1767,24 @@ function isVisible(screen){
   return !document.getElementById('screen-'+screen).classList.contains('hidden');
 }
 
-function renderLevelRow(container, selectedId, onPick){
+function renderLevelRow(container, selectedId, onPick, room){
   container.innerHTML = '';
   LEVELS.forEach(lv=>{
     const el = document.createElement('div');
+    const locked = levelLocked(lv.id, room);
     el.className = 'level-opt' + (lv.id===selectedId ? ' active':'');
-    el.innerHTML = `<div class="level-flames">${lv.flames}</div><div class="level-name">${L(lv.name, lv.name_en)}</div>`;
-    el.onclick = ()=>onPick(lv.id);
+    el.innerHTML = `<div class="level-flames">${lv.flames}</div><div class="level-name">${locked ? '🔒 ' : ''}${L(lv.name, lv.name_en)}</div>`;
+    el.onclick = ()=> locked ? openProModal('level') : onPick(lv.id);
     container.appendChild(el);
   });
+}
+// بعد ما يتغير الاشتراك نعيد رسم أقفال المستويات
+function refreshLevelRows(){
+  if(levelLocked(selectedCreateLevel)) selectedCreateLevel = 'light';
+  pickCreateLevel(selectedCreateLevel);
+  if(lastRoom && !document.getElementById('level-modal-backdrop').classList.contains('hidden')){
+    renderLevelRow(document.getElementById('modal-level-row'), lastRoom.level, pickModalLevel, lastRoom);
+  }
 }
 function pickCreateLevel(id){
   selectedCreateLevel = id;
@@ -1844,7 +1863,7 @@ const PLAY_STORE_URL = ''; // نحطه بعد ما ينزل التطبيق لل�
    تشتغل في نسخة التطبيق بس، ولما تنحط مفاتيح RevenueCat العامة هنا (مفاتيح العميل، مو السرية).
    الدفع يتأكد منه خادم RevenueCat، والـ webhook في functions/ يكتب subscribers/{uid}/until،
    فقواعد الأمان تبقى هي اللي تقرر مين يقدر يحفظ تحدياته الخاصة. الخطوات في store/SUBSCRIPTIONS.md */
-const REVENUECAT_KEYS = { ios: '', android: '' };
+const REVENUECAT_KEYS = { ios: 'appl_JUgamGlyvajOZvKPACCKqzpNmEq', android: '' };
 const PREMIUM_ENTITLEMENT = 'premium';
 const RC = IS_NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins.Purchases : null;
 function purchasesEnabled(){ return !!(RC && REVENUECAT_KEYS[window.Capacitor.getPlatform()]); }
@@ -1874,8 +1893,10 @@ async function syncPurchasesUser(){
   purchasesUser = uid;
   return true;
 }
+// أي صلاحية فعّالة في RevenueCat تعتبر اشتراك (عندنا صلاحية وحدة بس، واسمها ممكن يختلف)
 function hasPremium(customerInfo){
-  return !!(customerInfo && customerInfo.entitlements && customerInfo.entitlements.active && customerInfo.entitlements.active[PREMIUM_ENTITLEMENT]);
+  const active = customerInfo && customerInfo.entitlements && customerInfo.entitlements.active;
+  return !!(active && (active[PREMIUM_ENTITLEMENT] || Object.keys(active).length));
 }
 
 const auth = firebase.auth ? firebase.auth() : null;
@@ -1888,6 +1909,53 @@ let TRIAL = null;
 function isSubscriber(){ return SUB_UNTIL > Date.now(); }
 function canEditDecks(){ return IS_ADMIN || isSubscriber(); }
 function isGuest(){ return !currentUser || currentUser.isAnonymous; }
+
+/* ---------------- المجاني والمشترك ----------------
+   المجاني: كل الألعاب، و15 بطاقة باليوم، ومستوى خفيف ودافئ.
+   المشترك: بطاقات بلا حدود، والمستوى الحماسي، وبطاقاته الخاصة.
+   اشتراك واحد يكفي الزوجين: الغرفة تصير مميزة (room.pro) إذا واحد منهم مشترك.
+   القفل يشتغل في الموقع، وفي التطبيق بس إذا الدفع من المتجر متاح فيه */
+const FREE_DAILY = 15;
+const PRO_LEVELS = ['hot'];
+let PRO_STORE = false; // المتجر أكّد الاشتراك على هذا الجهاز (قبل ما يوصل للقاعدة)
+function isPro(){ return IS_ADMIN || isSubscriber() || PRO_STORE; }
+function gatingOn(){ return IS_NATIVE ? purchasesEnabled() : true; }
+function roomIsPro(room){ return !gatingOn() || isPro() || !!(room && room.pro); }
+function proLocked(){ return !roomIsPro(lastRoom); }
+function levelLocked(id, room){
+  // ينرسم صف المستويات أول ما تفتح الصفحة قبل تعريف بعض المتغيرات، فنعتبره مفتوح لين يكتمل التحميل
+  try{ return PRO_LEVELS.includes(id) && !roomIsPro(room); }catch(e){ return false; }
+}
+function todayKey(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function freeUsedToday(){
+  try{
+    const v = JSON.parse(localStorage.getItem('cg_daily') || '{}');
+    return v.d === todayKey() ? (v.n || 0) : 0;
+  }catch(e){ return 0; }
+}
+// قبل أي بطاقة أو جولة جديدة: نتأكد إن الحد اليومي ما خلص
+function freeCardAllowed(){
+  if(!proLocked() || freeUsedToday() < FREE_DAILY) return true;
+  openProModal('limit');
+  return false;
+}
+function countFreeCard(){
+  if(!proLocked()) return;
+  try{ localStorage.setItem('cg_daily', JSON.stringify({d: todayKey(), n: freeUsedToday() + 1})); }catch(e){}
+}
+// لما أحد الزوجين يشترك وهم في لعبة، تصير الغرفة مميزة للاثنين
+function markRoomPro(){
+  if(lastRoom && !lastRoom.pro && isPro() && currentRoomCode){
+    updateRoom(r=>{ if(r.pro) return false; r.pro = true; r.updatedAt = Date.now(); });
+  }
+}
+async function refreshStorePro(){
+  if(!await syncPurchasesUser()) return;
+  try{
+    const info = await RC.getCustomerInfo();
+    PRO_STORE = hasPremium(info && (info.customerInfo || info));
+  }catch(e){ console.warn('customer info failed', e); }
+}
 
 // نسخة التطبيق: ما نعرض الاشتراك المدفوع (المتاجر تشترط الدفع عن طريقها)، فتعديل التحديات يظهر للمدير والمشتركين بس
 // الموقع بس: بطاقة تحميل التطبيق، وبنر الاشتراك
@@ -1945,7 +2013,7 @@ async function loadRoles(){
   renderAccountBar();
   loadMyPoints();
   applyStoreVisibility();
-  syncPurchasesUser();
+  refreshStorePro().then(()=>{ markRoomPro(); refreshLevelRows(); });
   if(IS_ADMIN) refreshUnreadBadge();
   else document.getElementById('admin-unread-badge').classList.add('hidden');
 }
@@ -2443,7 +2511,8 @@ async function persistEditDeck(){
 /* ---------------- شاشة الاشتراك (نسخة التطبيق) ---------------- */
 const PAYWALL_PERIODS = {
   MONTHLY: ['شهري', 'Monthly'], ANNUAL: ['سنوي', 'Yearly'], SIX_MONTH: ['6 شهور', '6 months'],
-  THREE_MONTH: ['3 شهور', '3 months'], TWO_MONTH: ['شهرين', '2 months'], WEEKLY: ['أسبوعي', 'Weekly']
+  THREE_MONTH: ['3 شهور', '3 months'], TWO_MONTH: ['شهرين', '2 months'], WEEKLY: ['أسبوعي', 'Weekly'],
+  LIFETIME: ['مدى الحياة · مرة وحدة', 'Lifetime · one-time']
 };
 let paywallBusy = false;
 
@@ -2454,16 +2523,16 @@ function paywallEl(tag, cls, text){
   return el;
 }
 
-async function renderPaywall(){
-  const box = document.getElementById('admin-paywall');
+async function renderPaywall(box = document.getElementById('admin-paywall')){
   box.innerHTML = '';
   box.classList.remove('hidden');
   box.appendChild(paywallEl('h2', 'info-heading', L('اشتراك حلالي ⭐', 'Halalii subscription ⭐')));
   const features = paywallEl('ul', 'paywall-features');
   [
-    ['✍️ اكتب تحدياتك وأسئلتك الخاصة', '✍️ Write your own challenges and questions'],
-    ['✏️ عدّل البطاقات واحذف اللي ما يناسبكم', "✏️ Edit cards and remove the ones that don't suit you"],
-    ['🎮 تحدياتك تطلع في كل لعبة تبدأها أنت', '🎮 Your challenges appear in every game you start']
+    ['♾️ بطاقات وجولات بلا حدود كل يوم', '♾️ Unlimited cards and rounds every day'],
+    ['🔥🔥🔥 المستوى الحماسي', '🔥🔥🔥 The Spicy level'],
+    ['✍️ اكتب بطاقاتك الخاصة واختر مستواها', '✍️ Write your own cards and pick their level'],
+    ['💞 اشتراك واحد يكفيكم أنتم الاثنين', '💞 One subscription covers you both']
   ].forEach(([ar, en])=> features.appendChild(paywallEl('li', '', L(ar, en))));
   box.appendChild(features);
   const status = paywallEl('p', 'hint-text', L('جاري تحميل الأسعار...', 'Loading prices...'));
@@ -2480,7 +2549,7 @@ async function renderPaywall(){
   if(!packages.length){
     status.textContent = L('ما قدرنا نجيب الأسعار الحين. تأكد من الإنترنت وجرب مرة ثانية.', "We couldn't load the prices right now. Check your connection and try again.");
     const retry = paywallEl('button', 'btn btn-ghost', L('حاول مرة ثانية', 'Try again'));
-    retry.onclick = renderPaywall;
+    retry.onclick = ()=> renderPaywall(box);
     plans.appendChild(retry);
   } else {
     status.textContent = '';
@@ -2559,6 +2628,15 @@ async function restorePurchases(status){
 
 // المتجر أكّد الدفع، وننتظر خادم RevenueCat يفعّل الاشتراك في قاعدة البيانات (عادةً ثواني)
 async function waitForSubscription(status){
+  // المتجر أكّد: نفتح المزايا على طول، والبطاقات الخاصة تنتظر تأكيد الخادم
+  PRO_STORE = true;
+  markRoomPro();
+  refreshLevelRows();
+  if(!document.getElementById('pro-modal-backdrop').classList.contains('hidden')){
+    closeProModal();
+    alert(L('تم الاشتراك ✓ استمتعوا 💞', "You're subscribed ✓ Enjoy 💞"));
+    return;
+  }
   status.textContent = L('تم الدفع ✓ جاري تفعيل اشتراكك...', 'Payment done ✓ Activating your subscription...');
   for(let i = 0; i < 15; i++){
     await loadRoles();
@@ -2566,6 +2644,33 @@ async function waitForSubscription(status){
     await new Promise(r=> setTimeout(r, 2000));
   }
   status.textContent = L('تم الدفع ✓ اشتراكك بيتفعّل خلال دقائق. ارجع لهالصفحة بعد شوي، وإذا ما تفعّل تواصل معنا.', "Payment done ✓ Your subscription will be active within a few minutes. Come back to this page shortly, and contact us if it isn't.");
+}
+
+/* ---------------- نافذة الاشتراك (لما توصل لميزة للمشتركين) ---------------- */
+function openProModal(reason){
+  const box = document.getElementById('pro-modal-body');
+  box.innerHTML = '';
+  const msg = reason === 'limit'
+    ? L(`خلصت بطاقاتكم المجانية لليوم (${FREE_DAILY}) 💫 ترجع بكرة، أو اشتركوا وكمّلوا بلا حدود.`, `You've used today's ${FREE_DAILY} free cards 💫 They come back tomorrow, or subscribe and keep playing without limits.`)
+    : L('المستوى الحماسي 🔥🔥🔥 للمشتركين. ويكفي واحد منكم يشترك عشان يفتح لكم الاثنين.', 'The Spicy level 🔥🔥🔥 is for subscribers. One of you subscribing unlocks it for you both.');
+  box.appendChild(el('p', 'hint-text', msg));
+  const holder = el('div');
+  box.appendChild(holder);
+  if(IS_NATIVE && purchasesEnabled()){
+    if(isGuest()){
+      holder.appendChild(el('p', 'hint-text', L('سجّل دخولك أول، عشان يكون اشتراكك محفوظ في حسابك ويشتغل على أي جهاز.', 'Sign in first, so your subscription is saved to your account and works on any device.')));
+      if(!currentRoomCode) holder.appendChild(miniButton(L('تسجيل الدخول', 'Sign in'), 'btn-primary', ()=>{ closeProModal(); goTo('welcome'); }));
+    } else renderPaywall(holder);
+  } else if(!IS_NATIVE){
+    holder.appendChild(el('p', 'hint-text', L('الاشتراك متاح من تطبيق حلالي 📲', 'Subscriptions are available in the Halalii app 📲')));
+    const a = el('a', 'btn btn-primary', L('حمّل التطبيق من الآب ستور', 'Get the app on the App Store'));
+    a.href = APP_STORE_URL; a.target = '_blank';
+    holder.appendChild(a);
+  }
+  document.getElementById('pro-modal-backdrop').classList.remove('hidden');
+}
+function closeProModal(){
+  document.getElementById('pro-modal-backdrop').classList.add('hidden');
 }
 
 /* ---------------- admin ---------------- */
@@ -2892,6 +2997,8 @@ function miniButton(label, cls, onclick){
 
 /* ----- كم تعرفني؟ ----- */
 async function startKnow(){
+  if(!freeCardAllowed()) return;
+  countFreeCard();
   await updateRoom(r=>{
     if(r.mode !== 'know' || (r.mini && !r.mini.revealed) || turnOf(r) !== myId) return false;
     r.usedKnow = r.usedKnow || [];
@@ -3002,6 +3109,8 @@ function renderKnow(room, stage, banner){
 
 /* ----- لو خيّروك ----- */
 async function startWyr(){
+  if(!freeCardAllowed()) return;
+  countFreeCard();
   await updateRoom(r=>{
     if(r.mode !== 'wyr' || (r.mini && !r.mini.revealed)) return false;
     r.usedWyr = r.usedWyr || [];
@@ -3101,6 +3210,8 @@ const SEG_DEG = 360 / WHEEL_SEGMENTS.length;
 const wheelSeen = {};
 
 async function spinWheel(){
+  if(!freeCardAllowed()) return;
+  countFreeCard();
   await updateRoom(r=>{
     if(r.mode !== 'wheel' || r.mini || turnOf(r) !== myId) return false;
     const seg = Math.floor(Math.random() * WHEEL_SEGMENTS.length);
@@ -3284,6 +3395,8 @@ async function guessSetCat(id){
   });
 }
 async function guessStart(){
+  if(!freeCardAllowed()) return;
+  countFreeCard();
   await updateRoom(r=>{
     const g = guessState(r);
     if(r.mode !== 'guess' || r.mini || turnOf(r) !== myId || (g.round || 0) >= GUESS_ROUNDS * 2) return false;
@@ -4021,6 +4134,8 @@ async function createRoom(){
       deck,
       updatedAt: Date.now()
     };
+    if(isPro()) room.pro = true;
+    if(levelLocked(room.level, room)) room.level = 'light';
     if(createOnePhone){
       // الشريك على نفس الجوال: له معرّف محلي، وهذا الجهاز يلعب عن الاثنين
       const partnerId = 'local_' + Math.random().toString(36).slice(2, 10);
@@ -4087,6 +4202,7 @@ async function joinRoom(){
       r.players = r.players || {};
       r.players[myId] = me;
       if(r.leftBy === myId) delete r.leftBy;
+      if(isPro()) r.pro = true;
       r.updatedAt = Date.now();
       return r;
     });
@@ -4403,6 +4519,13 @@ function pickCard(room){
   return true;
 }
 
+// غرفة على المستوى الحماسي بدون اشتراك (مثلاً انتهى الاشتراك وسط اللعبة)
+function levelBlocked(){
+  if(!lastRoom || !levelLocked(lastRoom.level, lastRoom)) return false;
+  openProModal('level');
+  return true;
+}
+
 function levelIsEmpty(){
   const r = lastRoom;
   if(r && !(r.deck && r.deck[r.level] && Object.keys(r.deck[r.level]).length)){
@@ -4413,25 +4536,26 @@ function levelIsEmpty(){
 }
 
 async function drawCard(){
-  if(levelIsEmpty()) return;
+  if(levelIsEmpty() || levelBlocked() || !freeCardAllowed()) return;
   const room = await updateRoom(r=>{
     if(r.currentCard || turnOf(r) !== myId || !r.guestId) return false;
     return pickCard(r);
   });
   if(room){
+    countFreeCard();
     track('cardsDrawn');
     track('drawn_' + room.level);
   }
 }
 
 async function skipCard(){
-  if(levelIsEmpty()) return;
+  if(levelIsEmpty() || levelBlocked() || !freeCardAllowed()) return;
   const room = await updateRoom(r=>{
     if(!r.currentCard || r.awaitingRating) return false;
     if(!pickCard(r)) return false;
     r.skippedAt = Date.now();
   });
-  if(room) track('skips');
+  if(room){ countFreeCard(); track('skips'); }
 }
 
 async function markDone(){
@@ -4468,7 +4592,7 @@ async function submitReaction(emoji){
 
 /* ---------------- level modal ---------------- */
 async function pickModalLevel(id){
-  renderLevelRow(document.getElementById('modal-level-row'), id, pickModalLevel);
+  renderLevelRow(document.getElementById('modal-level-row'), id, pickModalLevel, lastRoom);
   await updateRoom(r=>{
     r.level = id;
     r.updatedAt = Date.now();
@@ -4476,7 +4600,7 @@ async function pickModalLevel(id){
 }
 function openLevelModal(){
   if(!lastRoom) return;
-  renderLevelRow(document.getElementById('modal-level-row'), lastRoom.level, pickModalLevel);
+  renderLevelRow(document.getElementById('modal-level-row'), lastRoom.level, pickModalLevel, lastRoom);
   document.getElementById('level-modal-backdrop').classList.remove('hidden');
 }
 function closeLevelModal(){
