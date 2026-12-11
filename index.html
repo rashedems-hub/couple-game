@@ -468,6 +468,7 @@ a.link-btn{text-decoration:underline;}
 .promo-banner{background:linear-gradient(135deg, var(--tag-bg), var(--surface)); }
 .promo-banner .ico{font-size:30px; flex-shrink:0;}
 .links-row{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:100%; margin-top:16px;}
+.share-app-btn{width:100%; margin-top:12px;}
 .link-pill{background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:9px 14px;
   color:var(--text); font:700 13px 'Tajawal',sans-serif; cursor:pointer;}
 .terms-note{font-size:12px; color:var(--text-dim); margin-top:10px; line-height:1.8;}
@@ -610,6 +611,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
       <button class="btn btn-gold" onclick="openLeaderboard()">🏆 ترتيب اللاعبين <span id="my-points"></span></button>
       <button class="btn btn-ghost" id="btn-admin-home" onclick="openAdmin()">⚙️ إدارة التحديات<span class="count-badge hidden" id="admin-unread-badge"></span></button>
     </div>
+    <button class="btn btn-ghost share-app-btn" onclick="shareApp()">📲 شارك التطبيق مع أصدقائك</button>
+    <p class="hint-text hidden" id="share-app-note"></p>
     <a class="store-card hidden" id="store-card-home" target="_blank" rel="noopener"></a>
     <button class="promo-banner hidden" id="promo-banner" onclick="openAdmin()"></button>
     <div class="links-row">
@@ -1041,6 +1044,7 @@ const STATIC_EN = {
   '🤰 حاسبة الحمل والتبويض': '🤰 Pregnancy & ovulation',
   '📜 الشروط والأحكام': '📜 Terms & Conditions',
   '💬 اقتراحات وتواصل': '💬 Feedback & contact',
+  '📲 شارك التطبيق مع أصدقائك': '📲 Share the app with friends',
   'الألوان': 'Colors',
   'ليلة وردية': 'Rose Night',
   'ورد وكريمي': 'Rose & Cream',
@@ -2321,16 +2325,41 @@ async function shareInvite(){
   const url = inviteUrl(code);
   const text = L(`تعال نلعب حلالي 💞\nافتح الرابط واضغط "انضم الآن"، الكود: ${formatCode(code)}\n📲 أو حمّل التطبيق من الآب ستور: ${APP_STORE_URL}`, `Come play Halalii with me 💞\nOpen the link and tap "Join now". Code: ${formatCode(code)}\n📲 Or get the app on the App Store: ${APP_STORE_URL}`);
   const note = document.getElementById('share-note');
-  if(navigator.share){
-    try{ await navigator.share({title:L('حلالي', 'Halalii'), text, url}); return; }
-    catch(e){ if(e && e.name === 'AbortError') return; }
-  }
+  if(await nativeShare(L('حلالي', 'Halalii'), text, url)) return;
   try{
     await navigator.clipboard.writeText(text + '\n' + url);
     note.textContent = L('✅ نسخنا الرابط، الصقه لشريكك في الواتساب', '✅ Link copied. Paste it to your partner on WhatsApp');
   }catch(e){
     note.textContent = url;
   }
+  note.classList.remove('hidden');
+}
+// المشاركة: في التطبيق نفتح قائمة المشاركة حقت الجوال، وفي المتصفح navigator.share، وإذا ما فيه ننسخ النص
+async function nativeShare(title, text, url){
+  const Share = IS_NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+  try{
+    if(Share){ await Share.share({title, text, url, dialogTitle:title}); return true; }
+    if(navigator.share){ await navigator.share({title, text, url}); return true; }
+  }catch(e){
+    const msg = String((e && (e.message || e.name)) || '');
+    if(/abort|cancel/i.test(msg)) return true; // المستخدم سكّر القائمة
+  }
+  return false;
+}
+// زر «شارك التطبيق»: رسالة فيها رابط الآب ستور (وقوقل بلاي إذا نزل) ورابط الموقع
+async function shareApp(){
+  const store = [L('📲 آيفون: ', '📲 iPhone: ') + APP_STORE_URL];
+  if(PLAY_STORE_URL) store.push(L('🤖 أندرويد: ', '🤖 Android: ') + PLAY_STORE_URL);
+  else store.push(L('🌐 أو العبوها من المتصفح: ', '🌐 Or play in the browser: ') + PUBLIC_URL);
+  const text = L('جرّبوا «حلالي» 💞 لعبة للمتزوجين فيها تحديات وأسئلة وألعاب تقرّبكم لبعض', 'Try Halalii 💞 a game for married couples with dares, questions and games that bring you closer') + '\n' + store.join('\n');
+  track('appShares');
+  const note = document.getElementById('share-app-note');
+  note.classList.add('hidden');
+  if(await nativeShare(L('حلالي', 'Halalii'), text)) return;
+  try{
+    await navigator.clipboard.writeText(text);
+    note.textContent = L('✅ نسخنا الرسالة، الصقها لأصدقائك في الواتساب', '✅ Message copied. Paste it to your friends on WhatsApp');
+  }catch(e){ note.textContent = text; }
   note.classList.remove('hidden');
 }
 function openInviteLink(){
@@ -3748,7 +3777,7 @@ async function loadAdminStats(){
   section(L('👀 الزيارات (أجهزة)', '👀 Visits (devices)'), [[L('اليوم', 'Today'), (today && today.devices) || 0], [L('آخر 7 أيام', 'Last 7 days'), sum('devices', 7)], [L('آخر 30 يوم', 'Last 30 days'), sum('devices', 30)], [L('حسابات نشطة هالأسبوع', 'Active accounts this week'), active7]]);
   section(L('👥 الأعضاء', '👥 Members'), [[L('كل الحسابات', 'All accounts'), users.length], [L('سجّلوا اليوم', 'Joined today'), since(86400000)], [L('سجّلوا هالأسبوع', 'Joined this week'), since(7 * 86400000)], [L('سجّلوا هالشهر', 'Joined this month'), since(30 * 86400000)]]);
   section(L('⭐ الاشتراكات', '⭐ Subscriptions'), [[L('مشتركين حالياً', 'Active subscribers'), subsActive.length], [L('ينتهي خلال أسبوع', 'Ending within a week'), expiring]]);
-  section(L('🎮 اللعب (آخر 7 أيام)', '🎮 Play (last 7 days)'), [[L('غرف جديدة', 'New rooms'), sum('roomsCreated', 7)], [L('غرف دخلها شريك', 'Rooms joined'), sum('roomsJoined', 7)], [L('تحديات انلعبت', 'Challenges done'), sum('cardsDone', 7)], [L('أكثر مستوى', 'Top level'), topLv && topLv[1] ? lvName[topLv[0]] : '—']]);
+  section(L('🎮 اللعب (آخر 7 أيام)', '🎮 Play (last 7 days)'), [[L('غرف جديدة', 'New rooms'), sum('roomsCreated', 7)], [L('غرف دخلها شريك', 'Rooms joined'), sum('roomsJoined', 7)], [L('تحديات انلعبت', 'Challenges done'), sum('cardsDone', 7)], [L('مشاركات التطبيق', 'App shares'), sum('appShares', 7)], [L('أكثر مستوى', 'Top level'), topLv && topLv[1] ? lvName[topLv[0]] : '—']]);
   // رسم بسيط للزيارات آخر 14 يوم
   const recent = days.slice(0, 14).reverse();
   const max = Math.max(1, ...recent.map(([, m])=> (m && m.devices) || 0));
