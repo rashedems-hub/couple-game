@@ -51,3 +51,43 @@ when shipping changes that installed PWA users must pick up.
 
 Short imperative sentence describing the user-visible change, e.g.
 "Add a show-password button and remember the last email on the sign-in screen".
+
+## Project memory
+
+Context that is not in the code, kept here so a new session does not have to rediscover it.
+Store states change outside the repo: treat the dated lines below as a starting point and
+confirm the current state (App Store Connect, Play Console, recent commits) before acting on them.
+This repo is public, so never write passwords, keys, phone numbers, addresses or personal emails here.
+
+### Working with the owner
+
+- Reply in Arabic (Gulf/Saudi dialect), short and step by step. Code, commits and PRs stay in English.
+- The owner works from an iPhone, usually in Safari's desktop mode, and has no Mac or PC. Builds and store
+  uploads go through GitHub Actions; for App Store Connect / Play Console, guide them screen by screen from
+  their screenshots, and give text to paste inside code blocks.
+- App Store Connect rejects emoji in the description and promotional text, so give emoji-free text there.
+- Never ask for secrets in chat. Keys live in GitHub Actions secrets, Firebase Secret Manager, or are
+  entered by the owner directly in the store consoles.
+
+### Stores (as of 2026-12-13)
+
+- **App Store**: app id `6839286196`, team `6QA3V3PT7U`. 1.0 was submitted on 2026-11-26 and App Review
+  asked for more information (answered in `store/REVIEW_NOTES.md`). The website links to the App Store
+  listing since 1.0.2. Excluded countries: China mainland and Korea (Korea needs a game rating number).
+  Age rating overridden to 18+.
+- **Google Play**: package `com.halalii.app`. Closed testing (Alpha track) with PrimeTestLab testers ran
+  2026-11-25 to 2026-12-09; next step is Dashboard > Apply for production. Tester report #1 (Xiaomi POCO X3 Pro,
+  medium bug) is on PrimeTestLab's dashboard and was not yet reviewed in the repo.
+- Store texts and review answers: `store/APPSTORE.md`, `store/LISTING.md`, `store/REVIEW_NOTES.md`.
+
+### Product decisions
+
+- For married couples, 18+. Content is romantic but never explicit; every dare can be skipped.
+- No ads: both store listings and privacy answers say so. Adding ads means updating them first.
+- Paid features inside the apps must use the stores' own billing (RevenueCat, `functions/` webhook writes
+  `subscribers/{uid}/until`, entitlement `premium`). The website's own subscription flow must stay hidden in
+  the native apps (`IS_NATIVE`, `applyStoreVisibility()`).
+- Data the privacy answers declare: name, email, user id, product interaction, gameplay content (own cards),
+  customer support (feedback form). No tracking. Collecting anything new means updating `privacy.html`
+  and both stores' privacy forms.
+- Arabic is the default language; the app follows the device language and has an EN / عربي switch.
