@@ -76,8 +76,9 @@ This repo is public, so never write passwords, keys, phone numbers, addresses or
   listing since 1.0.2. Excluded countries: China mainland and Korea (Korea needs a game rating number).
   Age rating overridden to 18+.
 - **Google Play**: package `com.halalii.app`. Closed testing (Alpha track) with PrimeTestLab testers ran
-  2026-11-25 to 2026-12-09; next step is Dashboard > Apply for production. Tester report #1 (Xiaomi POCO X3 Pro,
-  medium bug) is on PrimeTestLab's dashboard and was not yet reviewed in the repo.
+  2026-11-25 to 2026-12-09; next step is Dashboard > Apply for production. Tester report #1 (Xiaomi POCO X3 Pro)
+  failed M-01 (phone Back button on the join screen) and M-02 (new game with an empty name); both were
+  fixed in #34 and shipped in Android builds 10 and later.
 - Store texts and review answers: `store/APPSTORE.md`, `store/LISTING.md`, `store/REVIEW_NOTES.md`.
 
 ### Product decisions
