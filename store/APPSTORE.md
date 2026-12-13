@@ -191,11 +191,10 @@ couple,married,husband,wife,dares,charades,pregnancy,ovulation,romantic,date nig
 | الخانة | القيمة |
 |---|---|
 | **Sign-in required** | ✅ علّم عليه |
-| **User name** | `halalii.app+review@gmail.com` |
-| **Password** | `Review2026!` |
+| **User name / Password** | بيانات حساب المراجعة محفوظة في App Store Connect و Play Console فقط، وما تنكتب هنا لأن المستودع عام |
 | **First name** | `Rashed` |
 | **Last name** | `Alotaibi` |
-| **Phone** | `+966555886533` |
+| **Phone** | رقم جوالك (اكتبه مباشرة في App Store Connect) |
 | **Email** | `halalii.app@gmail.com` |
 
 ### Notes
