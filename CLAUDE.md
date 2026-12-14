@@ -92,3 +92,6 @@ This repo is public, so never write passwords, keys, phone numbers, addresses or
   customer support (feedback form). No tracking. Collecting anything new means updating `privacy.html`
   and both stores' privacy forms.
 - Arabic is the default language; the app follows the device language and has an EN / عربي switch.
+- "Question of the day" (سؤال اليوم): partners link accounts once with an 8-character code (`couples/`, `coupleOf/`);
+  answers live in `coupleAnswers/` and the rules hide a partner's answer until you have answered (`coupleDays/` only says who
+  answered). Free for everyone, needs a signed-in account; unlinking or deleting the account removes the answers for both.

@@ -475,6 +475,17 @@ a.link-btn{text-decoration:underline;}
   color:var(--text); font:700 13px 'Tajawal',sans-serif; cursor:pointer;}
 .terms-note{font-size:12px; color:var(--text-dim); margin-top:10px; line-height:1.8;}
 .terms-note .link-btn{font-size:12px; text-decoration:underline;}
+.daily-wrap{display:flex; flex-direction:column; gap:14px; width:100%;}
+.daily-streak{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; width:100%; padding:12px 16px; border-radius:18px; background:var(--surface-strong); border:1px solid var(--border-strong); font-weight:800; color:var(--accent); font-size:15px;}
+.daily-streak small{font-weight:600; color:var(--text-dim); font-size:12.5px;}
+.daily-fire{font-size:22px;}
+.daily-date{font-size:12px; color:var(--text-dim); margin-bottom:6px;}
+.daily-q{margin:0; font-family:var(--title-font); font-size:21px; line-height:1.7; color:var(--text);}
+.daily-answer{white-space:pre-wrap; text-align:start;}
+.daily-lock{font-size:34px; margin:4px 0;}
+.daily-history .info-text{white-space:pre-wrap;}
+.streak-badge{display:inline-block; margin-inline-start:6px; font-size:13px; font-weight:800;}
+.code-input{text-transform:uppercase; letter-spacing:3px; direction:ltr;}
 .info-list{display:flex; flex-direction:column; gap:12px; width:100%; text-align:start;}
 .info-heading{font-family:var(--title-font); font-size:20px; color:var(--accent); margin:10px 0 0;}
 .info-card{background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:16px;}
@@ -610,6 +621,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
     <div class="card-panel">
       <button class="btn btn-primary" onclick="goTo('create')">✨ ابدأ لعبة جديدة</button>
       <button class="btn btn-ghost" onclick="goTo('join')">🔗 عندي كود، بانضم للعبة</button>
+      <button class="btn btn-gold" onclick="openDaily()">💌 سؤال اليوم <span class="hidden" id="daily-badge"></span></button>
       <button class="btn btn-gold" onclick="openLeaderboard()">🏆 ترتيب اللاعبين <span id="my-points"></span></button>
       <button class="btn btn-ghost" id="btn-admin-home" onclick="openAdmin()">⚙️ إدارة التحديات<span class="count-badge hidden" id="admin-unread-badge"></span></button>
     </div>
@@ -786,6 +798,17 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
     <p class="hint-text" id="info-footnote" style="margin-top:16px;"></p>
     <button class="btn btn-ghost hidden" id="btn-delete-account" onclick="deleteAccount()">🗑️ حذف حسابي وبياناتي</button>
     <button class="btn btn-ghost" onclick="closeInfo()">رجوع</button>
+  </div>
+
+  <!-- SCREEN: DAILY (سؤال اليوم) -->
+  <div class="screen hidden" id="screen-daily">
+    <div class="brand">
+      <span class="brand-icon">💌</span>
+      <h1 class="title">سؤال اليوم</h1>
+      <p class="subtitle" id="daily-sub"></p>
+    </div>
+    <div class="daily-wrap" id="daily-body"></div>
+    <button class="btn btn-ghost" onclick="goTo('home')">رجوع</button>
   </div>
 
   <!-- SCREEN: LEADERBOARD (ترتيب اللاعبين) -->
@@ -1048,6 +1071,8 @@ const STATIC_EN = {
   '✨ ابدأ لعبة جديدة': '✨ Start a new game',
   '🔗 عندي كود، بانضم للعبة': '🔗 I have a code, join a game',
   '🏆 ترتيب اللاعبين': '🏆 Leaderboard',
+  '💌 سؤال اليوم': '💌 Question of the day',
+  'سؤال اليوم': 'Question of the day',
   '⚙️ إدارة التحديات': '⚙️ Manage challenges',
   '📖 من الكتاب والسنة': '📖 From the Quran & Sunnah',
   '🩺 صحة العلاقة': '🩺 Relationship health',
@@ -1398,9 +1423,9 @@ const INFO_PAGES = {
         {nativeOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل البطاقات بلا حد يومي والمستوى الحماسي وكتابة التحديات الخاصة، متاحة للمشتركين، واشتراك واحد يشمل الزوجين وهم يلعبون مع بعض. الاشتراك يندفع عن طريق حسابك في App Store أو Google Play، ويظهر السعر والمدة قبل الدفع. الاشتراك الشهري والسنوي يتجدد تلقائياً في نهاية كل فترة، إلا إذا ألغيته قبل نهايتها بـ 24 ساعة على الأقل من إعدادات الاشتراكات في جوالك، ويبقى فعّال لين نهاية الفترة المدفوعة.', title_en:'6. Paid subscription', text_en:'Some features, such as unlimited daily cards, the Spicy level and writing your own challenges, are available to subscribers, and one subscription covers both partners while they play together. The subscription is paid through your App Store or Google Play account, and the price and period are shown before payment. Monthly and yearly subscriptions renew automatically at the end of each period unless you cancel it at least 24 hours before the period ends in your phone\'s subscription settings, and it stays active until the end of the paid period.'},
         {webOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل كتابة التحديات الخاصة، متاحة للمشتركين فقط. مدة الاشتراك وسعره يتم توضيحهما قبل الدفع، ويتفعّل الاشتراك بعد تأكيد الدفع.', title_en:'6. Paid subscription', text_en:'Some features, such as writing your own challenges, are available to subscribers only. The subscription period and price are shown before payment, and the subscription is activated once payment is confirmed.'},
         {title: '7. الاستخدام الممنوع', text: 'يُمنع استخدام التطبيق لأي غرض مخالف للأنظمة أو للآداب العامة، أو محاولة الوصول لبيانات المستخدمين الآخرين، أو تعطيل الخدمة.', title_en:'7. Prohibited use', text_en:'You may not use the app for any purpose that breaks the law or public morals, try to access other users’ data, or disrupt the service.'},
-        {title: '8. البيانات اللي نجمعها', text: 'عند التسجيل: الإيميل والاسم (إن وُجد) وطريقة الدخول وتاريخ التسجيل. أثناء اللعب: الاسم اللي تكتبه وبيانات الغرفة وحالتها، وتنحذف الغرفة لما يطلع الطرفين. والتحديات الخاصة للمشترك محفوظة في حسابه ولا يطلع عليها غيره، وبطاقات التجربة المجانية تنحذف تلقائياً بعد 24 ساعة. ونجمع كذلك أرقام استخدام مجهولة (مثل عدد الغرف والتحديات المكتملة) بدون أسماء ولا محتوى.', title_en:'8. Data we collect', text_en:'When you sign up: your email, name (if provided), sign-in method and sign-up date. While playing: the name you enter and the room’s data and state; the room is deleted when both players leave. A subscriber’s private challenges are stored in their account and nobody else can see them, and free-trial cards are deleted automatically after 24 hours. We also collect anonymous usage numbers (such as the number of rooms and completed challenges) without names or content.'},
+        {title: '8. البيانات اللي نجمعها', text: 'عند التسجيل: الإيميل والاسم (إن وُجد) وطريقة الدخول وتاريخ التسجيل. أثناء اللعب: الاسم اللي تكتبه وبيانات الغرفة وحالتها، وتنحذف الغرفة لما يطلع الطرفين. والتحديات الخاصة للمشترك محفوظة في حسابه ولا يطلع عليها غيره، وبطاقات التجربة المجانية تنحذف تلقائياً بعد 24 ساعة. وإذا ربطت حسابك بشريكك في «سؤال اليوم» نحفظ إجاباتكم واسمك، وما يشوف إجابتك إلا شريكك بعد ما يجاوب، وتنحذف لما تفكون الربط. ونجمع كذلك أرقام استخدام مجهولة (مثل عدد الغرف والتحديات المكتملة) بدون أسماء ولا محتوى.', title_en:'8. Data we collect', text_en:'When you sign up: your email, name (if provided), sign-in method and sign-up date. While playing: the name you enter and the room’s data and state; the room is deleted when both players leave. A subscriber’s private challenges are stored in their account and nobody else can see them, and free-trial cards are deleted automatically after 24 hours. If you link your account with your partner in “Question of the day”, we store your answers and your name; only your partner sees your answer, after they answer too, and it is deleted when you unlink. We also collect anonymous usage numbers (such as the number of rooms and completed challenges) without names or content.'},
         {title: '9. كيف نستخدم البيانات ونحميها', text: 'نستخدم البيانات لتشغيل اللعبة وإدارة الاشتراكات وتحسين التطبيق فقط، ولا نبيعها لأي طرف. البيانات محفوظة في خدمات Google Firebase، ومحمية بقواعد تمنع أي مستخدم من الوصول لبيانات غيره.', title_en:'9. How we use and protect data', text_en:'We use data only to run the game, manage subscriptions and improve the app, and we never sell it to anyone. Data is stored in Google Firebase and protected by rules that stop any user from accessing anyone else’s data.'},
-        {title: '10. حذف الحساب', text: 'تقدر تحذف حسابك وبياناتك (نقاطك وتحدياتك الخاصة وبيانات حسابك) في أي وقت من زر "حذف حسابي وبياناتي" أسفل هذي الصفحة وأنت مسجّل دخول، أو تطلب الحذف بالتواصل معنا.', title_en:'10. Deleting your account', text_en:'You can delete your account and data (your points, private challenges and account details) at any time with the “Delete my account and data” button at the bottom of this page while signed in, or by contacting us.'},
+        {title: '10. حذف الحساب', text: 'تقدر تحذف حسابك وبياناتك (نقاطك وتحدياتك الخاصة وإجابات سؤال اليوم وبيانات حسابك) في أي وقت من زر "حذف حسابي وبياناتي" أسفل هذي الصفحة وأنت مسجّل دخول، أو تطلب الحذف بالتواصل معنا.', title_en:'10. Deleting your account', text_en:'You can delete your account and data (your points, private challenges, daily question answers and account details) at any time with the “Delete my account and data” button at the bottom of this page while signed in, or by contacting us.'},
         {title: '11. إخلاء المسؤولية', text: 'التطبيق مقدّم "كما هو"، ولا نضمن خلوه من الأعطال أو توفره بشكل دائم، ولا نتحمل مسؤولية أي ضرر ناتج عن سوء استخدامه.', title_en:'11. Disclaimer', text_en:'The app is provided “as is”. We do not guarantee it will be free of errors or always available, and we are not responsible for any harm caused by misuse.'},
         {title: '12. التعديلات', text: 'قد نحدّث هذي الشروط من وقت لآخر، واستمرارك في استخدام التطبيق بعد التحديث يعني موافقتك على الشروط الجديدة.', title_en:'12. Changes', text_en:'We may update these terms from time to time. Continuing to use the app after an update means you accept the new terms.'},
         {title: '13. النظام المطبق', text: 'تخضع هذي الشروط لأنظمة المملكة العربية السعودية، بما فيها نظام حماية البيانات الشخصية.', title_en:'13. Governing law', text_en:'These terms are governed by the laws of the Kingdom of Saudi Arabia, including the Personal Data Protection Law.'}
@@ -1760,6 +1785,8 @@ async function copyRoomCode(){
 }
 
 function goTo(name){
+  if(name !== 'daily') detachDaily();
+  if(name === 'home' && currentUser) refreshDailyBadge();
   document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
   document.getElementById('screen-'+name).classList.remove('hidden');
 }
@@ -2012,6 +2039,7 @@ async function loadRoles(){
   await loadTrial();
   renderAccountBar();
   loadMyPoints();
+  refreshDailyBadge();
   applyStoreVisibility();
   refreshStorePro().then(()=>{ markRoomPro(); refreshLevelRows(); });
   if(IS_ADMIN) refreshUnreadBadge();
@@ -2267,10 +2295,11 @@ function enterAsGuest(){
 // حذف الحساب وبياناته (مطلوب في متاجر التطبيقات)
 async function deleteAccount(){
   if(!currentUser || isGuest()) return;
-  if(!confirm(L('متأكد تبي تحذف حسابك؟ بتنحذف نقاطك وتحدياتك الخاصة وبيانات حسابك نهائياً، وما نقدر نرجعها', 'Delete your account? Your points, private challenges and account data will be removed permanently and can\'t be restored.'))) return;
+  if(!confirm(L('متأكد تبي تحذف حسابك؟ بتنحذف نقاطك وتحدياتك الخاصة وإجابات سؤال اليوم وبيانات حسابك نهائياً، وما نقدر نرجعها', 'Delete your account? Your points, private challenges, daily question answers and account data will be removed permanently and can\'t be restored.'))) return;
   const user = currentUser;
   const uid = user.uid;
   if(currentRoomCode) await leaveRoom();
+  if(await loadCouple()) await unlinkCouple(false);
   await Promise.allSettled(['leaderboard', 'userDecks', 'users'].map(n=> db.ref(n + '/' + uid).remove()).concat(['c1', 'c2'].map(k=> db.ref(`userTrial/${uid}/cards/${k}`).remove())));
   try{
     await user.delete(); // بعدها يدخل تلقائياً كزائر جديد
@@ -2431,6 +2460,15 @@ async function shareApp(){
   note.classList.remove('hidden');
 }
 function openInviteLink(){
+  // ?pair=الكود: يفتح «سؤال اليوم» وكود الربط مكتوب
+  const pair = normalizeCode(new URLSearchParams(location.search).get('pair'));
+  if(/^[2-9A-HJ-NP-Z]{8}$/.test(pair)){
+    history.replaceState(null, '', location.pathname);
+    localStorage.setItem('cg_pair', pair);
+    localStorage.setItem('cg_entered', '1');
+    if(!currentRoomCode) openDaily();
+    return;
+  }
   const code = new URLSearchParams(location.search).get('join');
   if(!code) return;
   history.replaceState(null, '', location.pathname);
@@ -2885,6 +2923,486 @@ async function toggleLeaderboardHidden(){
     renderLbHideBtn();
     renderLeaderboard();
   }catch(e){ alert(L('صار خلل، جرب مرة ثانية', 'Something went wrong, please try again')); }
+}
+
+/* ---------------- سؤال اليوم: سؤال واحد للزوجين كل يوم، وإجابة الشريك مقفلة لين تجاوب ----------------
+   الربط بكود: واحد ينشئ كود ويرسله، والثاني يكتبه. القواعد تمنع أي أحد يشوف إجابة الشريك قبل ما يجاوب.
+   couples/{كود} = {a, b, createdAt, names}، coupleOf/{uid} = الكود،
+   coupleAnswers/{كود}/{اليوم}/{uid} = {text, at}، coupleDays/{كود}/{اليوم}/{uid} = true (عشان نعرف مين جاوب بدون ما نقرأ الإجابة) */
+const DAILY_QUESTIONS = [
+  ['وش أول شي لفت انتباهك في شريك حياتك؟', 'What was the first thing that caught your eye about your partner?'],
+  ['وش أحلى ذكرى تجمعكم وتتمنى ترجع لها؟', 'Which memory together would you love to relive?'],
+  ['وش الشي اللي يسويه شريكك ويحسسك إنك محبوب؟', 'What does your partner do that makes you feel loved?'],
+  ['لو تقدر تسافرون بكرة لأي مكان، وين بتروحون؟', 'If you could travel anywhere tomorrow, where would you go together?'],
+  ['وش الصفة اللي تتمنى أولادكم ياخذونها من شريكك؟', 'Which of your partner\'s traits do you hope your children inherit?'],
+  ['وش أكثر كلمة حلوة قالها لك شريكك وما نسيتها؟', 'What kind word from your partner have you never forgotten?'],
+  ['وش الشي الصغير اللي يفرّحك طول اليوم؟', 'What small thing can make your whole day?'],
+  ['وش الأكلة اللي تذكّرك بشريكك؟', 'Which dish reminds you of your partner?'],
+  ['لو بتوصف شريكك بثلاث كلمات، وش بتكون؟', 'If you described your partner in three words, what would they be?'],
+  ['وش الحلم اللي تبون تحققونه مع بعض قبل خمس سنين؟', 'What dream do you want to achieve together in the next five years?'],
+  ['متى آخر مرة ضحكتوا من قلب مع بعض؟ وعلى إيش؟', 'When did you last laugh together from the heart, and why?'],
+  ['وش الشي اللي تعلمته من شريكك؟', 'What have you learned from your partner?'],
+  ['وش اليوم المثالي بالنسبة لك مع شريكك؟', 'What does a perfect day with your partner look like?'],
+  ['وش الأغنية أو الشيلة اللي تذكّرك فيكم؟', 'Which song reminds you of the two of you?'],
+  ['وش الشي اللي تتمنى تسوونه أكثر مع بعض؟', 'What would you like to do together more often?'],
+  ['وش أكثر موقف حسيت فيه إن شريكك سندك؟', 'When did you feel your partner truly had your back?'],
+  ['وش الهدية اللي تتمنى توصلك من شريكك؟', 'What gift would you love to get from your partner?'],
+  ['لو رجعتوا ليوم الملكة أو العرس، وش بتغيّر؟', 'If you went back to your wedding day, what would you change?'],
+  ['وش العادة اللي تحب تسوونها مع بعض كل يوم؟', 'Which daily habit together do you love most?'],
+  ['وش الشي اللي يضحكك في شريكك حتى لو ما قصد؟', 'What does your partner do that makes you laugh even unintentionally?'],
+  ['وش الشي اللي تبي شريكك يعرفه عنك وما قلته له للحين؟', 'What would you like your partner to know about you that you haven\'t said yet?'],
+  ['كيف تحب شريكك يعبّر لك عن حبه؟ بالكلام، بالأفعال، بالهدايا، بالوقت، أو باللمسة؟', 'How do you like your partner to show love: words, actions, gifts, time, or touch?'],
+  ['وش الشي اللي يريّحك لما تكون متضايق؟', 'What comforts you most when you\'re upset?'],
+  ['وش الموقف اللي خلاك تقول: هذا هو نصيبي؟', 'What moment made you think: this is the one for me?'],
+  ['لو عندكم يوم إجازة كامل بدون جوالات، وش بتسوون؟', 'With a whole day off and no phones, what would you do?'],
+  ['وش أكثر شي تفتخر فيه في شريكك؟', 'What are you most proud of in your partner?'],
+  ['وش الشي اللي تتمنى تتعلمونه مع بعض؟', 'What would you like to learn together?'],
+  ['وش الريحة اللي تذكّرك بشريكك؟', 'Which scent reminds you of your partner?'],
+  ['وش أحلى طلعة طلعتوها مع بعض؟', 'What was your best outing together?'],
+  ['وش الشي اللي تبي تشكر شريكك عليه اليوم؟', 'What would you like to thank your partner for today?'],
+  ['لو تكتب رسالة لشريكك تنفتح بعد عشر سنين، وش بتكتب فيها؟', 'If you wrote your partner a letter to open in ten years, what would it say?'],
+  ['وش أكثر شي يغيظك بس تحبه في شريكك؟', 'What annoys you about your partner but you secretly love?'],
+  ['وش البيت اللي تحلمون فيه؟ وصفه.', 'Describe the home you dream of together.'],
+  ['وش الشي اللي يخليك تحس إنكم فريق واحد؟', 'What makes you feel like a team?'],
+  ['لو شريكك فيلم أو مسلسل، وش بيكون اسمه؟', 'If your partner were a movie, what would it be called?'],
+  ['وش أكثر وقت في اليوم تحب تقضيه مع شريكك؟', 'Which time of day do you most love spending with your partner?'],
+  ['وش الشي اللي تتمنى شريكك يسويه لنفسه أكثر؟', 'What do you wish your partner did more for themselves?'],
+  ['وش الدعاء اللي تدعيه لشريكك؟', 'What prayer do you make for your partner?'],
+  ['وش أكثر شي تغيّر فيك للأحسن بعد الزواج؟', 'What changed in you for the better after marriage?'],
+  ['وش الطبخة أو الحلى اللي تبون تجربونها مع بعض؟', 'Which dish or dessert would you like to try making together?'],
+  ['لو ربحتوا مبلغ كبير، وش أول شي بتسوونه؟', 'If you won a big prize, what would you do first?'],
+  ['وش الشي اللي تحس إنه سر نجاح علاقتكم؟', 'What do you think is the secret of your relationship?'],
+  ['وش اللقب أو الاسم اللي تحب شريكك يناديك فيه؟', 'What nickname do you love your partner calling you?'],
+  ['وش الموقف اللي تتمنى تعتذر عنه لشريكك؟', 'What moment would you like to apologize to your partner for?'],
+  ['وش أحلى مفاجأة سواها لك شريكك؟', 'What is the best surprise your partner gave you?'],
+  ['وش الشي اللي تبيه منك شريكك هالأسبوع وتقدر تسويه؟', 'What could you do for your partner this week?'],
+  ['وش الشي اللي تحبه في عائلة شريكك؟', 'What do you love about your partner\'s family?'],
+  ['لو تقدرون ترجعون لأول سنة زواج، وش النصيحة اللي بتعطونها لنفسكم؟', 'What advice would you give yourselves in your first year of marriage?'],
+  ['وش الشي اللي يخليك تبتسم لما تتذكر شريكك وأنت بعيد عنه؟', 'What makes you smile when you think of your partner while apart?'],
+  ['وش الهواية اللي تتمنى تشاركها مع شريكك؟', 'Which hobby would you like to share with your partner?'],
+  ['وش أكثر شي يطمّنك في علاقتكم؟', 'What reassures you most about your relationship?'],
+  ['لو تختار يوم واحد من حياتكم يتكرر، أي يوم بتختار؟', 'If one day of your life together could repeat, which would it be?'],
+  ['وش الكلمة اللي تحب تسمعها من شريكك أكثر شي؟', 'What do you most love hearing from your partner?'],
+  ['وش الشي اللي تحسه يقرّبكم لبعض لما تختلفون؟', 'What brings you back together after a disagreement?'],
+  ['وش الشي اللي ودك تجربونه أول مرة مع بعض؟', 'What would you like to try together for the first time?'],
+  ['وش أكثر صفة تحبها في نفسك لما تكون مع شريكك؟', 'What do you like most about yourself when you\'re with your partner?'],
+  ['وش الرحلة أو العمرة اللي تحلمون فيها مع بعض؟', 'Which trip or Umrah do you dream of taking together?'],
+  ['وش أول شي تسويه لما تشوف شريكك بعد يوم طويل؟', 'What\'s the first thing you do when you see your partner after a long day?'],
+  ['وش التقليد اللي تبون تبدونه كعائلة؟', 'Which tradition would you like to start as a family?'],
+  ['لو تختصر قصة حبكم بجملة وحدة، وش بتكون؟', 'If you summed up your love story in one sentence, what would it be?']
+].map(([ar, en])=> ({ar, en}));
+
+// اليوم بتوقيت الرياض، عشان الزوجين يشوفون نفس السؤال حتى لو ساعة الجوال مختلفة
+function dailyDay(){ return statsDay(); }
+function dayShift(day, n){ return isoDay(addDays(parseDay(day), n)); }
+function dailyQuestion(day){
+  const [y, m, d] = day.split('-').map(Number);
+  const n = Math.round(Date.UTC(y, m - 1, d) / DAY_MS);
+  const q = DAILY_QUESTIONS[((n % DAILY_QUESTIONS.length) + DAILY_QUESTIONS.length) % DAILY_QUESTIONS.length];
+  return L(q.ar, q.en);
+}
+
+var COUPLE = null;      // {id, a, b, names}
+var COUPLE_DAYS = {};   // {اليوم: {uid: true}}
+var dailyLive = []; // var: goTo ينادي detachDaily قبل ما يوصل هالسطر وقت التشغيل
+let dailyHistoryOpen = false;
+function detachDaily(){ (dailyLive || []).forEach(r=> r.off()); dailyLive = []; }
+function partnerUid(){ return COUPLE ? (COUPLE.a === REAL_ID ? COUPLE.b : COUPLE.a) : null; }
+function partnerName(){ return (COUPLE && COUPLE.names && COUPLE.names[partnerUid()]) || L('شريكك', 'your partner'); }
+function myDailyName(){
+  return (localStorage.getItem('cg_my_name') || (currentUser && currentUser.displayName) || '').trim().slice(0, 30);
+}
+
+async function loadCouple(){
+  COUPLE = null;
+  COUPLE_DAYS = {};
+  if(isGuest()) return null;
+  let id = null;
+  try{ id = (await db.ref('coupleOf/' + REAL_ID).once('value')).val(); }catch(e){ return null; }
+  if(!id) return null;
+  let c = null;
+  try{ c = (await db.ref('couples/' + id).once('value')).val(); }catch(e){ c = null; }
+  if(!c || (c.a !== REAL_ID && c.b !== REAL_ID)){
+    // الشريك فك الربط: ننظّف المؤشر القديم
+    db.ref('coupleOf/' + REAL_ID).remove().catch(()=>{});
+    return null;
+  }
+  COUPLE = Object.assign({id}, c);
+  if(COUPLE.b){
+    try{ COUPLE_DAYS = (await db.ref('coupleDays/' + id).orderByKey().limitToLast(400).once('value')).val() || {}; }catch(e){}
+  }
+  return COUPLE;
+}
+
+function bothAnswered(day){
+  const d = COUPLE_DAYS[day];
+  return !!(d && COUPLE && d[COUPLE.a] && d[COUPLE.b]);
+}
+// كم يوم ورا بعض جاوبتوا الاثنين (لو اليوم للحين ما خلص نبدأ العد من أمس)
+function dailyStreak(){
+  let day = dailyDay();
+  if(!bothAnswered(day)) day = dayShift(day, -1);
+  let n = 0;
+  while(bothAnswered(day)){ n++; day = dayShift(day, -1); }
+  return n;
+}
+
+// شارة زر الرئيسية: 🔥 عدد الأيام، أو نقطة لو شريكك جاوب وأنت لا
+async function refreshDailyBadge(){
+  const badge = document.getElementById('daily-badge');
+  if(!badge) return;
+  badge.textContent = '';
+  badge.className = 'hidden';
+  if(!(await loadCouple()) || !COUPLE.b) return;
+  const today = COUPLE_DAYS[dailyDay()] || {};
+  const streak = dailyStreak();
+  if(today[partnerUid()] && !today[REAL_ID]){
+    badge.textContent = '1';
+    badge.className = 'count-badge';
+  } else if(streak > 0){
+    badge.textContent = '🔥' + streak;
+    badge.className = 'streak-badge';
+  }
+}
+
+async function openDaily(){
+  detachDaily();
+  dailyHistoryOpen = false;
+  goTo('daily');
+  const body = document.getElementById('daily-body');
+  body.innerHTML = '';
+  body.appendChild(el('p', 'hint-text', L('جاري التحميل...', 'Loading...')));
+  await authReady;
+  await loadCouple();
+  if(!isVisible('daily')) return;
+  renderDaily();
+  watchDaily();
+}
+
+// نتابع التغييرات: دخول الشريك بالكود، وإجابته اليوم
+function watchDaily(){
+  detachDaily();
+  if(!COUPLE) return;
+  if(!COUPLE.b){
+    const ref = db.ref('couples/' + COUPLE.id + '/b');
+    ref.on('value', s=>{
+      if(s.val() && isVisible('daily')){ track('couplesLinked'); openDaily(); }
+    }, ()=>{});
+    dailyLive.push(ref);
+    return;
+  }
+  const day = dailyDay();
+  const ref = db.ref('coupleDays/' + COUPLE.id + '/' + day);
+  ref.on('value', s=>{
+    const v = s.val() || {};
+    const old = JSON.stringify(COUPLE_DAYS[day] || {});
+    COUPLE_DAYS[day] = v;
+    if(JSON.stringify(v) !== old && isVisible('daily')) renderDaily();
+  }, ()=>{});
+  dailyLive.push(ref);
+}
+
+function renderDaily(){
+  const body = document.getElementById('daily-body');
+  body.innerHTML = '';
+  const sub = document.getElementById('daily-sub');
+  sub.textContent = L('سؤال جديد كل يوم. جاوبوا الاثنين عشان تنفتح الإجابات 🔒', 'A new question every day. Both answer to unlock each other\'s answers 🔒');
+  if(isGuest()){ renderDailyGuest(body); return; }
+  if(!COUPLE){ renderDailyPair(body); return; }
+  if(!COUPLE.b){ renderDailyWaiting(body); return; }
+  renderDailyToday(body);
+}
+
+function renderDailyGuest(body){
+  const p = el('div', 'card-panel');
+  p.appendChild(el('p', 'info-text', L('سجّل دخول عشان تربط حسابك بحساب شريكك، وتنحفظ إجاباتكم وأيامكم مع بعض 🔥', 'Sign in to link your account with your partner\'s and keep your answers and streak 🔥')));
+  p.appendChild(miniButton(L('سجّل دخول', 'Sign in'), 'btn-primary', ()=>{ fillRememberedEmail(); goTo('welcome'); }));
+  body.appendChild(p);
+}
+
+function dailyNameInput(panel){
+  panel.appendChild(el('label', 'field-label', L('اسمك (يشوفه شريكك)', 'Your name (your partner sees it)')));
+  const name = el('input');
+  name.type = 'text';
+  name.id = 'daily-name';
+  name.maxLength = 30;
+  name.placeholder = L('مثلاً: سارة', 'e.g. Sarah');
+  name.value = myDailyName();
+  panel.appendChild(name);
+  return name;
+}
+function readDailyName(err){
+  const input = document.getElementById('daily-name');
+  const name = input.value.trim().slice(0, 30);
+  if(!name){
+    err.textContent = L('اكتب اسمك أول', 'Enter your name first');
+    err.classList.remove('hidden');
+    input.focus();
+    return null;
+  }
+  localStorage.setItem('cg_my_name', name);
+  return name;
+}
+
+function renderDailyPair(body){
+  const p = el('div', 'card-panel');
+  p.appendChild(el('p', 'info-text', L('اربط حسابك بحساب شريكك مرة وحدة، وبعدها كل يوم يوصلكم سؤال جديد تجاوبونه كل واحد من جواله.', 'Link your account with your partner\'s once, then get a new question every day that you each answer on your own phone.')));
+  dailyNameInput(p);
+  const err = el('p', 'hint-text error-text hidden');
+  p.appendChild(miniButton(L('✨ أنشئ كود ربط وأرسله لشريكك', '✨ Create a link code for your partner'), 'btn-primary', ()=> createCouple(err)));
+  p.appendChild(el('div', 'divider-word', L('أو عندك كود من شريكك؟', 'or have a code from your partner?')));
+  const code = el('input');
+  code.type = 'text';
+  code.id = 'pair-code';
+  code.maxLength = 9;
+  code.placeholder = 'XXXX XXXX';
+  code.autocomplete = 'off';
+  code.setAttribute('autocapitalize', 'characters');
+  code.spellcheck = false;
+  code.className = 'code-input';
+  const pending = localStorage.getItem('cg_pair');
+  if(pending) code.value = formatCode(pending);
+  p.appendChild(code);
+  p.appendChild(miniButton(L('🔗 اربطني بشريكي', '🔗 Link me with my partner'), 'btn-gold', ()=> joinCouple(err)));
+  p.appendChild(err);
+  body.appendChild(p);
+}
+
+async function createCouple(err){
+  err.classList.add('hidden');
+  const name = readDailyName(err);
+  if(!name) return;
+  for(let i = 0; i < 3; i++){
+    const id = genCode();
+    try{
+      await db.ref('couples/' + id).set({a: REAL_ID, createdAt: firebase.database.ServerValue.TIMESTAMP, names: {[REAL_ID]: name}});
+      await db.ref('coupleOf/' + REAL_ID).set(id);
+      localStorage.removeItem('cg_pair');
+      await loadCouple();
+      renderDaily();
+      watchDaily();
+      return;
+    }catch(e){ console.warn('couple create failed', e); }
+  }
+  err.textContent = L('صار خلل، جرب مرة ثانية', 'Something went wrong, try again');
+  err.classList.remove('hidden');
+}
+
+async function joinCouple(err){
+  err.classList.add('hidden');
+  const name = readDailyName(err);
+  if(!name) return;
+  const id = normalizeCode(document.getElementById('pair-code').value);
+  if(!/^[2-9A-HJ-NP-Z]{8}$/.test(id)){
+    err.textContent = L('الكود 8 حروف وأرقام، تأكد منه', 'The code is 8 letters and numbers, check it');
+    err.classList.remove('hidden');
+    return;
+  }
+  try{
+    await db.ref('couples/' + id + '/b').set(REAL_ID);
+  }catch(e){
+    err.textContent = L('الكود غلط أو أحد استخدمه قبل. اطلب من شريكك كود جديد', 'Wrong or already used code. Ask your partner for a new one');
+    err.classList.remove('hidden');
+    return;
+  }
+  await Promise.allSettled([
+    db.ref('couples/' + id + '/names/' + REAL_ID).set(name),
+    db.ref('coupleOf/' + REAL_ID).set(id)
+  ]);
+  localStorage.removeItem('cg_pair');
+  track('couplesLinked');
+  sfx('reaction');
+  await loadCouple();
+  renderDaily();
+  watchDaily();
+}
+
+function renderDailyWaiting(body){
+  const p = el('div', 'card-panel');
+  p.appendChild(el('p', 'hint-text', L('أرسل الكود لشريكك، يفتح «سؤال اليوم» ويكتبه', 'Send this code to your partner. They open "Question of the day" and enter it')));
+  p.appendChild(el('div', 'room-code-display', formatCode(COUPLE.id)));
+  const note = el('p', 'hint-text hidden');
+  p.appendChild(miniButton(L('📤 أرسل الكود لشريكك', '📤 Send the code to your partner'), 'btn-gold', ()=> shareCoupleCode(note)));
+  p.appendChild(note);
+  const wait = el('p', 'hint-text');
+  wait.appendChild(el('span', 'pulse-dot'));
+  wait.appendChild(document.createTextNode(L('بانتظار شريكك...', 'Waiting for your partner...')));
+  p.appendChild(wait);
+  p.appendChild(miniButton(L('إلغاء الكود', 'Cancel the code'), 'btn-ghost', ()=> unlinkCouple(false)));
+  body.appendChild(p);
+}
+
+async function shareCoupleCode(note){
+  const code = COUPLE.id;
+  const url = (IS_NATIVE ? PUBLIC_URL : location.origin + location.pathname) + '?pair=' + code;
+  const text = L(`خلنا نجاوب «سؤال اليوم» في حلالي 💌\nافتح «سؤال اليوم» واكتب الكود: ${formatCode(code)}\n📲 التطبيق: ${APP_STORE_URL}`, `Let's answer the Halalii "Question of the day" 💌\nOpen "Question of the day" and enter the code: ${formatCode(code)}\n📲 The app: ${APP_STORE_URL}`);
+  note.classList.add('hidden');
+  if(await nativeShare(L('حلالي', 'Halalii'), text, url)) return;
+  try{
+    await navigator.clipboard.writeText(text + '\n' + url);
+    note.textContent = L('✅ نسخنا الرسالة، الصقها لشريكك في الواتساب', '✅ Message copied. Paste it to your partner on WhatsApp');
+  }catch(e){ note.textContent = text + '\n' + url; }
+  note.classList.remove('hidden');
+}
+
+function renderDailyToday(body){
+  const day = dailyDay();
+  const today = COUPLE_DAYS[day] || {};
+  const mine = !!today[REAL_ID];
+  const theirs = !!today[partnerUid()];
+  const pName = partnerName();
+
+  const streak = dailyStreak();
+  const total = Object.keys(COUPLE_DAYS).filter(bothAnswered).length;
+  const top = el('div', 'daily-streak');
+  top.appendChild(el('span', 'daily-fire', streak > 0 ? '🔥' : '🤍'));
+  top.appendChild(el('span', '', streak > 0
+    ? L(`${streak} يوم ورا بعض`, `${streak}-day streak`)
+    : L('جاوبوا اليوم الاثنين وابدأوا سلسلتكم', 'Both answer today to start your streak')));
+  if(total > 0) top.appendChild(el('small', '', L(`· ${total} يوم مع بعض`, `· ${total} days together`)));
+  body.appendChild(top);
+
+  const card = el('div', 'card-panel daily-card');
+  card.appendChild(el('div', 'daily-date', fmtDay(parseDay(day), true)));
+  card.appendChild(el('p', 'daily-q', dailyQuestion(day)));
+  body.appendChild(card);
+
+  const me = el('div', 'card-panel');
+  me.appendChild(el('div', 'info-card-title', L('إجابتك', 'Your answer')));
+  if(!mine){
+    const t = el('textarea');
+    t.id = 'daily-answer';
+    t.maxLength = 500;
+    t.placeholder = L('اكتب إجابتك هنا...', 'Write your answer here...');
+    me.appendChild(t);
+    const err = el('p', 'hint-text error-text hidden');
+    me.appendChild(miniButton(L('🔒 أرسل إجابتي', '🔒 Send my answer'), 'btn-primary', ()=> sendDailyAnswer(err)));
+    me.appendChild(err);
+    me.appendChild(el('p', 'hint-text', L('بعد ما ترسلها ما تقدر تعدّلها', 'You can\'t edit it after sending')));
+  } else {
+    const box = el('p', 'info-text daily-answer', '…');
+    me.appendChild(box);
+    loadDailyAnswer(day, REAL_ID).then(a=>{ box.textContent = a ? a.text : ''; });
+  }
+  body.appendChild(me);
+
+  const them = el('div', 'card-panel');
+  them.appendChild(el('div', 'info-card-title', L(`إجابة ${pName}`, `${pName}'s answer`)));
+  if(mine && theirs){
+    const box = el('p', 'info-text daily-answer', '…');
+    them.appendChild(box);
+    loadDailyAnswer(day, partnerUid()).then(a=>{ box.textContent = a ? a.text : ''; });
+  } else if(theirs){
+    them.appendChild(el('div', 'daily-lock', '🔒'));
+    them.appendChild(el('p', 'hint-text', L(`${pName} جاوب! جاوب أنت عشان تنفتح إجابته`, `${pName} answered! Answer to unlock it`)));
+  } else {
+    const wait = el('p', 'hint-text');
+    wait.appendChild(el('span', 'pulse-dot'));
+    wait.appendChild(document.createTextNode(mine
+      ? L(`بانتظار ${pName} يجاوب. أول ما يجاوب تنفتح الإجابتين`, `Waiting for ${pName}. Both answers unlock once they reply`)
+      : L(`${pName} للحين ما جاوب`, `${pName} hasn't answered yet`)));
+    them.appendChild(wait);
+    if(mine){
+      const note = el('p', 'hint-text hidden');
+      them.appendChild(miniButton(L('💌 ذكّر شريكك', '💌 Remind your partner'), 'btn-ghost', ()=> remindPartner(note)));
+      them.appendChild(note);
+    }
+  }
+  body.appendChild(them);
+
+  renderDailyHistory(body);
+  const unlink = el('button', 'small-close', L('فك الربط مع شريكك', 'Unlink from your partner'));
+  unlink.onclick = ()=> unlinkCouple(true);
+  body.appendChild(unlink);
+}
+
+async function loadDailyAnswer(day, uid){
+  try{ return (await db.ref(`coupleAnswers/${COUPLE.id}/${day}/${uid}`).once('value')).val(); }
+  catch(e){ return null; }
+}
+
+async function sendDailyAnswer(err){
+  err.classList.add('hidden');
+  const t = document.getElementById('daily-answer');
+  const text = t.value.trim().slice(0, 500);
+  if(!text){
+    err.textContent = L('اكتب إجابتك أول', 'Write your answer first');
+    err.classList.remove('hidden');
+    t.focus();
+    return;
+  }
+  const day = dailyDay();
+  try{
+    await db.ref().update({
+      [`coupleAnswers/${COUPLE.id}/${day}/${REAL_ID}`]: {text, at: firebase.database.ServerValue.TIMESTAMP},
+      [`coupleDays/${COUPLE.id}/${day}/${REAL_ID}`]: true
+    });
+  }catch(e){
+    console.warn('daily answer failed', e);
+    err.textContent = L('صار خلل، جرب مرة ثانية', 'Something went wrong, try again');
+    err.classList.remove('hidden');
+    return;
+  }
+  track('dailyAnswers');
+  COUPLE_DAYS[day] = Object.assign({}, COUPLE_DAYS[day], {[REAL_ID]: true});
+  sfx(COUPLE_DAYS[day][partnerUid()] ? 'reaction' : 'done');
+  renderDaily();
+}
+
+async function remindPartner(note){
+  const text = L('جاوبت «سؤال اليوم» في حلالي 💌 دورك تجاوب عشان نشوف إجابات بعض', 'I answered the Halalii "Question of the day" 💌 Your turn, so we can see each other\'s answers');
+  note.classList.add('hidden');
+  if(await nativeShare(L('حلالي', 'Halalii'), text)) return;
+  try{
+    await navigator.clipboard.writeText(text);
+    note.textContent = L('✅ نسخنا الرسالة، الصقها لشريكك', '✅ Message copied. Paste it to your partner');
+  }catch(e){ note.textContent = text; }
+  note.classList.remove('hidden');
+}
+
+// دفتر الذكريات: الأيام اللي جاوبتوا فيها الاثنين، الأحدث أول
+function renderDailyHistory(body){
+  const today = dailyDay();
+  const days = Object.keys(COUPLE_DAYS).filter(d=> d !== today && bothAnswered(d)).sort().reverse().slice(0, 60);
+  if(!days.length) return;
+  const toggle = miniButton(dailyHistoryOpen ? L('📖 إخفاء إجاباتنا السابقة', '📖 Hide our past answers') : L(`📖 إجاباتنا السابقة (${days.length})`, `📖 Our past answers (${days.length})`), 'btn-ghost', ()=>{
+    dailyHistoryOpen = !dailyHistoryOpen;
+    renderDaily();
+  });
+  body.appendChild(toggle);
+  if(!dailyHistoryOpen) return;
+  const list = el('div', 'info-list daily-history');
+  days.forEach(day=>{
+    const item = el('div', 'info-card');
+    item.appendChild(el('div', 'daily-date', fmtDay(parseDay(day), true)));
+    item.appendChild(el('div', 'info-card-title', dailyQuestion(day)));
+    const mineP = el('p', 'info-text', '…');
+    const theirsP = el('p', 'info-text', '…');
+    item.appendChild(mineP);
+    item.appendChild(theirsP);
+    Promise.all([loadDailyAnswer(day, REAL_ID), loadDailyAnswer(day, partnerUid())]).then(([a, b])=>{
+      mineP.textContent = L('أنت: ', 'You: ') + (a ? a.text : '—');
+      theirsP.textContent = partnerName() + ': ' + (b ? b.text : '—');
+    });
+    list.appendChild(item);
+  });
+  body.appendChild(list);
+}
+
+// فك الربط: نحذف الإجابات والأيام والربط نفسه للطرفين
+async function unlinkCouple(ask){
+  if(!COUPLE) return true;
+  if(ask && !confirm(L('متأكد تبي تفك الربط؟ بتنحذف كل إجاباتكم وسلسلة الأيام لكم الاثنين، وما نقدر نرجعها', 'Unlink? All your answers and your streak will be deleted for both of you, and can\'t be restored.'))) return false;
+  const id = COUPLE.id;
+  detachDaily();
+  await Promise.allSettled([db.ref('coupleAnswers/' + id).remove(), db.ref('coupleDays/' + id).remove()]);
+  await Promise.allSettled([db.ref('couples/' + id).remove()]);
+  await Promise.allSettled([db.ref('coupleOf/' + REAL_ID).remove()]);
+  COUPLE = null;
+  COUPLE_DAYS = {};
+  refreshDailyBadge();
+  if(isVisible('daily')) renderDaily();
+  return true;
 }
 
 /* ---------------- mini games: كم تعرفني؟ و لو خيّروك ---------------- */
@@ -3890,7 +4408,7 @@ async function loadAdminStats(){
   section(L('👀 الزيارات (أجهزة)', '👀 Visits (devices)'), [[L('اليوم', 'Today'), (today && today.devices) || 0], [L('آخر 7 أيام', 'Last 7 days'), sum('devices', 7)], [L('آخر 30 يوم', 'Last 30 days'), sum('devices', 30)], [L('حسابات نشطة هالأسبوع', 'Active accounts this week'), active7]]);
   section(L('👥 الأعضاء', '👥 Members'), [[L('كل الحسابات', 'All accounts'), users.length], [L('سجّلوا اليوم', 'Joined today'), since(86400000)], [L('سجّلوا هالأسبوع', 'Joined this week'), since(7 * 86400000)], [L('سجّلوا هالشهر', 'Joined this month'), since(30 * 86400000)]]);
   section(L('⭐ الاشتراكات', '⭐ Subscriptions'), [[L('مشتركين حالياً', 'Active subscribers'), subsActive.length], [L('ينتهي خلال أسبوع', 'Ending within a week'), expiring]]);
-  section(L('🎮 اللعب (آخر 7 أيام)', '🎮 Play (last 7 days)'), [[L('غرف جديدة', 'New rooms'), sum('roomsCreated', 7)], [L('غرف دخلها شريك', 'Rooms joined'), sum('roomsJoined', 7)], [L('تحديات انلعبت', 'Challenges done'), sum('cardsDone', 7)], [L('مشاركات التطبيق', 'App shares'), sum('appShares', 7)], [L('أكثر مستوى', 'Top level'), topLv && topLv[1] ? lvName[topLv[0]] : '—']]);
+  section(L('🎮 اللعب (آخر 7 أيام)', '🎮 Play (last 7 days)'), [[L('غرف جديدة', 'New rooms'), sum('roomsCreated', 7)], [L('غرف دخلها شريك', 'Rooms joined'), sum('roomsJoined', 7)], [L('تحديات انلعبت', 'Challenges done'), sum('cardsDone', 7)], [L('مشاركات التطبيق', 'App shares'), sum('appShares', 7)], [L('إجابات سؤال اليوم', 'Daily answers'), sum('dailyAnswers', 7)], [L('أزواج ربطوا حساباتهم', 'Couples linked'), sum('couplesLinked', 7)], [L('أكثر مستوى', 'Top level'), topLv && topLv[1] ? lvName[topLv[0]] : '—']]);
   // رسم بسيط للزيارات آخر 14 يوم
   const recent = days.slice(0, 14).reverse();
   const max = Math.max(1, ...recent.map(([, m])=> (m && m.devices) || 0));
