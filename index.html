@@ -1890,7 +1890,7 @@ const PLAY_STORE_URL = ''; // نحطه بعد ما ينزل التطبيق لل�
    تشتغل في نسخة التطبيق بس، ولما تنحط مفاتيح RevenueCat العامة هنا (مفاتيح العميل، مو السرية).
    الدفع يتأكد منه خادم RevenueCat، والـ webhook في functions/ يكتب subscribers/{uid}/until،
    فقواعد الأمان تبقى هي اللي تقرر مين يقدر يحفظ تحدياته الخاصة. الخطوات في store/SUBSCRIPTIONS.md */
-const REVENUECAT_KEYS = { ios: 'appl_JUgamGlyvajOZvKPACCKqzpNmEq', android: '' };
+const REVENUECAT_KEYS = { ios: 'appl_JUgamGlyvajOZvKPACCKqzpNmEq', android: 'goog_eJHQoqmAgPkUIhNvmvCnfyyFDCM' };
 const PREMIUM_ENTITLEMENT = 'premium';
 const RC = IS_NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins.Purchases : null;
 function purchasesEnabled(){ return !!(RC && REVENUECAT_KEYS[window.Capacitor.getPlatform()]); }
