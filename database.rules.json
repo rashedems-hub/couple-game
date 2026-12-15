@@ -75,6 +75,7 @@
         "lastAt": {".validate": "newData.isNumber()"},
         "lastTs": {".validate": "newData.isNumber()"},
         "hidden": {".validate": "newData.isBoolean()"},
+        "couple": {".validate": "newData.isString() && (root.child('couples/' + newData.val() + '/a').val() === $uid || root.child('couples/' + newData.val() + '/b').val() === $uid)"},
         "$other": {".validate": false}
       }
     },

@@ -3216,6 +3216,18 @@ function weekPtsOf(e){ return e && e.week === weekKey() ? (e.weekPts || 0) : 0; 
 async function loadMyPoints(){
   try{ MY_POINTS = (await myLbRef().once('value')).val(); }catch(e){ MY_POINTS = null; }
   renderPointsBadge();
+  syncLbCouple();
+}
+// الزوجين المرتبطين يطلعون في الترتيب بمركز واحد: نكتب كود الربط في سجلنا (القواعد تتأكد إننا فعلاً في هذا الربط)
+async function syncLbCouple(){
+  if(!MY_POINTS) return;
+  const want = COUPLE && COUPLE.b ? COUPLE.id : null;
+  if(!want || MY_POINTS.couple === want) return;
+  try{ await myLbRef().update({couple: want}); MY_POINTS.couple = want; }catch(e){ console.warn('leaderboard couple not saved', e); }
+}
+async function clearLbCouple(){
+  if(!MY_POINTS || !MY_POINTS.couple) return;
+  try{ await myLbRef().child('couple').remove(); delete MY_POINTS.couple; }catch(e){}
 }
 function renderPointsBadge(){
   const el = document.getElementById('my-points');
@@ -3270,24 +3282,45 @@ async function renderLeaderboard(){
     return;
   }
   const score = e=> lbTab === 'week' ? weekPtsOf(e) : (e.total || 0);
-  rows = rows.filter(([, e])=> !e.hidden && score(e) > 0).sort((a, b)=> score(b[1]) - score(a[1])).slice(0, 50);
+  // شريكي ممكن يكون برّا أول 100، فنجيب سجله عشان نجمعنا
+  const myCouple = MY_POINTS && MY_POINTS.couple;
+  if(myCouple && COUPLE && COUPLE.b && partnerUid() && !rows.some(([uid])=> uid === partnerUid())){
+    try{ const p = (await db.ref('leaderboard/' + partnerUid()).once('value')).val(); if(p) rows.push([partnerUid(), p]); }catch(e){}
+  }
+  rows = rows.filter(([, e])=> !e.hidden);
+  // الزوجين المرتبطين (الاثنين كاتبين نفس كود الربط) يصيرون مركز واحد ونقاطهم تنجمع
+  const byCouple = {};
+  rows.forEach(r=>{ if(r[1].couple) (byCouple[r[1].couple] = byCouple[r[1].couple] || []).push(r); });
+  const merged = new Set();
+  const entries = [];
+  rows.forEach(([uid, e])=>{
+    if(merged.has(uid)) return;
+    const pair = e.couple && byCouple[e.couple];
+    if(pair && pair.length === 2){
+      const [a, b] = pair;
+      merged.add(a[0]); merged.add(b[0]);
+      entries.push({uids:[a[0], b[0]], name: L(`${a[1].name} و${b[1].name}`, `${a[1].name} & ${b[1].name}`), pts: score(a[1]) + score(b[1]), couple: true});
+    } else entries.push({uids:[uid], name: e.name, pts: score(e)});
+  });
+  rows = entries.filter(x=> x.pts > 0).sort((a, b)=> b.pts - a.pts).slice(0, 50);
   list.innerHTML = '';
   if(rows.length === 0) list.innerHTML = `<p class="hint-text">${L('ما فيه نقاط للحين. كن أول واحد في الترتيب! 🔥', 'No points yet. Be the first on the leaderboard! 🔥')}</p>`;
   const medals = ['🥇', '🥈', '🥉'];
-  let myRank = 0;
-  rows.forEach(([uid, e], i)=>{
-    if(uid === myId) myRank = i + 1;
+  let myRank = 0, myCoupleRow = false;
+  rows.forEach((e, i)=>{
+    const mine = e.uids.includes(myId) || e.uids.includes(REAL_ID);
+    if(mine){ myRank = i + 1; myCoupleRow = !!e.couple; }
     const row = document.createElement('div');
-    row.className = 'lb-row' + (uid === myId ? ' me' : '');
+    row.className = 'lb-row' + (mine ? ' me' : '');
     const rank = document.createElement('div');
     rank.className = 'lb-rank';
     rank.textContent = medals[i] || `${i + 1}`;
     const name = document.createElement('div');
     name.className = 'lb-name';
-    name.textContent = (e.name || L('لاعب', 'Player')) + (uid === myId ? L(' (أنت)', ' (you)') : '');
+    name.textContent = (e.couple ? '💞 ' : '') + (e.name || L('لاعب', 'Player')) + (mine ? (e.couple ? L(' (أنتم)', ' (you)') : L(' (أنت)', ' (you)')) : '');
     const pts = document.createElement('div');
     pts.className = 'lb-pts';
-    pts.textContent = `⭐ ${score(e)}`;
+    pts.textContent = `⭐ ${e.pts}`;
     row.appendChild(rank);
     row.appendChild(name);
     row.appendChild(pts);
@@ -3300,7 +3333,7 @@ async function renderLeaderboard(){
     L(` · المجموع: `, ` · Total: `), Object.assign(document.createElement('b'), {textContent: total}));
   me.appendChild(document.createElement('br'));
   me.append(MY_POINTS && MY_POINTS.hidden ? L('🙈 أنت مخفي من الترتيب', "🙈 You're hidden from the leaderboard")
-    : (myRank ? L(`ترتيبك: #${myRank}`, `Your rank: #${myRank}`) : (total ? L('العب أكثر عشان تدخل أول 50 🔥', 'Play more to reach the top 50 🔥') : L('خلّص تحدي واحد عشان تدخل الترتيب', 'Finish one challenge to join the leaderboard'))));
+    : (myRank ? (myCoupleRow ? L(`ترتيبكم أنتم الاثنين: #${myRank}`, `Your rank as a couple: #${myRank}`) : L(`ترتيبك: #${myRank}`, `Your rank: #${myRank}`)) : (total ? L('العب أكثر عشان تدخل أول 50 🔥', 'Play more to reach the top 50 🔥') : L('خلّص تحدي واحد عشان تدخل الترتيب', 'Finish one challenge to join the leaderboard'))));
 }
 // إنشاء سجل بدون نقاط (لما يغيّر الاسم أو الإخفاء قبل ما يلعب)
 function emptyLbEntry(name, hidden){
@@ -3429,6 +3462,7 @@ async function loadCouple(){
   if(!c || (c.a !== REAL_ID && c.b !== REAL_ID)){
     // الشريك فك الربط: ننظّف المؤشر القديم
     db.ref('coupleOf/' + REAL_ID).remove().catch(()=>{});
+    clearLbCouple();
     return null;
   }
   COUPLE = Object.assign({id}, c);
@@ -3460,6 +3494,7 @@ async function refreshDailyBadge(){
   const linked = !!((await loadCouple()) && COUPLE.b);
   renderHomeDaily(linked);
   renderAccountBar();
+  syncLbCouple();
   if(!linked) return;
   const today = COUPLE_DAYS[dailyDay()] || {};
   const streak = dailyStreak();
@@ -3844,6 +3879,7 @@ async function unlinkCouple(ask){
   await Promise.allSettled([db.ref('coupleOf/' + REAL_ID).remove()]);
   COUPLE = null;
   COUPLE_DAYS = {};
+  clearLbCouple();
   refreshDailyBadge();
   if(isVisible('daily')) renderDaily();
   return true;
@@ -4575,11 +4611,14 @@ async function flushPoints(room){
       lastTs: Date.now(),
       hidden: !!(cur && cur.hidden)
     };
+    // نحافظ على ربط الزوجين في الترتيب (set تمسح أي حقل ما نكتبه)، وsyncLbCouple تضيفه لو ناقص
+    if(cur && cur.couple) next.couple = cur.couple;
     await myLbRef().set(next);
     localStorage.setItem(sentKey(room), String(sent + pts));
     MY_POINTS = {...next, lastAt: Date.now()};
     flushFails = 0;
     renderPointsBadge();
+    syncLbCouple();
     showPointsToast(pts);
   }catch(e){
     flushFails++;
