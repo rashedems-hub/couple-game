@@ -125,23 +125,23 @@ function message(kind, lang, name) {
     case 'answered':
       return en
         ? { title: 'Halalii 💌', body: `${name} answered today's question. Answer to unlock it 🔒` }
-        : { title: 'حلالي 💌', body: `${name} جاوب سؤال اليوم، جاوب عشان تنفتح إجابته 🔒` };
+        : { title: 'حلالي 💌', body: `وصلت إجابة ${name} على سؤال اليوم، أرسل إجابتك عشان تنفتح 🔒` };
     case 'both':
       return en
         ? { title: 'Halalii 💞', body: `${name} answered too. Your answers are open, take a look` }
-        : { title: 'حلالي 💞', body: `${name} جاوب بعد، انفتحت إجاباتكم، شوفوها الحين` };
+        : { title: 'حلالي 💞', body: `اكتملت إجاباتكم أنت و${name}، شوفوها الحين` };
     case 'nudge':
       return en
         ? { title: 'Halalii 💌', body: `${name} is waiting for your answer to today's question` }
-        : { title: 'حلالي 💌', body: `${name} ينتظر إجابتك على سؤال اليوم` };
+        : { title: 'حلالي 💌', body: `${name} بانتظار إجابتك على سؤال اليوم` };
     case 'reminderPartner':
       return en
         ? { title: 'Halalii 🔒', body: `${name} already answered. Only your answer is left` }
-        : { title: 'حلالي 🔒', body: `${name} جاوب سؤال اليوم، باقي إجابتك أنت` };
+        : { title: 'حلالي 🔒', body: `وصلت إجابة ${name} على سؤال اليوم، باقي إجابتك أنت` };
     default:
       return en
         ? { title: 'Halalii 💌', body: "Today's question is waiting for you two" }
-        : { title: 'حلالي 💌', body: 'سؤال اليوم بانتظاركم، جاوب وشوف وش قال شريكك' };
+        : { title: 'حلالي 💌', body: 'سؤال اليوم بانتظاركم، أرسل إجابتك وشوف وش قال شريكك' };
   }
 }
 
