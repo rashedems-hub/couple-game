@@ -27,22 +27,39 @@ jobs:
           if [ -z "$CF" ] || [ -z "$SA" ]; then echo "::error::Add the CLOUDFLARE_API_TOKEN and FIREBASE_SERVICE_ACCOUNT secrets first"; exit 1; fi
           printf '%s' "$SA" | jq -e '.type == "service_account" and .private_key and .client_email' > /dev/null \
             || { echo "::error::FIREBASE_SERVICE_ACCOUNT is not a service account JSON key"; exit 1; }
-      - uses: cloudflare/wrangler-action@v3
-        id: deploy
+      - uses: actions/setup-node@v4
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          workingDirectory: push
-          wranglerVersion: '4'
-          secrets: |
-            FIREBASE_SERVICE_ACCOUNT
-          command: deploy
+          node-version: 22
+      # wrangler's own messages go into annotations, so a failure says why on the run page
+      - name: Deploy
+        id: deploy
+        working-directory: push
         env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          if ! npx --yes wrangler@4 deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"; then
+            echo "::error::$(tail -n 15 "$RUNNER_TEMP/deploy.log" | tr '\n' ' ' | cut -c1-900)"
+            exit 1
+          fi
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+      - name: Save the Firebase key as a worker secret
+        working-directory: push
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set -o pipefail
+          if ! printf '%s' "$SA" | npx --yes wrangler@4 secret put FIREBASE_SERVICE_ACCOUNT 2>&1 | tee "$RUNNER_TEMP/secret.log"; then
+            echo "::error::$(tail -n 15 "$RUNNER_TEMP/secret.log" | tr '\n' ' ' | cut -c1-900)"
+            exit 1
+          fi
       - name: Check the worker answers
         env:
-          URL: ${{ steps.deploy.outputs.deployment-url }}
+          URL: ${{ steps.deploy.outputs.url }}
         run: |
-          echo "Worker URL: $URL"
+          echo "::notice::Push worker URL: $URL"
           echo "### Push worker: $URL" >> "$GITHUB_STEP_SUMMARY"
-          sleep 5
+          sleep 10
           curl -fsS "$URL/health"
