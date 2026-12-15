@@ -11,3 +11,6 @@ Deployed by the "Push worker" GitHub Actions workflow, which needs the repositor
 `CLOUDFLARE_API_TOKEN` and `FIREBASE_SERVICE_ACCOUNT` (Firebase Admin SDK key JSON).
 The free plan allows 50 outgoing requests per run, so each cron run sends a batch; on a paid
 plan raise `SUBREQUEST_BUDGET` in `src/index.js`.
+
+The workflow runs on every push that changes `push/` or the workflow file, and can be run by hand
+once the workflow is on the default branch.
