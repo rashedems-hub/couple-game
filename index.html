@@ -640,6 +640,11 @@ div.set-row{cursor:default;}
 .set-ic{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:none; background:var(--surface-strong); color:var(--accent);}
 .set-ic .ico{width:19px; height:19px;}
 .set-label{flex:1; min-width:0;}
+.room-link{margin-top:14px; padding:12px 14px; border-radius:18px; background:var(--surface); border:1px dashed var(--border-strong); text-align:center;}
+.room-link p{font-size:14px; line-height:1.6; color:var(--text);}
+.room-link .btn-row{display:flex; gap:8px; margin-top:10px;}
+.room-link .btn-row .btn{flex:1; margin:0; padding:10px; font-size:14px;}
+.room-link .link-btn{width:100%; background:none; border:0; color:var(--accent); font:800 14.5px 'Tajawal',sans-serif; cursor:pointer;}
 .set-sub{display:block; margin-top:2px; font-size:12.5px; font-weight:500; color:var(--text-dim);}
 #admin-menu .set-ic{font-size:18px;}
 #admin-menu{width:100%;}
@@ -1012,6 +1017,7 @@ div.set-row{cursor:default;}
       <button class="btn btn-ghost hidden" id="btn-skip" data-sfx-none onclick="skipCard()">تخطّي</button>
       <button class="btn btn-primary hidden" id="btn-done" data-sfx-none onclick="markDone()">خلصت التحدي ✓</button>
     </div>
+    <div class="room-link hidden" id="room-link"></div>
     <button class="btn btn-primary hidden" id="btn-home" onclick="leaveRoom()">🏠 رجوع للرئيسية</button>
 
   </div>
@@ -1731,13 +1737,13 @@ function cardRevealFx(card){
   }catch(e){ console.warn('reveal fx failed', e); }
 }
 // التحدي خلص: صواريخ تنفجر قرقاعات وقلوب، وورق ملوّن ينزل، و"كفو!"
-function celebrateFx(){
+function celebrateFx(text){
   sfx('pops');
   let cheer = document.querySelector('.fx-cheer');
   if(!cheer){ cheer = document.createElement('div'); cheer.className = 'fx-cheer'; document.body.appendChild(cheer); }
   const lines = [['كفو! تحدي ولا أروع 💞', 'Amazing! Challenge done 💞'], ['يا سلام عليكم 🎉', 'Look at you two 🎉'], ['كفو عليكم 👏', 'Nailed it 👏']];
   const pick = lines[Math.floor(Math.random() * lines.length)];
-  cheer.textContent = L(pick[0], pick[1]);
+  cheer.textContent = text || L(pick[0], pick[1]);
   cheer.classList.remove('go'); void cheer.offsetWidth; cheer.classList.add('go');
   if(reducedMotion()) return;
   try{
@@ -2912,8 +2918,10 @@ function openInviteLink(){
   // ?pair=الكود: يفتح «سؤال اليوم» وكود الربط مكتوب
   const pair = normalizeCode(new URLSearchParams(location.search).get('pair'));
   if(/^[2-9A-HJ-NP-Z]{8}$/.test(pair)){
+    const from = (new URLSearchParams(location.search).get('from') || '').trim().slice(0, 30);
     history.replaceState(null, '', location.pathname);
     localStorage.setItem('cg_pair', pair);
+    if(from) localStorage.setItem('cg_pair_from', from); else localStorage.removeItem('cg_pair_from');
     localStorage.setItem('cg_entered', '1');
     if(!currentRoomCode) openDaily();
     return;
@@ -3711,6 +3719,8 @@ function readDailyName(err){
 }
 
 function renderDailyPair(body){
+  const pending = localStorage.getItem('cg_pair');
+  if(pending){ renderDailyInvite(body, pending); return; }
   const p = el('div', 'card-panel');
   p.appendChild(el('p', 'info-text', L('اربط حسابك بحساب شريكك مرة وحدة، وبعدها كل يوم يوصلكم سؤال جديد تجاوبونه كل واحد من جواله.', 'Link your account with your partner\'s once, then get a new question every day that you each answer on your own phone.')));
   dailyNameInput(p);
@@ -3726,11 +3736,33 @@ function renderDailyPair(body){
   code.setAttribute('autocapitalize', 'characters');
   code.spellcheck = false;
   code.className = 'code-input';
-  const pending = localStorage.getItem('cg_pair');
   if(pending) code.value = formatCode(pending);
   p.appendChild(code);
   p.appendChild(miniButton(L('🔗 اربطني بشريكي', '🔗 Link me with my partner'), 'btn-gold', ()=> joinCouple(err)));
   p.appendChild(err);
+  body.appendChild(p);
+}
+
+// جاء من رابط دعوة: بطاقة فيها اسمه وزر قبول، بدون كود
+function renderDailyInvite(body, pending){
+  const from = localStorage.getItem('cg_pair_from') || '';
+  const p = el('div', 'card-panel');
+  p.appendChild(el('div', 'daily-lock', '💞'));
+  p.appendChild(el('p', 'info-text', from
+    ? L(`وصلتك دعوة من ${from} 💌 تربطون حساباتكم وتجاوبون «سؤال اليوم» مع بعض`, `${from} invited you to link accounts and answer the "Question of the day" together`)
+    : L('شريكك يدعوك تربطون حساباتكم وتجاوبون «سؤال اليوم» مع بعض', 'Your partner invited you to link accounts and answer the "Question of the day" together')));
+  dailyNameInput(p);
+  const code = el('input');
+  code.type = 'hidden';
+  code.id = 'pair-code';
+  code.value = pending;
+  p.appendChild(code);
+  const err = el('p', 'hint-text error-text hidden');
+  p.appendChild(miniButton(L('💞 قبول الربط', '💞 Accept'), 'btn-primary', ()=> joinCouple(err)));
+  p.appendChild(err);
+  const other = el('button', 'small-close', L('عندي كود ثاني أو أبي أنشئ كود', 'I have another code or want to create one'));
+  other.onclick = ()=>{ localStorage.removeItem('cg_pair'); localStorage.removeItem('cg_pair_from'); renderDaily(); };
+  p.appendChild(other);
   body.appendChild(p);
 }
 
@@ -3776,6 +3808,7 @@ async function joinCouple(err){
     db.ref('coupleOf/' + REAL_ID).set(id)
   ]);
   localStorage.removeItem('cg_pair');
+  localStorage.removeItem('cg_pair_from');
   track('couplesLinked');
   sfx('reaction');
   await loadCouple();
@@ -3800,8 +3833,9 @@ function renderDailyWaiting(body){
 
 async function shareCoupleCode(note){
   const code = COUPLE.id;
-  const url = (IS_NATIVE ? PUBLIC_URL : location.origin + location.pathname) + '?pair=' + code;
-  const text = L(`خلنا نجاوب «سؤال اليوم» في حلالي 💌\nافتح «سؤال اليوم» واكتب الكود: ${formatCode(code)}\n📲 التطبيق: ${APP_STORE_URL}`, `Let's answer the Halalii "Question of the day" 💌\nOpen "Question of the day" and enter the code: ${formatCode(code)}\n📲 The app: ${APP_STORE_URL}`);
+  const from = (COUPLE.names && COUPLE.names[REAL_ID]) || myDailyName();
+  const url = (IS_NATIVE ? PUBLIC_URL : location.origin + location.pathname) + '?pair=' + code + (from ? '&from=' + encodeURIComponent(from) : '');
+  const text = L(`خلنا نجاوب «سؤال اليوم» في حلالي 💌\nاضغط الرابط واقبل الربط بضغطة وحدة 👇\n(أو افتح «سؤال اليوم» في التطبيق واكتب الكود: ${formatCode(code)})\n📲 التطبيق: ${APP_STORE_URL}`, `Let's answer the Halalii "Question of the day" 💌\nTap the link and accept with one tap 👇\n(or open "Question of the day" in the app and enter the code: ${formatCode(code)})\n📲 The app: ${APP_STORE_URL}`);
   note.classList.add('hidden');
   if(await nativeShare(L('حلالي', 'Halalii'), text, url)) return;
   try{
@@ -5613,6 +5647,138 @@ function renderRoom(room){
   }
 }
 
+/* ---------------- الربط من داخل اللعبة ----------------
+   بدل الكود: واحد يضغط «اربطوا حساباتكم»، فننشئ له ربط ونكتب في الغرفة room.link = {from, code}،
+   والثاني يطلع له «قبول» بضغطة وحدة. الغرفة ما يقراها إلا اللاعبين اللي فيها */
+let roomLinkCoupleFor = null; // الغرفة اللي حمّلنا فيها حالة الربط
+let roomLinkBusy = false;
+function renderRoomLink(room, partnerId){
+  const box = document.getElementById('room-link');
+  box.innerHTML = '';
+  box.classList.add('hidden');
+  if(room.local || !partnerId || !room.players || !room.players[partnerId]) return;
+  if(roomLinkCoupleFor !== room.code){
+    roomLinkCoupleFor = room.code;
+    loadCouple().then(()=>{ if(lastRoom && lastRoom.code === room.code) renderRoomLink(lastRoom, partnerId); });
+    return;
+  }
+  const link = room.link || null;
+  const pName = String(room.players[partnerId].name || '').slice(0, 30) || L('شريكك', 'your partner');
+  const she = room.players[partnerId].g === 'f';
+  const linkedHere = COUPLE && COUPLE.b && (COUPLE.a === partnerId || COUPLE.b === partnerId);
+  if(link && link.done){
+    // اللي طلب الربط: نحدّث حالته أول ما يقبل الثاني
+    if(link.from === REAL_ID && !linkedHere && !roomLinkBusy){
+      roomLinkBusy = true;
+      loadCouple().then(()=>{
+        roomLinkBusy = false;
+        refreshDailyBadge();
+        if(COUPLE && COUPLE.b) celebrateFx(L('ارتبطتوا 💞', "You're linked 💞"));
+        if(lastRoom) renderRoomLink(lastRoom, partnerId);
+      });
+    }
+    if(Date.now() - (link.at || 0) < 60000 && (linkedHere || link.from !== REAL_ID)){
+      box.appendChild(el('p', '', L(`✅ ارتبطتوا! من الحين يوصلكم «سؤال اليوم» كل يوم 💞`, `✅ You're linked! You'll get the "Question of the day" every day 💞`)));
+      box.classList.remove('hidden');
+    }
+    return;
+  }
+  if(linkedHere) return;
+  if(link && link.from === partnerId){
+    box.appendChild(el('p', '', L(she ? `💞 ${pName} تبي تربط حسابها معك عشان تجاوبون «سؤال اليوم» مع بعض` : `💞 ${pName} يبي يربط حسابه معك عشان تجاوبون «سؤال اليوم» مع بعض`, `💞 ${pName} wants to link accounts with you for the "Question of the day"`)));
+    const row = el('div', 'btn-row');
+    const yes = el('button', 'btn btn-primary', L('قبول', 'Accept'));
+    yes.onclick = ()=> acceptRoomLink(room);
+    const no = el('button', 'btn btn-ghost', L('مو الحين', 'Not now'));
+    no.onclick = ()=> roomRef(room.code).child('link').remove().catch(()=>{});
+    row.appendChild(yes);
+    row.appendChild(no);
+    box.appendChild(row);
+    box.classList.remove('hidden');
+    return;
+  }
+  if(link && link.from === REAL_ID){
+    const wait = el('p', '');
+    wait.appendChild(el('span', 'pulse-dot'));
+    wait.appendChild(document.createTextNode(L(she ? `بانتظار ${pName} تقبل الربط...` : `بانتظار ${pName} يقبل الربط...`, `Waiting for ${pName} to accept...`)));
+    box.appendChild(wait);
+    box.classList.remove('hidden');
+    return;
+  }
+  // ما فيه طلب: نعرض الزر لمن مسجّل ومو مرتبط
+  if(isGuest() || (COUPLE && COUPLE.b) || sessionStorage.getItem('cg_link_hide_' + room.code)) return;
+  const btn = el('button', 'link-btn', L(`💞 اربط حسابك مع ${pName} لسؤال اليوم`, `💞 Link your account with ${pName} for the daily question`));
+  btn.onclick = ()=> requestRoomLink(room, pName);
+  box.appendChild(btn);
+  box.classList.remove('hidden');
+}
+
+async function requestRoomLink(room, pName){
+  if(roomLinkBusy) return;
+  roomLinkBusy = true;
+  try{
+    await loadCouple();
+    let id = COUPLE && !COUPLE.b ? COUPLE.id : null;
+    if(COUPLE && COUPLE.b){ alert(L('حسابك مرتبط مع شخص ثاني. فك الربط من «سؤال اليوم» أول', 'Your account is linked with someone else. Unlink it in "Question of the day" first')); return; }
+    const name = (String((room.players[REAL_ID] || {}).name || '').trim() || myDailyName()).slice(0, 30) || L('شريكك', 'Your partner');
+    if(!id){
+      for(let i = 0; i < 3 && !id; i++){
+        const tryId = genCode();
+        try{
+          await db.ref('couples/' + tryId).set({a: REAL_ID, createdAt: firebase.database.ServerValue.TIMESTAMP, names: {[REAL_ID]: name}});
+          await db.ref('coupleOf/' + REAL_ID).set(tryId);
+          id = tryId;
+        }catch(e){ console.warn('couple create failed', e); }
+      }
+    }
+    if(!id) throw new Error('no couple');
+    await roomRef(room.code).child('link').set({from: REAL_ID, code: id, at: firebase.database.ServerValue.TIMESTAMP});
+    sfx('click');
+  }catch(e){
+    console.warn('room link failed', e);
+    alert(L('صار خلل، جرب مرة ثانية', 'Something went wrong, try again'));
+  }finally{
+    roomLinkBusy = false;
+  }
+}
+
+async function acceptRoomLink(room){
+  if(roomLinkBusy) return;
+  const link = room.link;
+  if(!link || !/^[2-9A-HJ-NP-Z]{8}$/.test(link.code || '')) return;
+  if(isGuest()){
+    alert(L('سجّل دخولك أول (من الإعدادات بعد اللعبة)، وبعدها تقدرون تربطون حساباتكم', 'Sign in first (from Settings after the game), then you can link your accounts'));
+    return;
+  }
+  roomLinkBusy = true;
+  try{
+    await loadCouple();
+    if(COUPLE && COUPLE.b){ alert(L('حسابك مرتبط مع شخص ثاني. فك الربط من «سؤال اليوم» أول', 'Your account is linked with someone else. Unlink it in "Question of the day" first')); return; }
+    // كود قديم ما استخدمه أحد: نلغيه عشان نرتبط بالجديد
+    if(COUPLE && !COUPLE.b){
+      await db.ref('couples/' + COUPLE.id).remove().catch(()=>{});
+      await db.ref('coupleOf/' + REAL_ID).remove().catch(()=>{});
+    }
+    const name = (String((room.players[REAL_ID] || {}).name || '').trim() || myDailyName()).slice(0, 30) || L('شريكك', 'Your partner');
+    await db.ref('couples/' + link.code + '/b').set(REAL_ID);
+    await Promise.allSettled([
+      db.ref('couples/' + link.code + '/names/' + REAL_ID).set(name),
+      db.ref('coupleOf/' + REAL_ID).set(link.code)
+    ]);
+    await roomRef(room.code).child('link').update({done: true, at: firebase.database.ServerValue.TIMESTAMP});
+    track('couplesLinked');
+    sfx('reaction');
+    celebrateFx(L('ارتبطتوا 💞', "You're linked 💞"));
+    await loadCouple();
+    refreshDailyBadge();
+  }catch(e){
+    console.warn('room link accept failed', e);
+    alert(L('ما قدرنا نربطكم. اطلب من شريكك يضغط «اربط» مرة ثانية', "Couldn't link you. Ask your partner to tap \"Link\" again"));
+  }finally{
+    roomLinkBusy = false;
+  }
+}
+
 function renderRoomView(room){
   lastRoom = room;
   playRoomSounds(room);
@@ -5642,6 +5808,7 @@ function renderRoomView(room){
   }
 
   const partnerId = otherId(room, myId);
+  renderRoomLink(room, partnerId);
   const turnId = turnOf(room);
   const isMyTurn = turnId === myId;
   const turnName = playerName(room, turnId);
