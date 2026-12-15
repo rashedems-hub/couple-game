@@ -2340,7 +2340,11 @@ const FACEBOOK_ENABLED = false;
 const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const PUBLIC_URL = 'https://rashedems-hub.github.io/couple-game/';
 const APP_STORE_URL = 'https://apps.apple.com/app/id6839286196';
-const PLAY_STORE_URL = ''; // نحطه بعد ما ينزل التطبيق للعامة في Google Play
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.halalii.app';
+// روابط التحميل للرسائل اللي تنرسل للشريك (ما نعرف وش جواله، فنحط الاثنين)
+function appLinksText(){
+  return L(`📲 آيفون: ${APP_STORE_URL}\n🤖 أندرويد: ${PLAY_STORE_URL}`, `📲 iPhone: ${APP_STORE_URL}\n🤖 Android: ${PLAY_STORE_URL}`);
+}
 
 /* ---------------- اشتراكات المتجر (RevenueCat) ----------------
    تشتغل في نسخة التطبيق بس، ولما تنحط مفاتيح RevenueCat العامة هنا (مفاتيح العميل، مو السرية).
@@ -2875,7 +2879,7 @@ async function shareInvite(){
   const code = currentRoomCode;
   if(!code) return;
   const url = inviteUrl(code);
-  const text = L(`تعال نلعب حلالي 💞\nافتح الرابط واضغط "انضم الآن"، الكود: ${formatCode(code)}\n📲 أو حمّل التطبيق من الآب ستور: ${APP_STORE_URL}`, `Come play Halalii with me 💞\nOpen the link and tap "Join now". Code: ${formatCode(code)}\n📲 Or get the app on the App Store: ${APP_STORE_URL}`);
+  const text = L(`تعال نلعب حلالي 💞\nافتح الرابط واضغط "انضم الآن"، الكود: ${formatCode(code)}\nأو حمّل التطبيق:\n` + appLinksText(), `Come play Halalii with me 💞\nOpen the link and tap "Join now". Code: ${formatCode(code)}\nOr get the app:\n` + appLinksText());
   const note = document.getElementById('share-note');
   if(await nativeShare(L('حلالي', 'Halalii'), text, url)) return;
   try{
@@ -3158,8 +3162,9 @@ function openProModal(reason){
     } else renderPaywall(holder);
   } else if(!IS_NATIVE){
     holder.appendChild(el('p', 'hint-text', L('الاشتراك متاح من تطبيق حلالي 📲', 'Subscriptions are available in the Halalii app 📲')));
-    const a = el('a', 'btn btn-primary', L('حمّل التطبيق من الآب ستور', 'Get the app on the App Store'));
-    a.href = APP_STORE_URL; a.target = '_blank';
+    const android = /Android/i.test(navigator.userAgent);
+    const a = el('a', 'btn btn-primary', android ? L('حمّل التطبيق من Google Play', 'Get the app on Google Play') : L('حمّل التطبيق من الآب ستور', 'Get the app on the App Store'));
+    a.href = android ? PLAY_STORE_URL : APP_STORE_URL; a.target = '_blank';
     holder.appendChild(a);
   }
   document.getElementById('pro-modal-backdrop').classList.remove('hidden');
@@ -3835,7 +3840,7 @@ async function shareCoupleCode(note){
   const code = COUPLE.id;
   const from = (COUPLE.names && COUPLE.names[REAL_ID]) || myDailyName();
   const url = (IS_NATIVE ? PUBLIC_URL : location.origin + location.pathname) + '?pair=' + code + (from ? '&from=' + encodeURIComponent(from) : '');
-  const text = L(`خلنا نجاوب «سؤال اليوم» في حلالي 💌\nاضغط الرابط واقبل الربط بضغطة وحدة 👇\n(أو افتح «سؤال اليوم» في التطبيق واكتب الكود: ${formatCode(code)})\n📲 التطبيق: ${APP_STORE_URL}`, `Let's answer the Halalii "Question of the day" 💌\nTap the link and accept with one tap 👇\n(or open "Question of the day" in the app and enter the code: ${formatCode(code)})\n📲 The app: ${APP_STORE_URL}`);
+  const text = L(`خلنا نجاوب «سؤال اليوم» في حلالي 💌\nاضغط الرابط واقبل الربط بضغطة وحدة 👇\n(أو افتح «سؤال اليوم» في التطبيق واكتب الكود: ${formatCode(code)})\n` + appLinksText(), `Let's answer the Halalii "Question of the day" 💌\nTap the link and accept with one tap 👇\n(or open "Question of the day" in the app and enter the code: ${formatCode(code)})\n` + appLinksText());
   note.classList.add('hidden');
   if(await nativeShare(L('حلالي', 'Halalii'), text, url)) return;
   try{
