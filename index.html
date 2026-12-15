@@ -141,7 +141,7 @@ html,body{margin:0; background:var(--bg-1); -webkit-text-size-adjust:100%;}
   12%{opacity:0.45;}
   100%{transform:translateY(-720px) translateX(var(--drift,20px)) rotate(10deg); opacity:0;}
 }
-@media (prefers-reduced-motion: reduce){ .ember-dot{display:none;} .card3d{transition:none !important;} }
+@media (prefers-reduced-motion: reduce){ .ember-dot{display:none;} .card3d{transition:none !important;} .card3d.shake, .card3d.pop, .card-rays.go, .card-front .card-shine.go{animation:none !important;} }
 
 .screen{position:relative; z-index:1; max-width:420px; margin:0 auto; display:flex; flex-direction:column; align-items:center; text-align:center; animation:fadeUp .45s ease both;}
 @keyframes fadeUp{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
@@ -272,6 +272,29 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
   transition:transform .8s cubic-bezier(.2,.8,.2,1);
 }
 .card3d.flipped{transform:rotateY(180deg);}
+/* حركة خروج البطاقة: هزّة، وأشعة ذهبية، ولمعة على وجهها */
+.stage{position:relative; isolation:isolate;}
+.card-front{overflow:hidden;}
+.card3d.shake{animation:cardShake .4s ease;}
+@keyframes cardShake{0%,100%{transform:translateY(0) rotate(0);}25%{transform:translateY(-6px) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}75%{transform:translateY(-9px) rotate(-2deg);}}
+.card3d.pop{animation:cardPop .9s cubic-bezier(.2,.8,.2,1);}
+@keyframes cardPop{0%{scale:1;}40%{scale:1.12;}100%{scale:1;}}
+.card-rays{position:absolute; left:50%; top:50%; width:640px; height:640px; margin:-320px 0 0 -320px; border-radius:50%; pointer-events:none; z-index:-1; opacity:0;
+  background:repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--secondary-1) 45%, transparent) 0 6deg, transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(circle, #000 10%, transparent 60%); mask:radial-gradient(circle, #000 10%, transparent 60%);}
+.card-rays.go{animation:cardRays 1.6s ease-out;}
+@keyframes cardRays{0%{opacity:0; transform:scale(.3) rotate(0);}35%{opacity:1; transform:scale(1) rotate(40deg);}100%{opacity:0; transform:scale(1.2) rotate(90deg);}}
+.card-front .card-shine{position:absolute; top:-20%; left:-60%; width:40%; height:140%; pointer-events:none; opacity:0; border-radius:0 !important;
+  background:linear-gradient(100deg, transparent, rgba(255,255,255,.9), transparent); transform:skewX(-15deg);}
+.card-front .card-shine.go{animation:cardShine .7s ease-in-out .75s;}
+@keyframes cardShine{0%{left:-60%; opacity:1;}100%{left:130%; opacity:1;}}
+.fx-canvas{position:fixed; left:0; top:0; width:100vw; height:100vh; pointer-events:none; z-index:30;}
+.fx-flash{position:fixed; inset:0; pointer-events:none; z-index:29; opacity:0;
+  background:radial-gradient(circle at 50% 45%, rgba(255,240,220,.85), color-mix(in srgb, var(--primary-1) 18%, transparent) 45%, transparent 70%);}
+.fx-cheer{position:fixed; left:0; right:0; top:16%; z-index:31; pointer-events:none; text-align:center; opacity:0;
+  font-family:var(--title-font); font-size:26px; font-weight:700; color:#fff; text-shadow:0 0 18px var(--primary-shadow), 0 2px 8px rgba(0,0,0,.45);}
+.fx-cheer.go{animation:fxCheer 2.2s ease .25s;}
+@keyframes fxCheer{0%{opacity:0; transform:translateY(20px) scale(.6);}18%{opacity:1; transform:translateY(0) scale(1.12);}30%{transform:scale(1);}80%{opacity:1;}100%{opacity:0; transform:translateY(-24px);}}
 .card-face{
   position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:26px;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -543,6 +566,143 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
 .theme-dot[data-t="rose"]{background:linear-gradient(135deg, #3a1838 50%, #ec8aa0 50%);}
 .theme-dot[data-t="blush"]{background:linear-gradient(135deg, #fcebe8 50%, #b4485f 50%);}
 .theme-dot[data-t="midnight"]{background:linear-gradient(135deg, #121a3b 50%, #ecc982 50%);}
+
+/* الواجهة الجديدة: الرئيسية والإعدادات وشريط التبويبات */
+svg.ico{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none;}
+#screen-home, #screen-settings{align-items:stretch; text-align:start;}
+.home-top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:4px;}
+.hello{min-width:0;}
+.hello small{display:block; color:var(--text-faint); font-size:13px; font-weight:500;}
+.hello b{display:block; font-family:var(--title-font); font-size:22px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.pts-pill{display:inline-flex; align-items:center; gap:6px; flex:none; background:var(--surface); border:1px solid var(--border); padding:7px 12px; border-radius:999px;
+  font:700 13px 'Tajawal',sans-serif; color:var(--secondary-2); cursor:pointer;}
+:root:not([data-theme="blush"]) .pts-pill{color:var(--secondary-1);}
+.pts-pill .ico{width:16px; height:16px;}
+.daily-card{position:relative; overflow:hidden; display:block; width:100%; margin-top:20px; padding:20px; border-radius:24px; text-align:start; cursor:pointer; font:inherit; color:var(--text);
+  background:linear-gradient(135deg, color-mix(in srgb, var(--primary-1) 28%, transparent), color-mix(in srgb, var(--primary-2) 18%, transparent));
+  border:1px solid color-mix(in srgb, var(--primary-1) 38%, transparent);}
+.daily-card::after{content:''; position:absolute; inset-inline-end:-30px; top:-30px; width:130px; height:130px; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle, color-mix(in srgb, var(--secondary-1) 30%, transparent), transparent 70%);}
+.daily-card:active{transform:scale(.99);}
+.daily-tag{display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; color:var(--accent); background:var(--tag-bg); padding:5px 10px; border-radius:999px;}
+.daily-tag .ico{width:14px; height:14px;}
+.daily-card-q{display:block; font-family:var(--title-font); font-size:20px; line-height:1.6; margin:12px 0 14px; font-weight:600;}
+.daily-card-row{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.daily-who{display:flex; flex-wrap:wrap; gap:4px 10px; font-size:12.5px; color:var(--text-dim);}
+.daily-who span{display:inline-flex; align-items:center; gap:5px;}
+.daily-who .dot{width:8px; height:8px; border-radius:50%; background:var(--text-faint);}
+.daily-who .on .dot{background:#5fcf8f;}
+.daily-go{flex:none; background:var(--text); color:var(--bg-1); font-weight:800; font-size:13.5px; padding:8px 15px; border-radius:999px;}
+.home-cta{display:flex; align-items:center; gap:14px; width:100%; margin-top:16px; padding:18px; border:0; border-radius:20px; text-align:start; cursor:pointer;
+  font-family:'Tajawal',sans-serif; color:var(--on-primary); background:linear-gradient(135deg, var(--primary-1), var(--primary-2));
+  box-shadow:0 14px 30px -12px var(--primary-shadow), inset 0 1px 0 rgba(255,255,255,0.25); transition:transform .15s ease;}
+.home-cta:active{transform:scale(.98);}
+.cta-ic{width:46px; height:46px; border-radius:14px; background:rgba(255,255,255,.2); display:grid; place-items:center; flex:none;}
+.cta-ic .ico{width:24px; height:24px;}
+.cta-txt b{display:block; font-family:var(--title-font); font-size:20px; font-weight:700;}
+.cta-txt small{font-size:13px; opacity:.88;}
+.join-link{display:block; width:100%; margin-top:12px; background:none; border:0; text-align:center; cursor:pointer; color:var(--accent); font:700 14px 'Tajawal',sans-serif;}
+.join-link u{text-underline-offset:4px;}
+.sec-title{font-size:13.5px; color:var(--text-faint); font-weight:800; margin:22px 4px 10px; text-align:start;}
+.tile-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+.tile{display:flex; flex-direction:column; justify-content:space-between; gap:10px; min-height:108px; padding:15px; border-radius:20px; text-align:start; cursor:pointer;
+  background:var(--surface); border:1px solid var(--border); color:var(--text); font-family:'Tajawal',sans-serif; transition:transform .15s ease;}
+.tile:active{transform:scale(.97);}
+.tile-ic{width:38px; height:38px; border-radius:12px; display:grid; place-items:center; background:var(--surface-strong);}
+.tile b{display:block; font-size:15px; font-weight:800;}
+.tile small{display:block; font-size:12px; color:var(--text-faint); margin-top:3px; font-weight:500; line-height:1.5;}
+.c-accent{color:var(--accent);} .c-gold{color:var(--secondary-2);} .c-primary{color:var(--primary-1);}
+:root:not([data-theme="blush"]) .c-gold{color:var(--secondary-1);}
+.prem-badge{display:inline-block; font-size:10px; font-weight:800; color:var(--on-secondary); background:linear-gradient(135deg, var(--secondary-1), var(--secondary-2));
+  padding:2px 8px; border-radius:999px; margin-inline-start:6px; vertical-align:2px;}
+.page-title{font-family:var(--title-font); font-size:28px; font-weight:700; color:var(--text); margin:6px 4px 16px;}
+.account-card{display:flex; align-items:center; gap:12px; padding:16px; border-radius:20px; background:var(--surface); border:1px solid var(--border);}
+.acc-av{width:48px; height:48px; border-radius:50%; flex:none; display:grid; place-items:center; font:800 20px 'Tajawal',sans-serif; color:var(--on-primary);
+  background:linear-gradient(135deg, var(--primary-1), var(--primary-2));}
+.acc-info{flex:1; min-width:0;}
+.acc-info b{display:block; font-size:15.5px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.acc-info small{display:block; font-size:12.5px; color:var(--text-dim); margin-top:3px; line-height:1.6; overflow-wrap:anywhere;}
+.acc-btn{flex:none; background:var(--surface-strong); border:1px solid var(--border); border-radius:999px; padding:8px 14px; color:var(--accent); font:800 13px 'Tajawal',sans-serif; cursor:pointer;}
+.set-group{border-radius:20px; background:var(--surface); border:1px solid var(--border); overflow:hidden;}
+.set-row{display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:10px 14px; background:none; border:0; border-top:1px solid var(--border);
+  color:var(--text); font:700 15px 'Tajawal',sans-serif; text-align:start; text-decoration:none; cursor:pointer;}
+.set-row:first-child{border-top:0;}
+div.set-row{cursor:default;}
+.set-ic{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:none; background:var(--surface-strong); color:var(--accent);}
+.set-ic .ico{width:19px; height:19px;}
+.set-label{flex:1; min-width:0;}
+.chev{width:8px; height:8px; flex:none; border-top:2px solid var(--text-faint); border-left:2px solid var(--text-faint); transform:rotate(-45deg);}
+[dir="ltr"] .chev{transform:rotate(135deg);}
+.set-row .theme-row{margin:0; gap:10px;}
+.set-row .theme-dot{width:28px; height:28px;}
+.seg{display:flex; padding:3px; border-radius:999px; background:var(--surface-strong); border:1px solid var(--border);}
+.seg button{border:0; background:none; padding:6px 12px; border-radius:999px; color:var(--text-dim); font:700 13px 'Tajawal',sans-serif; cursor:pointer;}
+.seg button.on{background:linear-gradient(135deg, var(--primary-1), var(--primary-2)); color:var(--on-primary);}
+.switch{position:relative; width:50px; height:30px; flex:none; border-radius:999px; border:1px solid var(--border); background:var(--surface-strong); cursor:pointer; padding:0; transition:background .2s ease;}
+.switch i{position:absolute; top:3px; inset-inline-start:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.3); transition:inset-inline-start .2s ease;}
+.switch.on{background:linear-gradient(135deg, var(--primary-1), var(--primary-2)); border-color:transparent;}
+.switch.on i{inset-inline-start:23px;}
+.app-root.with-tabs{padding-bottom:calc(100px + env(safe-area-inset-bottom));}
+.tabbar{position:fixed; left:0; right:0; bottom:0; z-index:9; display:flex; justify-content:space-around; padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:color-mix(in srgb, var(--bg-1) 86%, transparent); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--border);}
+.tab{display:flex; flex-direction:column; align-items:center; gap:3px; width:72px; padding:4px 0; background:none; border:0; cursor:pointer;
+  color:var(--text-faint); font:700 11px 'Tajawal',sans-serif;}
+.tab.on{color:var(--accent);}
+.tab.on .ico{fill:color-mix(in srgb, var(--accent) 20%, transparent);}
+/* شاشات النماذج (لعبة جديدة، انضمام): عنوان مع زر رجوع، وأزرار مقسّمة، وبطاقات المستوى */
+.form-screen{align-items:stretch; text-align:start;}
+.form-screen .card-panel{background:none; border:0; padding:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;}
+.form-screen input[type=text]{text-align:start;}
+.form-screen label.field-label{font-size:13px; color:var(--text-dim); margin-top:20px;}
+.page-head{display:flex; align-items:center; gap:12px; margin-bottom:4px;}
+.page-head .page-title{margin:0; font-size:26px;}
+.page-sub{margin:2px 0 0; font-size:13.5px; color:var(--text-faint); line-height:1.6;}
+.back-btn{width:42px; height:42px; flex:none; border-radius:14px; background:var(--surface); border:1px solid var(--border); display:grid; place-items:center; cursor:pointer;}
+.back-btn .chev{border-color:var(--accent); transform:rotate(135deg); margin-inline-start:-3px;}
+[dir="ltr"] .back-btn .chev{transform:rotate(-45deg);}
+.seg-row{gap:6px; padding:5px; border-radius:16px; background:var(--surface); border:1px solid var(--border);}
+.seg-row .level-opt{display:flex; align-items:center; justify-content:center; gap:7px; padding:11px 6px; border:0; border-radius:12px; background:none; box-shadow:none;}
+.seg-row .level-opt .level-flames{font-size:16px; margin:0;}
+.seg-row .level-opt .level-name{font-size:14px;}
+.seg-row .level-opt.active{background:var(--surface-strong); box-shadow:inset 0 0 0 1px var(--border-strong);}
+.seg-row .level-opt.active .level-name{color:var(--text);}
+.level-opt{position:relative;}
+.level-flames svg{width:15px; height:20px; flex:none; fill:var(--primary-1);}
+.level-opt{text-align:center;}
+.seg-row .level-flames{white-space:nowrap;}
+.level-flames{display:flex; justify-content:center; gap:1px; min-height:22px;}
+.level-short{display:block; font-size:11px; color:var(--text-faint); margin-top:3px;}
+.level-cards{gap:10px;}
+.level-cards .level-opt{padding:16px 6px 14px;}
+.level-cards .level-name{font-size:14px; color:var(--text); margin-top:6px;}
+.level-opt.active{background:linear-gradient(160deg, color-mix(in srgb, var(--primary-1) 22%, transparent), color-mix(in srgb, var(--primary-2) 10%, transparent)); border-color:var(--primary-1);}
+.level-pro{position:absolute; top:-9px; left:50%; transform:translateX(-50%); font-size:10px; font-weight:800; white-space:nowrap; color:var(--on-secondary);
+  background:linear-gradient(135deg, var(--secondary-1), var(--secondary-2)); padding:2px 8px; border-radius:999px;}
+#create-level-hint{text-align:center; margin-top:10px;}
+/* شاشة اللعب */
+#screen-game .top-actions .icon-btn{display:inline-flex; align-items:center; gap:6px; font-weight:800;}
+.back-chev{width:7px; height:7px; border-color:currentColor; transform:rotate(135deg);}
+[dir="ltr"] .back-chev{transform:rotate(-45deg);}
+.score-panel{display:flex; align-items:center; gap:8px; width:100%; margin-bottom:14px; padding:12px 14px; border-radius:20px; background:var(--surface); border:1px solid var(--border);}
+.score-pl{flex:1; min-width:0; display:flex; align-items:center; gap:10px; text-align:start;}
+.score-pl.second{flex-direction:row-reverse; text-align:end;}
+.score-pl b{display:block; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.score-pl small{display:block; font-size:12px; color:var(--text-faint);}
+.score-pl > div{min-width:0;}
+.score-av{width:38px; height:38px; flex:none; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:15px;
+  background:color-mix(in srgb, var(--primary-1) 25%, transparent); color:var(--primary-1);}
+.score-av.f{background:color-mix(in srgb, var(--secondary-1) 25%, transparent); color:var(--secondary-2);}
+:root:not([data-theme="blush"]) .score-av.f{color:var(--secondary-1);}
+.score-pl.turn .score-av{box-shadow:0 0 0 2px var(--bg-2), 0 0 0 4px var(--primary-1);}
+.score-pl.turn b{color:var(--accent);}
+.score-vs{flex:none; font-size:12px; color:var(--text-faint); font-weight:800;}
+.turn-banner{background:none; border:0; padding:2px 8px; margin-bottom:12px;}
+.card3d{min-height:300px;}
+.empty-stage{min-height:300px;}
+.card-foot{position:absolute; bottom:16px; left:0; right:0; text-align:center; font-size:12.5px; font-weight:800; color:var(--tag-ink); opacity:.8;}
+.game-acts{display:flex; gap:10px; width:100%;}
+.game-acts #btn-skip{flex:1;}
+.game-acts #btn-done{flex:2;}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" crossorigin="anonymous"></script>
@@ -550,7 +710,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
 </head>
 <body>
 <div id="debug-error-banner" style="display:none; position:fixed; top:0; left:0; right:0; background:#b8342f; color:#fff; font-size:12px; padding:calc(8px + env(safe-area-inset-top)) 12px 8px; z-index:99999; text-align:center; direction:rtl; font-family:sans-serif;"></div>
-<div class="app-root" id="app">
+<div class="app-root with-tabs" id="app">
   <!-- تدرّج الشعار: برّا الشاشات عشان يظهر حتى لو الشاشة اللي تعرّفه مخفية -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
@@ -607,72 +767,149 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
   </div>
 
   <!-- SCREEN: HOME -->
-  <div class="screen" id="screen-home">
-    <div class="account-bar" id="account-bar"></div>
-    <div class="brand">
-      <svg class="brand-emblem" viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M32 54C13 41 7 29 10.5 20 14 11 26 9.5 32 18.5 38 9.5 50 11 53.5 20 57 29 51 41 32 54Z" fill="url(#emblem-g)" opacity=".22"/>
-        <path d="M32 54C13 41 7 29 10.5 20 14 11 26 9.5 32 18.5 38 9.5 50 11 53.5 20 57 29 51 41 32 54Z" fill="none" stroke="url(#emblem-g)" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M32 44C21 36.5 18 30 20 25 22 20.5 28.5 20 32 25 35.5 20 42 20.5 44 25 46 30 43 36.5 32 44Z" fill="url(#emblem-g)"/>
-      </svg>
-      <h1 class="title">حلالي</h1>
-      <p class="subtitle">لعبة تقرّبكم لبعض، كل واحد يلعب من جواله<br>اختاروا المستوى وخلوا القلب يسبق العقل</p>
+  <div class="screen has-tabs" id="screen-home">
+    <div class="home-top">
+      <div class="hello"><small id="home-greet"></small><b id="home-names">حلالي</b></div>
+      <button class="pts-pill" onclick="openLeaderboard()">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>
+        <span id="my-points">0 نقطة</span>
+      </button>
     </div>
-    <div class="card-panel">
-      <button class="btn btn-primary" onclick="goTo('create')">✨ ابدأ لعبة جديدة</button>
-      <button class="btn btn-ghost" onclick="goTo('join')">🔗 عندي كود، بانضم للعبة</button>
-      <button class="btn btn-gold" onclick="openDaily()">💌 سؤال اليوم <span class="hidden" id="daily-badge"></span></button>
-      <button class="btn btn-gold" onclick="openLeaderboard()">🏆 ترتيب اللاعبين <span id="my-points"></span></button>
-      <button class="btn btn-ghost" id="btn-admin-home" onclick="openAdmin()">⚙️ إدارة التحديات<span class="count-badge hidden" id="admin-unread-badge"></span></button>
-    </div>
-    <button class="btn btn-ghost share-app-btn" onclick="shareApp()">📲 شارك التطبيق مع أصدقائك</button>
-    <p class="hint-text hidden" id="share-app-note"></p>
+
+    <button class="daily-card" onclick="openDaily()">
+      <span class="daily-tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> سؤال اليوم <span class="hidden" id="daily-badge"></span></span>
+      <span class="daily-card-q" id="home-daily-q"></span>
+      <span class="daily-card-row">
+        <span class="daily-who" id="home-daily-who"></span>
+        <span class="daily-go" id="home-daily-go"></span>
+      </span>
+    </button>
+
+    <button class="home-cta" onclick="goTo('create')">
+      <span class="cta-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>
+      <span class="cta-txt"><b>ابدأ لعبة جديدة</b><small>اختاروا المستوى، وكل واحد من جواله</small></span>
+    </button>
+    <button class="join-link" onclick="goTo('join')">عندكم كود؟ <u>انضم للعبة</u></button>
+
     <a class="store-card hidden" id="store-card-home" target="_blank" rel="noopener"></a>
     <button class="promo-banner hidden" id="promo-banner" onclick="openAdmin()"></button>
-    <div class="links-row">
-      <button class="link-pill" onclick="openInfo('sunnah')">📖 من الكتاب والسنة</button>
-      <button class="link-pill" onclick="openInfo('health')">🩺 صحة العلاقة</button>
-      <button class="link-pill" onclick="openCalc('preg')">🤰 حاسبة الحمل والتبويض</button>
-      <button class="link-pill" onclick="openInfo('terms')">📜 الشروط والأحكام</button>
-      <button class="link-pill" onclick="openFeedback()">💬 اقتراحات وتواصل</button>
-    </div>
-    <div class="theme-row" id="theme-row" aria-label="الألوان">
-      <div class="theme-dot" data-t="rose" title="ليلة وردية"></div>
-      <div class="theme-dot" data-t="blush" title="ورد وكريمي"></div>
-      <div class="theme-dot" data-t="midnight" title="ليل وذهب"></div>
-      <button class="sound-toggle" onclick="setSound(!soundOn)" data-sfx-none>🔊</button>
-      <button class="sound-toggle lang-toggle" id="lang-toggle" onclick="setLang(IS_EN ? 'ar' : 'en')"></button>
+
+    <h3 class="sec-title">لكم أنتم الاثنين</h3>
+    <div class="tile-grid">
+      <button class="tile" id="btn-admin-home" onclick="openAdmin()">
+        <span class="tile-ic c-accent"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span>
+        <span><b><span id="admin-tile-title">بطاقاتي</span><span class="count-badge hidden" id="admin-unread-badge"></span><span class="prem-badge hidden" id="admin-tile-prem">بريميوم</span></b><small id="admin-tile-sub">اكتب تحدياتك الخاصة</small></span>
+      </button>
+      <button class="tile" onclick="openLeaderboard()">
+        <span class="tile-ic c-gold"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3a3 3 0 0 1-3 4M7 6H4a3 3 0 0 0 3 4"/></svg></span>
+        <span><b>الترتيب</b><small>اجمعوا النقاط مع كل تحدي</small></span>
+      </button>
+      <button class="tile" onclick="openInfo('health')">
+        <span class="tile-ic c-primary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span>
+        <span><b>صحة العلاقة</b><small>نصائح قصيرة ومفيدة</small></span>
+      </button>
+      <button class="tile" onclick="openInfo('sunnah')">
+        <span class="tile-ic c-accent"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/></svg></span>
+        <span><b>من الكتاب والسنة</b><small>آيات وأحاديث عن الزواج</small></span>
+      </button>
     </div>
   </div>
 
+  <!-- SCREEN: SETTINGS (الإعدادات) -->
+  <div class="screen hidden has-tabs" id="screen-settings">
+    <h1 class="page-title">الإعدادات</h1>
+    <div class="account-card" id="account-bar"></div>
+
+    <h3 class="sec-title">المظهر</h3>
+    <div class="set-group">
+      <div class="set-row">
+        <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none" opacity=".35"/></svg></span>
+        <span class="set-label">الألوان</span>
+        <div class="theme-row" id="theme-row" aria-label="الألوان">
+          <div class="theme-dot" data-t="rose" title="ليلة وردية"></div>
+          <div class="theme-dot" data-t="blush" title="ورد وكريمي"></div>
+          <div class="theme-dot" data-t="midnight" title="ليل وذهب"></div>
+        </div>
+      </div>
+      <div class="set-row">
+        <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span>
+        <span class="set-label">اللغة</span>
+        <div class="seg" id="lang-seg">
+          <button data-l="ar" onclick="IS_EN && setLang('ar')">عربي</button>
+          <button data-l="en" onclick="IS_EN || setLang('en')">English</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></span>
+        <span class="set-label">الأصوات</span>
+        <button class="switch" id="sound-switch" role="switch" onclick="setSound(!soundOn)" data-sfx-none aria-label="الأصوات"><i></i></button>
+      </div>
+    </div>
+
+    <h3 class="sec-title">أدوات</h3>
+    <div class="set-group">
+      <button class="set-row" onclick="openCalc('preg')">
+        <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13.5c-1-.9-2.4-.4-2.4.8 0 1.1 2.4 2.5 2.4 2.5s2.4-1.4 2.4-2.5c0-1.2-1.4-1.7-2.4-.8z"/></svg></span>
+        <span class="set-label">حاسبة الحمل والتبويض</span><span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="set-row" onclick="shareApp()">
+        <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span>
+        <span class="set-label">شارك التطبيق مع أصدقائك</span><span class="chev" aria-hidden="true"></span>
+      </button>
+    </div>
+    <p class="hint-text hidden" id="share-app-note"></p>
+
+    <h3 class="sec-title">عن حلالي</h3>
+    <div class="set-group">
+      <button class="set-row" onclick="openFeedback()">
+        <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/></svg></span>
+        <span class="set-label">اقتراحات وتواصل</span><span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="set-row" onclick="openInfo('terms')">
+        <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg></span>
+        <span class="set-label">الشروط والأحكام</span><span class="chev" aria-hidden="true"></span>
+      </button>
+      <a class="set-row" href="#" target="_blank" rel="noopener" id="privacy-row">
+        <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span>
+        <span class="set-label">سياسة الخصوصية</span><span class="chev" aria-hidden="true"></span>
+      </a>
+    </div>
+  </div>
+
+  <!-- شريط التبويبات تحت (الرئيسية، سؤال اليوم، بطاقاتي، الإعدادات) -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tab" data-tab="home" onclick="goTo('home')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></button>
+    <button class="tab" data-tab="daily" onclick="openDaily()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z"/></svg><span>سؤال اليوم</span></button>
+    <button class="tab" data-tab="admin" onclick="openAdmin()"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"/><path d="M20 7v12a2 2 0 0 1-2 2H8"/></svg><span id="tab-admin-label">بطاقاتي</span></button>
+    <button class="tab" data-tab="settings" onclick="goTo('settings')"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>الإعدادات</span></button>
+  </nav>
+
   <!-- SCREEN: CREATE -->
-  <div class="screen hidden" id="screen-create">
-    <div class="brand">
-      <span class="brand-icon">✨</span>
-      <h1 class="title">لعبة جديدة</h1>
-      <p class="subtitle">اختر اسمك ومستوى اللعبة، وبنعطيك كود تشاركه مع شريكك</p>
+  <div class="screen hidden form-screen" id="screen-create">
+    <div class="page-head">
+      <button class="back-btn" onclick="goTo('home')" aria-label="رجوع"><span class="chev" aria-hidden="true"></span></button>
+      <div><h1 class="page-title">لعبة جديدة</h1><p class="page-sub">اختر اسمك ومستوى اللعبة، وبنعطيك كود تشاركه مع شريكك</p></div>
     </div>
     <div class="card-panel">
       <label class="field-label">اسمك</label>
       <input type="text" id="create-name" placeholder="مثلاً: سارة" maxlength="16">
 
       <label class="field-label">أنا</label>
-      <div class="level-row" id="create-gender-row"></div>
+      <div class="level-row seg-row" id="create-gender-row"></div>
 
       <label class="field-label" id="create-device-label"></label>
-      <div class="level-row" id="create-device-row"></div>
+      <div class="level-row seg-row" id="create-device-row"></div>
       <div id="create-partner-box" class="hidden" style="width:100%;">
         <label class="field-label" id="create-partner-label"></label>
         <input type="text" id="create-partner-name" maxlength="16">
       </div>
 
       <label class="field-label">مستوى اللعبة</label>
-      <div class="level-row" id="create-level-row"></div>
+      <div class="level-row level-cards" id="create-level-row"></div>
       <p class="hint-text" id="create-level-hint"></p>
 
       <p class="hint-text error-text hidden" id="create-error"></p>
       <button class="btn btn-primary" onclick="createRoom()">إنشاء الغرفة</button>
-      <button class="btn btn-ghost" onclick="goTo('home')">رجوع</button>
     </div>
   </div>
 
@@ -694,21 +931,19 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
   </div>
 
   <!-- SCREEN: JOIN -->
-  <div class="screen hidden" id="screen-join">
-    <div class="brand">
-      <span class="brand-icon">🔗</span>
-      <h1 class="title">انضمام للعبة</h1>
-      <p class="subtitle">أدخل الكود اللي أرسله لك شريكك</p>
+  <div class="screen hidden form-screen" id="screen-join">
+    <div class="page-head">
+      <button class="back-btn" onclick="goTo('home')" aria-label="رجوع"><span class="chev" aria-hidden="true"></span></button>
+      <div><h1 class="page-title">انضمام للعبة</h1><p class="page-sub">أدخل الكود اللي أرسله لك شريكك</p></div>
     </div>
     <div class="card-panel">
       <label class="field-label">اسمك</label>
       <input type="text" id="join-name" placeholder="مثلاً: محمد" maxlength="16">
       <label class="field-label">أنا</label>
-      <div class="level-row" id="join-gender-row"></div>
+      <div class="level-row seg-row" id="join-gender-row"></div>
       <label class="field-label">كود الغرفة</label>
       <input type="text" id="join-code" placeholder="XXXX XXXX" maxlength="9" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase; letter-spacing:3px; direction:ltr;">
       <button class="btn btn-primary" onclick="joinRoom()">انضم الآن</button>
-      <button class="btn btn-ghost" onclick="goTo('home')">رجوع</button>
       <p class="hint-text error-text hidden" id="join-error"></p>
     </div>
   </div>
@@ -716,10 +951,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
   <!-- SCREEN: GAME -->
   <div class="screen hidden" id="screen-game">
     <div class="top-actions">
-      <button class="icon-btn" onclick="confirmLeave()">🚪 خروج</button>
-      <button class="icon-btn sound-toggle" onclick="setSound(!soundOn)" data-sfx-none>🔊</button>
+      <button class="icon-btn" onclick="confirmLeave()"><span class="chev back-chev" aria-hidden="true"></span>خروج</button>
       <span class="icon-btn" id="game-code-tag">كود: ----</span>
+      <button class="icon-btn sound-toggle" onclick="setSound(!soundOn)" data-sfx-none>🔊</button>
     </div>
+
+    <div class="score-panel" id="players-strip"></div>
 
     <div class="turn-banner" id="turn-banner">دور فلان</div>
     <p class="hint-text reaction-note hidden" id="reaction-note"></p>
@@ -729,6 +966,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
     <div class="level-badge" onclick="openLevelModal()" id="level-badge">🔥 المستوى: خفيف</div>
 
     <div class="stage">
+      <div class="card-rays" id="card-rays"></div>
       <div class="card3d" id="card3d">
         <div class="card-face card-back">
           <div class="seal">💞</div>
@@ -737,6 +975,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
         <div class="card-face card-front">
           <div class="card-type-tag" id="card-type-tag">سؤال</div>
           <div class="card-text" id="card-text-el">—</div>
+          <div class="card-foot" id="card-foot" dir="ltr" style="unicode-bidi:isolate"></div>
+          <i class="card-shine" id="card-shine"></i>
         </div>
       </div>
     </div>
@@ -750,11 +990,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
     </div>
 
     <button class="btn btn-primary hidden" id="btn-draw" data-sfx-none onclick="drawCard()">🎴 اسحب بطاقة</button>
-    <button class="btn btn-gold hidden" id="btn-done" data-sfx-none onclick="markDone()">✅ خلصت التحدي</button>
-    <button class="btn btn-ghost hidden" id="btn-skip" data-sfx-none onclick="skipCard()">⏭️ تخطّي، عطونا بطاقة ثانية</button>
+    <div class="game-acts">
+      <button class="btn btn-ghost hidden" id="btn-skip" data-sfx-none onclick="skipCard()">تخطّي</button>
+      <button class="btn btn-primary hidden" id="btn-done" data-sfx-none onclick="markDone()">خلصت التحدي ✓</button>
+    </div>
     <button class="btn btn-primary hidden" id="btn-home" onclick="leaveRoom()">🏠 رجوع للرئيسية</button>
 
-    <div class="players-strip" id="players-strip"></div>
   </div>
 
   <!-- LEVEL MODAL -->
@@ -929,9 +1170,9 @@ function setLang(l){
 
 /* ---------------- content ---------------- */
 const LEVELS = [
-  {id:'light', name:'خفيف', flames:'🔥', name_en:'Light', desc:'أسئلة وتحديات لطيفة تكسر الجليد وتضحككم', desc_en:'Gentle questions and challenges that break the ice and make you laugh'},
-  {id:'warm', name:'دافئ', flames:'🔥🔥', name_en:'Warm', desc:'رومانسية أكثر، وأسئلة أعمق عن مشاعركم وذكرياتكم', desc_en:'More romantic, with deeper questions about your feelings and memories'},
-  {id:'hot', name:'حماسي', flames:'🔥🔥🔥', name_en:'Spicy', desc:'تحديات أجرأ وأكثر حماس للأزواج', desc_en:'Bolder, more exciting challenges for couples'}
+  {id:'light', name:'خفيف', flames:'🔥', name_en:'Light', short:'يكسر الجليد', short_en:'Breaks the ice', desc:'أسئلة وتحديات لطيفة تكسر الجليد وتضحككم', desc_en:'Gentle questions and challenges that break the ice and make you laugh'},
+  {id:'warm', name:'دافئ', flames:'🔥🔥', name_en:'Warm', short:'أقرب وأحلى', short_en:'Closer & sweeter', desc:'رومانسية أكثر، وأسئلة أعمق عن مشاعركم وذكرياتكم', desc_en:'More romantic, with deeper questions about your feelings and memories'},
+  {id:'hot', name:'حماسي', flames:'🔥🔥🔥', name_en:'Spicy', short:'للجريئين', short_en:'For the bold', desc:'تحديات أجرأ وأكثر حماس للأزواج', desc_en:'Bolder, more exciting challenges for couples'}
 ];
 
 const GENDERS = [
@@ -1046,6 +1287,34 @@ function cardType(type){ return L(type, CARD_TYPE_EN[type]); }
 /* ---------------- الواجهة بالإنجليزي: نترجم النصوص الثابتة في الصفحة ---------------- */
 // المفتاح = النص العربي كما هو في الصفحة (بدون المسافات اللي حوله)
 const STATIC_EN = {
+  'خروج': 'Exit',
+  'تخطّي': 'Skip',
+  'خلصت التحدي ✓': 'Done ✓',
+  'ابدأ لعبة جديدة': 'Start a new game',
+  'اختاروا المستوى، وكل واحد من جواله': 'Pick a level, each on your own phone',
+  'عندكم كود؟': 'Have a code?',
+  'انضم للعبة': 'Join a game',
+  'لكم أنتم الاثنين': 'For the two of you',
+  'بطاقاتي': 'My cards',
+  'اكتب تحدياتك الخاصة': 'Write your own dares',
+  'بريميوم': 'Premium',
+  'الترتيب': 'Leaderboard',
+  'اجمعوا النقاط مع كل تحدي': 'Earn points with every dare',
+  'صحة العلاقة': 'Relationship health',
+  'نصائح قصيرة ومفيدة': 'Short, useful tips',
+  'من الكتاب والسنة': 'Quran & Sunnah',
+  'آيات وأحاديث عن الزواج': 'Verses and hadith on marriage',
+  'الإعدادات': 'Settings',
+  'المظهر': 'Appearance',
+  'اللغة': 'Language',
+  'الأصوات': 'Sounds',
+  'أدوات': 'Tools',
+  'حاسبة الحمل والتبويض': 'Pregnancy & ovulation',
+  'شارك التطبيق مع أصدقائك': 'Share the app with friends',
+  'عن حلالي': 'About Halalii',
+  'سياسة الخصوصية': 'Privacy policy',
+  'الرئيسية': 'Home',
+  '0 نقطة': '0 pts',
   'أهلاً فيكم': 'Welcome',
   'سجّل دخولك عشان تحفظ حسابك وتقدر تشترك،': 'Sign in to save your account and subscribe,',
   'أو جرّب اللعبة كزائر': 'or try the game as a guest',
@@ -1173,7 +1442,9 @@ function applyStaticLang(){
   });
 }
 applyStaticLang();
-document.getElementById('lang-toggle').textContent = IS_EN ? 'عربي' : 'EN';
+document.querySelector('#tabbar [data-tab=daily] span').textContent = L('سؤال اليوم', 'Daily');
+document.querySelectorAll('#lang-seg button').forEach(b=> b.classList.toggle('on', b.dataset.l === LANG));
+document.getElementById('privacy-row').href = 'https://rashedems-hub.github.io/couple-game/privacy.html';
 
 /* ---------------- state ---------------- */
 function getOrCreateDeviceId(){
@@ -1279,6 +1550,8 @@ const SFX = {
   skip: c=>{ swish(c, {dur:0.22, f0:2500, f1:400, vol:0.18}); tone(c, {f0:600, f1:250, dur:0.2, vol:0.07}); },
   // تكتكة العجلة وهي تدور، تبطى شوي شوي
   spin: c=>{ for(let i = 0, t = 0; i < 26; i++){ tone(c, {type:'square', f0:1400, f1:900, t, dur:0.03, vol:0.04}); t += 0.05 + i * i * 0.0007; } },
+  // فرقعة القرقاعات بعد ما يخلص التحدي
+  pops: c=>{ [0.35, 0.6, 0.9, 1.15, 1.35].forEach(t=>{ swish(c, {t, dur:0.18, f0:3000, f1:300, vol:0.16}); tone(c, {type:'triangle', f0:180, f1:60, t, dur:0.15, vol:0.1}); }); },
   // جرس خفيف للتفاعل
   reaction: c=>{ tone(c, {f0:1318.5, dur:0.25, vol:0.08}); tone(c, {f0:1760, t:0.08, dur:0.3, vol:0.07}); }
 };
@@ -1295,6 +1568,8 @@ function renderSoundToggles(){
     b.textContent = soundOn ? '🔊' : '🔇';
     b.title = soundOn ? L('كتم الصوت', 'Mute') : L('تشغيل الصوت', 'Unmute');
   });
+  const sw = document.getElementById('sound-switch');
+  if(sw){ sw.classList.toggle('on', soundOn); sw.setAttribute('aria-checked', soundOn ? 'true' : 'false'); }
 }
 function setSound(on){
   soundOn = on;
@@ -1308,6 +1583,129 @@ document.addEventListener('click', e=>{
   const el = e.target.closest('button, .level-opt, .theme-dot');
   if(el && !el.hasAttribute('data-sfx-none')) sfx('click');
 }, true);
+
+/* ---------------- مؤثرات: شرارات خروج البطاقة، وقرقاعات بعد ما يخلص التحدي ---------------- */
+function reducedMotion(){
+  return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+const FX = {canvas: null, ctx: null, parts: [], running: false, w: 0, h: 0};
+function fxColors(){
+  const cs = getComputedStyle(document.documentElement);
+  const v = n=> cs.getPropertyValue(n).trim();
+  return [v('--secondary-1'), v('--primary-1'), '#fff3e6', v('--secondary-2'), v('--particle'), v('--accent')].filter(Boolean);
+}
+function fxSetup(){
+  if(!FX.canvas){
+    FX.canvas = document.createElement('canvas');
+    FX.canvas.className = 'fx-canvas';
+    FX.canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(FX.canvas);
+    FX.ctx = FX.canvas.getContext('2d');
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  FX.w = window.innerWidth; FX.h = window.innerHeight;
+  FX.canvas.width = FX.w * dpr; FX.canvas.height = FX.h * dpr;
+  FX.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function fxHeart(c, x, y, s){
+  c.beginPath(); c.moveTo(x, y + s * .3);
+  c.bezierCurveTo(x, y, x - s * .5, y, x - s * .5, y + s * .3);
+  c.bezierCurveTo(x - s * .5, y + s * .6, x, y + s * .8, x, y + s);
+  c.bezierCurveTo(x, y + s * .8, x + s * .5, y + s * .6, x + s * .5, y + s * .3);
+  c.bezierCurveTo(x + s * .5, y, x, y, x, y + s * .3); c.fill();
+}
+function fxSparks(x, y, n, speed, cols){
+  for(let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, v = speed * (.3 + Math.random());
+    FX.parts.push({k:'dot', x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, g:.04, life:1, d:.018 + Math.random() * .015, s:1.5 + Math.random() * 2.5, c:cols[i % cols.length]});
+  }
+}
+function fxBurst(x, y, cols){
+  const n = 64;
+  for(let i = 0; i < n; i++){
+    const a = i / n * Math.PI * 2, v = 3.6 + Math.random() * 1.5;
+    FX.parts.push({k:'trail', x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v, g:.06, life:1, d:.012 + Math.random() * .008, s:2.2, c:cols[(i >> 2) % cols.length]});
+  }
+  for(let i = 0; i < 8; i++){
+    const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 2;
+    FX.parts.push({k:'heart', x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 1, g:.05, life:1, d:.012, s:11 + Math.random() * 8, c:cols[1]});
+  }
+  fxFlash(.3);
+}
+function fxRocket(x0, x1, y1, cols){
+  const steps = 38;
+  FX.parts.push({k:'rocket', x:x0, y:FX.h + 10, vx:(x1 - x0) / steps, vy:(y1 - FX.h - 10) / steps, n:steps, life:1, cols});
+}
+function fxConfetti(n, cols){
+  for(let i = 0; i < n; i++){
+    FX.parts.push({k:'conf', x:Math.random() * FX.w, y:-20 - Math.random() * 200, vx:(Math.random() - .5) * 2, vy:2 + Math.random() * 3, g:.03, life:1, d:.004, s:6 + Math.random() * 6, c:cols[i % cols.length], r:Math.random() * 6, vr:(Math.random() - .5) * .3});
+  }
+}
+function fxFlash(o){
+  let f = document.querySelector('.fx-flash');
+  if(!f){ f = document.createElement('div'); f.className = 'fx-flash'; document.body.appendChild(f); }
+  if(f.animate) f.animate([{opacity:o}, {opacity:0}], {duration:600, easing:'ease-out'});
+}
+function fxStart(){
+  if(FX.running) return;
+  FX.running = true;
+  const c = FX.ctx;
+  const step = ()=>{
+    c.clearRect(0, 0, FX.w, FX.h);
+    FX.parts = FX.parts.filter(p=> p.life > 0 && p.y < FX.h + 60);
+    for(const p of FX.parts){
+      if(p.k === 'rocket'){
+        p.x += p.vx; p.y += p.vy; p.n--;
+        fxSparks(p.x, p.y, 1, .6, p.cols);
+        if(p.n <= 0){ p.life = 0; fxBurst(p.x, p.y, p.cols); }
+        continue;
+      }
+      const px = p.x, py = p.y;
+      p.vx *= .985; p.vy = p.vy * .985 + p.g; p.x += p.vx; p.y += p.vy; p.life -= p.d;
+      c.globalAlpha = Math.max(p.life, 0); c.fillStyle = p.c; c.strokeStyle = p.c;
+      if(p.k === 'trail'){ c.lineWidth = p.s; c.lineCap = 'round'; c.beginPath(); c.moveTo(px - p.vx * 3, py - p.vy * 3); c.lineTo(p.x, p.y); c.stroke(); }
+      else if(p.k === 'heart') fxHeart(c, p.x, p.y, p.s);
+      else if(p.k === 'conf'){ p.r += p.vr; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2 * Math.abs(Math.cos(p.r * 2))); c.restore(); }
+      else { c.beginPath(); c.arc(p.x, p.y, p.s, 0, 7); c.fill(); }
+    }
+    c.globalAlpha = 1;
+    if(FX.parts.length) requestAnimationFrame(step);
+    else { FX.running = false; c.clearRect(0, 0, FX.w, FX.h); }
+  };
+  requestAnimationFrame(step);
+}
+// البطاقة تنقلب: وميض، وأشعة ذهبية تدور وراها، وشرارات، ولمعة على وجهها
+function cardRevealFx(card){
+  if(reducedMotion()) return;
+  try{
+    const rays = document.getElementById('card-rays'), shine = document.getElementById('card-shine');
+    [rays, shine].forEach(el=>{ if(!el) return; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); });
+    fxSetup();
+    const r = card.getBoundingClientRect();
+    fxFlash(.8);
+    fxSparks(r.left + r.width / 2, r.top + r.height / 2, 80, 7, fxColors());
+    fxStart();
+  }catch(e){ console.warn('reveal fx failed', e); }
+}
+// التحدي خلص: صواريخ تنفجر قرقاعات وقلوب، وورق ملوّن ينزل، و"كفو!"
+function celebrateFx(){
+  sfx('pops');
+  let cheer = document.querySelector('.fx-cheer');
+  if(!cheer){ cheer = document.createElement('div'); cheer.className = 'fx-cheer'; document.body.appendChild(cheer); }
+  const lines = [['كفو! تحدي ولا أروع 💞', 'Amazing! Challenge done 💞'], ['يا سلام عليكم 🎉', 'Look at you two 🎉'], ['كفو عليكم 👏', 'Nailed it 👏']];
+  const pick = lines[Math.floor(Math.random() * lines.length)];
+  cheer.textContent = L(pick[0], pick[1]);
+  cheer.classList.remove('go'); void cheer.offsetWidth; cheer.classList.add('go');
+  if(reducedMotion()) return;
+  try{
+    fxSetup();
+    const cols = fxColors(), w = FX.w, h = FX.h;
+    [[.25, .28, .3], [.75, .72, .24], [.5, .5, .17], [.15, .2, .4], [.85, .82, .38]].forEach(([a, b, y], i)=>
+      setTimeout(()=>{ fxRocket(w * a, w * b, h * y, cols); fxStart(); }, i * 240));
+    setTimeout(()=>{ fxConfetti(Math.round(w / 3), cols); fxStart(); }, 300);
+  }catch(e){ console.warn('celebrate fx failed', e); }
+}
+window.addEventListener('resize', ()=>{ if(FX.canvas) fxSetup(); });
 
 // أصوات اللعب تشتغل عند الاثنين: نقارن حالة الغرفة الجديدة بالسابقة
 let soundState = null;
@@ -1327,7 +1725,7 @@ function playRoomSounds(room){
   if(!prev || prev.code !== now.code) return; // أول ما تدخل الغرفة: بدون أصوات
   if(now.skipTs !== prev.skipTs){ sfx('skip'); setTimeout(()=> sfx('flip'), 200); }
   else if(now.cardTs && now.cardTs !== prev.cardTs) sfx('flip');
-  if(now.awaiting && !prev.awaiting) sfx('done');
+  if(now.awaiting && !prev.awaiting){ sfx('done'); celebrateFx(); }
   if(now.reactTs !== prev.reactTs) sfx('reaction');
   const wheel = room.mini && room.mini.kind === 'wheel';
   if(now.miniTs && now.miniTs !== prev.miniTs){
@@ -1789,6 +2187,12 @@ function goTo(name){
   if(name === 'home' && currentUser) refreshDailyBadge();
   document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
   document.getElementById('screen-'+name).classList.remove('hidden');
+  // شريط التبويبات يظهر بس في الشاشات الرئيسية الأربع
+  const withTabs = ['home', 'daily', 'admin', 'settings'].includes(name);
+  document.getElementById('app').classList.toggle('with-tabs', withTabs);
+  document.getElementById('tabbar').classList.toggle('hidden', !withTabs);
+  document.querySelectorAll('#tabbar .tab').forEach(t=> t.classList.toggle('on', t.dataset.tab === name));
+  if(name === 'home') renderHomeHeader();
 }
 function isVisible(screen){
   return !document.getElementById('screen-'+screen).classList.contains('hidden');
@@ -1800,7 +2204,10 @@ function renderLevelRow(container, selectedId, onPick, room){
     const el = document.createElement('div');
     const locked = levelLocked(lv.id, room);
     el.className = 'level-opt' + (lv.id===selectedId ? ' active':'');
-    el.innerHTML = `<div class="level-flames">${lv.flames}</div><div class="level-name">${locked ? '🔒 ' : ''}${L(lv.name, lv.name_en)}</div>`;
+    // لهب مرسوم بعدد درجة المستوى، ووصف قصير في شاشة لعبة جديدة
+    const flame = '<svg viewBox="6 1.5 12 16" aria-hidden="true"><path d="M12 2c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.3 1.2-3.7 2.3-4.8.3 1.6 1.2 2.6 2.2 2.8C11 7.5 11 5 12 2z"/></svg>';
+    const short = container.classList.contains('level-cards') ? `<small class="level-short">${L(lv.short, lv.short_en)}</small>` : '';
+    el.innerHTML = `${locked ? `<span class="level-pro">${L('بريميوم', 'Premium')}</span>` : ''}<div class="level-flames">${flame.repeat(lv.flames.length / 2)}</div><div class="level-name">${L(lv.name, lv.name_en)}</div>${short}`;
     el.onclick = ()=> locked ? openProModal('level') : onPick(lv.id);
     container.appendChild(el);
   });
@@ -2024,7 +2431,10 @@ function applyStoreVisibility(){
   renderWebBanners();
   const btn = document.getElementById('btn-admin-home');
   // المدير يشوف إدارة التحديات، والباقي يشوفون بطاقاتهم الخاصة (والتجربة المجانية)
-  if(btn.firstChild && btn.firstChild.nodeType === 3) btn.firstChild.textContent = IS_ADMIN ? L('⚙️ إدارة التحديات', '⚙️ Manage challenges') : L('✍️ بطاقاتي الخاصة', '✍️ My own cards');
+  document.getElementById('admin-tile-title').textContent = IS_ADMIN ? L('إدارة التحديات', 'Manage cards') : L('بطاقاتي', 'My cards');
+  document.getElementById('admin-tile-sub').textContent = IS_ADMIN ? L('البطاقات والمشتركين والرسائل', 'Cards, subscribers and messages') : L('اكتب تحدياتك الخاصة', 'Write your own dares');
+  document.getElementById('admin-tile-prem').classList.toggle('hidden', isPro());
+  document.getElementById('tab-admin-label').textContent = IS_ADMIN ? L('الإدارة', 'Admin') : L('بطاقاتي', 'My cards');
   btn.classList.remove('hidden');
 }
 
@@ -2334,32 +2744,25 @@ async function signOut(){
 }
 
 function renderAccountBar(){
+  // بطاقة الحساب في شاشة الإعدادات
   const bar = document.getElementById('account-bar');
   bar.innerHTML = '';
-  const who = document.createElement('div');
-  who.className = 'account-who';
-  const label = document.createElement('span');
-  const btn = document.createElement('button');
-  btn.className = 'link-btn';
-  if(isGuest()){
-    label.textContent = L('👤 أنت داخل كزائر', "👤 You're playing as a guest");
-    btn.textContent = L('سجّل دخول', 'Sign in');
-    btn.onclick = ()=> goTo('welcome');
-    who.appendChild(label);
-  } else {
-    label.textContent = '✉️ ' + (currentUser.displayName || currentUser.email || L('حسابي', 'My account'));
-    who.appendChild(label);
-    const badgeText = IS_ADMIN ? L('👑 مدير', '👑 Admin') : (isSubscriber() ? L('⭐ مشترك', '⭐ Subscriber') : '');
-    if(badgeText){
-      const badge = document.createElement('span');
-      badge.className = 'badge';
-      badge.textContent = badgeText;
-      who.appendChild(badge);
-    }
-    btn.textContent = L('خروج', 'Sign out');
-    btn.onclick = signOut;
-  }
-  bar.appendChild(who);
+  const guest = isGuest();
+  const name = guest ? '' : (currentUser.displayName || myDailyName() || '');
+  const mail = guest ? '' : (currentUser.email || '');
+  const av = el('span', 'acc-av', (name || mail || '♥').trim().charAt(0).toUpperCase());
+  const info = el('div', 'acc-info');
+  const top = el('b', '', guest ? L('أنت داخل كزائر', "You're playing as a guest") : (name || mail || L('حسابي', 'My account')));
+  const badgeText = guest ? '' : (IS_ADMIN ? L('مدير', 'Admin') : (isPro() ? L('بريميوم', 'Premium') : ''));
+  if(badgeText) top.appendChild(el('span', 'prem-badge', badgeText));
+  info.appendChild(top);
+  let sub = guest ? L('سجّل دخولك عشان تحفظ نقاطك وتربط حسابك مع شريكك', 'Sign in to keep your points and link with your partner') : (name && mail ? mail : '');
+  if(!guest && COUPLE && COUPLE.b) sub = (sub ? sub + ' · ' : '') + L('مرتبط مع ', 'Linked with ') + partnerName();
+  if(sub) info.appendChild(el('small', '', sub));
+  const btn = el('button', 'acc-btn', guest ? L('سجّل دخول', 'Sign in') : L('خروج', 'Sign out'));
+  btn.onclick = guest ? ()=> goTo('welcome') : signOut;
+  bar.appendChild(av);
+  bar.appendChild(info);
   bar.appendChild(btn);
 }
 
@@ -2816,7 +3219,8 @@ async function loadMyPoints(){
 }
 function renderPointsBadge(){
   const el = document.getElementById('my-points');
-  el.textContent = MY_POINTS && MY_POINTS.total ? `· ⭐ ${MY_POINTS.total}` : '';
+  const n = (MY_POINTS && MY_POINTS.total) || 0;
+  el.textContent = L(`${n} نقطة`, `${n} pts`);
 }
 function showPointsToast(pts){
   const el = document.createElement('div');
@@ -3053,7 +3457,10 @@ async function refreshDailyBadge(){
   if(!badge) return;
   badge.textContent = '';
   badge.className = 'hidden';
-  if(!(await loadCouple()) || !COUPLE.b) return;
+  const linked = !!((await loadCouple()) && COUPLE.b);
+  renderHomeDaily(linked);
+  renderAccountBar();
+  if(!linked) return;
   const today = COUPLE_DAYS[dailyDay()] || {};
   const streak = dailyStreak();
   if(today[partnerUid()] && !today[REAL_ID]){
@@ -3064,6 +3471,43 @@ async function refreshDailyBadge(){
     badge.className = 'streak-badge';
   }
 }
+
+// تحية الرئيسية: صباح/مساء الخير وأسماء الزوجين
+function renderHomeHeader(){
+  const g = document.getElementById('home-greet');
+  if(!g) return;
+  g.textContent = new Date().getHours() < 12 ? L('صباح الخير', 'Good morning') : L('مساء الخير', 'Good evening');
+  const me = myDailyName();
+  const partner = COUPLE && COUPLE.b && COUPLE.names && COUPLE.names[partnerUid()];
+  document.getElementById('home-names').textContent = me && partner ? L(`${me} و${partner} 🤍`, `${me} & ${partner} 🤍`) : (me ? me + ' 🤍' : L('حلالي 🤍', 'Halalii 🤍'));
+}
+// بطاقة سؤال اليوم في الرئيسية: السؤال، ومين جاوب
+function renderHomeDaily(linked){
+  const q = document.getElementById('home-daily-q');
+  if(!q) return;
+  q.textContent = dailyQuestion(dailyDay());
+  const who = document.getElementById('home-daily-who');
+  const go = document.getElementById('home-daily-go');
+  who.innerHTML = '';
+  renderHomeHeader();
+  if(!linked){
+    who.appendChild(el('span', '', isGuest() ? L('سجّل دخولك واربط حسابك مع شريكك', 'Sign in and link with your partner') : L('اربطوا حساباتكم وجاوبوا كل يوم', 'Link your accounts and answer every day')));
+    go.textContent = L('ابدأ', 'Start');
+    return;
+  }
+  const today = COUPLE_DAYS[dailyDay()] || {};
+  const mine = !!today[REAL_ID], theirs = !!today[partnerUid()];
+  const dot = (on, text)=>{
+    const s = el('span', on ? 'on' : '');
+    s.appendChild(el('i', 'dot'));
+    s.appendChild(document.createTextNode(text));
+    who.appendChild(s);
+  };
+  dot(mine, mine ? L('جاوبت', 'You answered') : L('ما جاوبت', 'Not yet'));
+  dot(theirs, theirs ? partnerName() + ' ✓' : L('بانتظار ', 'Waiting for ') + partnerName());
+  go.textContent = !mine ? L('جاوب الحين', 'Answer now') : (!theirs ? L('ذكّر 💌', 'Remind 💌') : L('شوف الإجابات', 'See answers'));
+}
+renderHomeDaily(false);
 
 async function openDaily(){
   detachDaily();
@@ -4919,13 +5363,19 @@ function renderRoomView(room){
 
   // players strip
   const strip = document.getElementById('players-strip');
+  // لوحة النقاط: صورة بأول حرف، والاسم، والنقاط، وحلقة حول اللي عليه الدور
   strip.innerHTML = '';
-  ids.forEach(id=>{
-    const chip = document.createElement('div');
-    chip.className = 'player-chip' + (id===turnId ? ' turn':'');
-    const pts = room.score && room.score[id];
-    chip.textContent = (id===turnId ? '🎯 ':'') + playerName(room, id) + (pts ? ` · ⭐${pts}` : '');
-    strip.appendChild(chip);
+  ids.forEach((id, i)=>{
+    if(i) strip.appendChild(el('span', 'score-vs', L('ضد', 'vs')));
+    const pl = el('div', 'score-pl' + (id===turnId ? ' turn':'') + (i ? ' second' : ''));
+    const name = playerName(room, id);
+    pl.appendChild(el('span', 'score-av' + (playerGender(room, id) === 'f' ? ' f' : ''), String(name || '♥').trim().charAt(0).toUpperCase()));
+    const t = el('div');
+    t.appendChild(el('b', '', name));
+    const pts = (room.score && room.score[id]) || 0;
+    t.appendChild(el('small', '', L(`${pts} نقطة`, `${pts} pts`)));
+    pl.appendChild(t);
+    strip.appendChild(pl);
   });
 
   if(room.leftBy && room.leftBy !== myId){
@@ -4981,9 +5431,19 @@ function renderRoomView(room){
   emptyStage.classList.add('hidden');
   document.getElementById('card-type-tag').textContent = `${cardType(room.currentCard.type)} · ${L('لـ', 'for')} ${turnName}`;
   document.getElementById('card-text-el').textContent = personalize(cardText(room.currentCard), playerGender(room, turnId));
+  document.getElementById('card-foot').textContent = `⭐ +${LEVEL_POINTS[room.level] || 10}`;
   if(lastCardTimestamp !== room.currentCard.ts){
     card3d.classList.remove('flipped');
-    requestAnimationFrame(()=> requestAnimationFrame(()=> card3d.classList.add('flipped')));
+    // بطاقة جديدة توها انسحبت: نهزّها وبعدين تنقلب مع أشعة وشرارات. لو دخلت الغرفة والبطاقة قديمة، تنقلب على طول
+    const fresh = Date.now() - (room.currentCard.ts || 0) < 6000 && !reducedMotion();
+    if(fresh){
+      card3d.classList.remove('shake', 'pop');
+      void card3d.offsetWidth;
+      card3d.classList.add('shake');
+      setTimeout(()=>{ card3d.classList.remove('shake'); card3d.classList.add('flipped', 'pop'); cardRevealFx(card3d); }, 400);
+    } else {
+      requestAnimationFrame(()=> requestAnimationFrame(()=> card3d.classList.add('flipped')));
+    }
     lastCardTimestamp = room.currentCard.ts;
   }
 
