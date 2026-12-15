@@ -640,6 +640,9 @@ div.set-row{cursor:default;}
 .set-ic{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:none; background:var(--surface-strong); color:var(--accent);}
 .set-ic .ico{width:19px; height:19px;}
 .set-label{flex:1; min-width:0;}
+.set-sub{display:block; margin-top:2px; font-size:12.5px; font-weight:500; color:var(--text-dim);}
+#admin-menu .set-ic{font-size:18px;}
+#admin-menu{width:100%;}
 .chev{width:8px; height:8px; flex:none; border-top:2px solid var(--text-faint); border-left:2px solid var(--text-faint); transform:rotate(-45deg);}
 [dir="ltr"] .chev{transform:rotate(135deg);}
 .set-row .theme-row{margin:0; gap:10px;}
@@ -1120,9 +1123,9 @@ div.set-row{cursor:default;}
 
   <!-- SCREEN: ADMIN -->
   <div class="screen hidden" id="screen-admin">
-    <div class="screen-top-back"><button class="icon-btn" onclick="goTo('home')">→ رجوع</button></div>
+    <div class="screen-top-back"><button class="icon-btn" onclick="adminBack()">→ رجوع</button></div>
     <div class="brand">
-      <span class="brand-icon">⚙️</span>
+      <span class="brand-icon" id="admin-icon">⚙️</span>
       <h1 class="title" id="admin-title">إدارة التحديات</h1>
       <p class="subtitle" id="admin-subtitle"></p>
     </div>
@@ -1134,6 +1137,25 @@ div.set-row{cursor:default;}
       <div id="admin-trial" class="hidden" style="width:100%;"></div>
       <button class="btn btn-primary hidden" id="admin-locked-login" onclick="goTo('welcome')">سجّل دخولك</button>
       <button class="btn btn-ghost" onclick="goTo('home')">رجوع للرئيسية</button>
+    </div>
+
+    <div class="set-group hidden" id="admin-menu">
+      <button class="set-row" onclick="openAdminSection('cards')">
+        <span class="set-ic">🃏</span>
+        <span class="set-label">البطاقات والإضافات<small class="set-sub">التحديات الرسمية: أضف وعدّل واحذف</small></span><span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="set-row" onclick="openAdminSection('stats')">
+        <span class="set-ic">📊</span>
+        <span class="set-label">الإحصائيات<small class="set-sub">الزيارات واللعب والاشتراكات</small></span><span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="set-row" onclick="openAdminSection('members')">
+        <span class="set-ic">👥</span>
+        <span class="set-label">الأعضاء<small class="set-sub" id="admin-members-sub">الحسابات المسجّلة واشتراكاتهم</small></span><span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="set-row" onclick="openAdminSection('inbox')">
+        <span class="set-ic">📬</span>
+        <span class="set-label">الرسائل<span class="count-badge hidden" id="admin-menu-unread"></span><small class="set-sub">اقتراحات ورسائل المستخدمين</small></span><span class="chev" aria-hidden="true"></span>
+      </button>
     </div>
 
     <div class="card-panel hidden" id="admin-editor" style="text-align:center;">
@@ -1149,23 +1171,20 @@ div.set-row{cursor:default;}
       <button class="btn btn-gold" onclick="addNewCard()">➕ إضافة</button>
       <button class="btn btn-ghost" onclick="resetMyDeck()">↩️ رجّع التحديات الأصلية</button>
 
-      <button class="btn btn-ghost" onclick="goTo('home')">رجوع للرئيسية</button>
+      <button class="btn btn-ghost" onclick="adminBack()">رجوع</button>
     </div>
 
-    <div class="card-panel hidden" id="admin-stats" style="margin-top:16px;">
-      <h1 class="title" style="font-size:24px;">📊 الإحصائيات</h1>
+    <div class="card-panel hidden" id="admin-stats">
       <div id="admin-stats-body"></div>
     </div>
 
-    <div class="card-panel hidden" id="admin-subs" style="margin-top:16px;">
-      <h1 class="title" style="font-size:24px;">👥 المشتركين</h1>
+    <div class="card-panel hidden" id="admin-subs">
       <p class="hint-text">الحسابات المسجّلة. فعّل الاشتراك لأي حساب بعد ما يدفع.</p>
       <input type="text" id="subs-filter" placeholder="ابحث بالإيميل أو الاسم" oninput="renderSubscribers()">
       <div id="admin-subs-list" class="admin-list"></div>
     </div>
 
-    <div class="card-panel hidden" id="admin-inbox" style="margin-top:16px;">
-      <h1 class="title" style="font-size:24px;">📬 الرسائل</h1>
+    <div class="card-panel hidden" id="admin-inbox">
       <p class="hint-text">اقتراحات ورسائل المستخدمين، الأحدث أول.</p>
       <div id="admin-inbox-list" class="admin-list"></div>
     </div>
@@ -1437,6 +1456,14 @@ const STATIC_EN = {
   'ابحث بالإيميل أو الاسم': 'Search by email or name',
   '📬 الرسائل': '📬 Messages',
   'اقتراحات ورسائل المستخدمين، الأحدث أول.': 'User suggestions and messages, newest first.',
+  'البطاقات والإضافات': 'Cards',
+  'التحديات الرسمية: أضف وعدّل واحذف': 'Official challenges: add, edit and delete',
+  'الإحصائيات': 'Statistics',
+  'الزيارات واللعب والاشتراكات': 'Visits, play and subscriptions',
+  'الأعضاء': 'Members',
+  'الحسابات المسجّلة واشتراكاتهم': 'Registered accounts and their subscriptions',
+  'الرسائل': 'Messages',
+  'اقتراحات ورسائل المستخدمين': 'Suggestions and messages from users',
 };
 function applyStaticLang(){
   if(!IS_EN) return;
@@ -2447,8 +2474,8 @@ function applyStoreVisibility(){
   renderWebBanners();
   const btn = document.getElementById('btn-admin-home');
   // المدير يشوف إدارة التحديات، والباقي يشوفون بطاقاتهم الخاصة (والتجربة المجانية)
-  document.getElementById('admin-tile-title').textContent = IS_ADMIN ? L('إدارة التحديات', 'Manage cards') : L('بطاقاتي', 'My cards');
-  document.getElementById('admin-tile-sub').textContent = IS_ADMIN ? L('البطاقات والمشتركين والرسائل', 'Cards, subscribers and messages') : L('اكتب تحدياتك الخاصة', 'Write your own dares');
+  document.getElementById('admin-tile-title').textContent = IS_ADMIN ? L('لوحة الإدارة', 'Admin') : L('بطاقاتي', 'My cards');
+  document.getElementById('admin-tile-sub').textContent = IS_ADMIN ? L('البطاقات والإحصائيات والأعضاء والرسائل', 'Cards, stats, members and messages') : L('اكتب تحدياتك الخاصة', 'Write your own dares');
   document.getElementById('admin-tile-prem').classList.toggle('hidden', isPro());
   document.getElementById('tab-admin-label').textContent = IS_ADMIN ? L('الإدارة', 'Admin') : L('بطاقاتي', 'My cards');
   btn.classList.remove('hidden');
@@ -2804,6 +2831,7 @@ function handleBackButton(){
   if(screen === 'info'){ closeInfo(); return; }
   if(screen === 'waiting'){ if(confirm(L('تبي تلغي الغرفة؟', 'Cancel this room?'))) leaveRoom(); return; }
   if(screen === 'game'){ if(confirm(L('تبي تطلع من اللعبة؟', 'Leave the game?'))) leaveRoom(); return; }
+  if(screen === 'admin'){ adminBack(); return; }
   goTo('home');
 }
 if(CapApp) CapApp.addListener('backButton', handleBackButton);
@@ -3143,7 +3171,9 @@ async function openAdmin(){
   const locked = document.getElementById('admin-locked');
   const subs = document.getElementById('admin-subs');
   const inbox = document.getElementById('admin-inbox');
-  [editor, locked, subs, inbox, document.getElementById('admin-stats')].forEach(el=> el.classList.add('hidden'));
+  [editor, locked, subs, inbox, document.getElementById('admin-stats'), document.getElementById('admin-menu')].forEach(el=> el.classList.add('hidden'));
+  ADMIN_SECTION = null;
+  document.getElementById('admin-icon').textContent = '⚙️';
   await authReady;
   await loadRoles();
 
@@ -3192,8 +3222,13 @@ async function openAdmin(){
   }
 
   if(IS_ADMIN){
-    title.textContent = L('التحديات الرسمية', 'Official challenges');
-    subtitle.textContent = L('أنت المدير 👑 أي تعديل هنا يظهر لكل اللاعبين في الألعاب الجديدة', "You're the admin 👑 Any change here appears for all players in new games");
+    // المدير: قائمة بأقسام مستقلة، كل قسم يفتح لحاله
+    title.textContent = L('لوحة الإدارة', 'Admin');
+    subtitle.textContent = L('أنت المدير 👑', "You're the admin 👑");
+    document.getElementById('admin-icon').textContent = '👑';
+    document.getElementById('admin-menu').classList.remove('hidden');
+    refreshUnreadBadge();
+    return;
   } else {
     title.textContent = L('تحدياتي الخاصة', 'My challenges');
     const until = new Date(SUB_UNTIL).toLocaleDateString(IS_EN ? 'en-US' : 'ar-SA-u-ca-gregory', {year:'numeric', month:'long', day:'numeric'});
@@ -3206,13 +3241,47 @@ async function openAdmin(){
   list.innerHTML = `<p class="hint-text">${L('جاري التحميل...', 'Loading...')}</p>`;
   await loadEditDeck();
   renderAdminCards();
-  if(IS_ADMIN){
-    subs.classList.remove('hidden');
-    document.getElementById('admin-stats').classList.remove('hidden');
-    loadSubscribers().then(loadAdminStats);
-    inbox.classList.remove('hidden');
+}
+
+// أقسام لوحة المدير
+let ADMIN_SECTION = null;
+const ADMIN_SECTIONS = {
+  cards: {el:'admin-editor', icon:'🃏', title:['البطاقات والإضافات', 'Cards'], sub:['أي تعديل هنا يظهر لكل اللاعبين في الألعاب الجديدة', 'Any change here appears for all players in new games']},
+  stats: {el:'admin-stats', icon:'📊', title:['الإحصائيات', 'Statistics'], sub:['آخر 30 يوم', 'Last 30 days']},
+  members: {el:'admin-subs', icon:'👥', title:['الأعضاء', 'Members'], sub:['الحسابات المسجّلة واشتراكاتهم', 'Registered accounts and their subscriptions']},
+  inbox: {el:'admin-inbox', icon:'📬', title:['الرسائل', 'Messages'], sub:['اقتراحات ورسائل المستخدمين', 'Suggestions and messages from users']}
+};
+async function openAdminSection(name){
+  const sec = ADMIN_SECTIONS[name];
+  if(!sec || !IS_ADMIN) return;
+  ADMIN_SECTION = name;
+  document.getElementById('admin-menu').classList.add('hidden');
+  Object.values(ADMIN_SECTIONS).forEach(x=> document.getElementById(x.el).classList.toggle('hidden', x !== sec));
+  document.getElementById('admin-icon').textContent = sec.icon;
+  document.getElementById('admin-title').textContent = L(sec.title[0], sec.title[1]);
+  document.getElementById('admin-subtitle').textContent = L(sec.sub[0], sec.sub[1]);
+  window.scrollTo(0, 0);
+  if(name === 'cards'){
+    renderAdminLevelRow();
+    renderNewTypeRow();
+    const list = document.getElementById('admin-cards-list');
+    list.innerHTML = `<p class="hint-text">${L('جاري التحميل...', 'Loading...')}</p>`;
+    await loadEditDeck();
+    renderAdminCards();
+  } else if(name === 'stats'){
+    document.getElementById('admin-stats-body').innerHTML = `<p class="hint-text">${L('جاري التحميل...', 'Loading...')}</p>`;
+    await loadSubscribers();
+    loadAdminStats();
+  } else if(name === 'members'){
+    loadSubscribers();
+  } else if(name === 'inbox'){
     loadInbox();
   }
+}
+// رجوع: من القسم لقائمة المدير، ومن القائمة للرئيسية
+function adminBack(){
+  if(IS_ADMIN && ADMIN_SECTION && isVisible('admin')){ openAdmin(); return; }
+  goTo('home');
 }
 
 /* ---------------- points & leaderboard ---------------- */
@@ -4885,6 +4954,9 @@ async function refreshUnreadBadge(){
     const unread = Object.values(INBOX).filter(m=> !m.read).length;
     badge.textContent = unread;
     badge.classList.toggle('hidden', unread === 0);
+    const mb = document.getElementById('admin-menu-unread');
+    mb.textContent = unread;
+    mb.classList.toggle('hidden', unread === 0);
   }catch(e){ badge.classList.add('hidden'); }
 }
 async function loadInbox(){
