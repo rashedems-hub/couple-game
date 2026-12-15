@@ -853,7 +853,13 @@ div.set-row{cursor:default;}
         <span class="set-label">الأصوات</span>
         <button class="switch" id="sound-switch" role="switch" onclick="setSound(!soundOn)" data-sfx-none aria-label="الأصوات"><i></i></button>
       </div>
+      <div class="set-row hidden" id="push-row">
+        <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>
+        <span class="set-label">التنبيهات</span>
+        <button class="switch" id="push-switch" role="switch" onclick="togglePush()" aria-label="التنبيهات"><i></i></button>
+      </div>
     </div>
+    <p class="hint-text hidden" id="push-note"></p>
 
     <h3 class="sec-title">أدوات</h3>
     <div class="set-group">
@@ -1317,6 +1323,7 @@ const STATIC_EN = {
   'المظهر': 'Appearance',
   'اللغة': 'Language',
   'الأصوات': 'Sounds',
+  'التنبيهات': 'Notifications',
   'أدوات': 'Tools',
   'حاسبة الحمل والتبويض': 'Pregnancy & ovulation',
   'شارك التطبيق مع أصدقائك': 'Share the app with friends',
@@ -2481,6 +2488,7 @@ const authReady = new Promise(resolve=>{
     if(!user.isAnonymous) saveProfile(user);
     await loadRoles();
     done();
+    syncPush();
   });
 });
 
@@ -2719,7 +2727,7 @@ async function deleteAccount(){
   const uid = user.uid;
   if(currentRoomCode) await leaveRoom();
   if(await loadCouple()) await unlinkCouple(false);
-  await Promise.allSettled(['leaderboard', 'userDecks', 'users'].map(n=> db.ref(n + '/' + uid).remove()).concat(['c1', 'c2'].map(k=> db.ref(`userTrial/${uid}/cards/${k}`).remove())));
+  await Promise.allSettled(['leaderboard', 'userDecks', 'users', 'pushTokens'].map(n=> db.ref(n + '/' + uid).remove()).concat(['c1', 'c2'].map(k=> db.ref(`userTrial/${uid}/cards/${k}`).remove())));
   try{
     await user.delete(); // بعدها يدخل تلقائياً كزائر جديد
   }catch(e){
@@ -2747,6 +2755,7 @@ async function signOut(){
   EDIT_DECK = null;
   IS_ADMIN = false;
   SUB_UNTIL = 0;
+  await removePushToken(); // عشان ما توصل تنبيهات هالحساب لهالجوال بعد ما يطلع
   await auth.signOut(); // بيدخل تلقائياً كزائر جديد
   fillRememberedEmail();
   goTo('welcome');
@@ -3797,6 +3806,7 @@ function renderDailyToday(body){
     }
   }
   body.appendChild(them);
+  renderPushAsk(body, pName);
 
   renderDailyHistory(body);
   const unlink = el('button', 'small-close', L('فك الربط مع شريكك', 'Unlink from your partner'));
@@ -3832,12 +3842,20 @@ async function sendDailyAnswer(err){
     return;
   }
   track('dailyAnswers');
+  pushNotify('answered'); // ينبّه الشريك إن عنده تنبيهات
   COUPLE_DAYS[day] = Object.assign({}, COUPLE_DAYS[day], {[REAL_ID]: true});
   sfx(COUPLE_DAYS[day][partnerUid()] ? 'reaction' : 'done');
   renderDaily();
 }
 
 async function remindPartner(note){
+  note.classList.add('hidden');
+  const r = await pushNotify('nudge');
+  if(r && r.sent > 0){
+    note.textContent = L(`✅ وصل التنبيه لـ${partnerName()}`, `✅ ${partnerName()} got a notification`);
+    note.classList.remove('hidden');
+    return;
+  }
   const text = L('جاوبت «سؤال اليوم» في حلالي 💌 دورك تجاوب عشان نشوف إجابات بعض', 'I answered the Halalii "Question of the day" 💌 Your turn, so we can see each other\'s answers');
   note.classList.add('hidden');
   if(await nativeShare(L('حلالي', 'Halalii'), text)) return;
@@ -3847,6 +3865,153 @@ async function remindPartner(note){
   }catch(e){ note.textContent = text; }
   note.classList.remove('hidden');
 }
+
+/* ---------------- التنبيهات (داخل التطبيق بس) ----------------
+   توكن الجهاز من Firebase Messaging ينحفظ في pushTokens/{uid}/{رقم الجهاز}،
+   والإرسال من خادم حلالي في Cloudflare (مجلد push/): لما يجاوب الشريك، "ذكّر شريكك"، وتذكير المساء */
+const PUSH_URL = 'https://halalii-push.halalii-app.workers.dev';
+const FCM = IS_NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins.FirebaseMessaging : null;
+let PUSH_STATE = 'off'; // on | off | denied
+
+function pushDevId(){
+  let d = localStorage.getItem('cg_push_dev');
+  if(!d || !/^[a-z0-9]{12}$/.test(d)){
+    const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    d = Array.from(crypto.getRandomValues(new Uint8Array(12)), b=> abc[b % abc.length]).join('');
+    localStorage.setItem('cg_push_dev', d);
+  }
+  return d;
+}
+
+async function pushPermission(){
+  try{ return (await FCM.checkPermissions()).receive; }catch(e){ return 'denied'; }
+}
+
+function savePushToken(token){
+  if(!token || isGuest()) return Promise.resolve();
+  return db.ref(`pushTokens/${REAL_ID}/${pushDevId()}`).set({
+    token,
+    platform: window.Capacitor.getPlatform() === 'ios' ? 'ios' : 'android',
+    lang: IS_EN ? 'en' : 'ar',
+    at: firebase.database.ServerValue.TIMESTAMP
+  });
+}
+
+function removePushToken(){
+  if(!FCM || !REAL_ID || isGuest()) return Promise.resolve();
+  return db.ref(`pushTokens/${REAL_ID}/${pushDevId()}`).remove().catch(()=>{});
+}
+
+// ask: نطلب الإذن من الجوال إذا ما انطلب قبل
+async function enablePush(ask){
+  if(!FCM || isGuest()) return false;
+  let perm = await pushPermission();
+  if(perm !== 'granted' && perm !== 'denied' && ask){
+    try{ perm = (await FCM.requestPermissions()).receive; }catch(e){}
+  }
+  if(perm !== 'granted'){
+    PUSH_STATE = perm === 'denied' ? 'denied' : 'off';
+    renderPushSwitch();
+    return false;
+  }
+  try{
+    const {token} = await FCM.getToken();
+    await savePushToken(token);
+    localStorage.removeItem('cg_push_off');
+    PUSH_STATE = 'on';
+  }catch(e){
+    console.warn('push token failed', e);
+    PUSH_STATE = 'off';
+  }
+  renderPushSwitch();
+  return PUSH_STATE === 'on';
+}
+
+async function disablePush(){
+  localStorage.setItem('cg_push_off', '1');
+  PUSH_STATE = 'off';
+  renderPushSwitch();
+  await removePushToken();
+  try{ await FCM.deleteToken(); }catch(e){}
+}
+
+// كل ما يدخل مستخدم: إذا سبق وسمح بالتنبيهات نحدّث توكنه ولغته بدون ما نسأله
+async function syncPush(){
+  if(!FCM) return;
+  if(isGuest() || localStorage.getItem('cg_push_off')){
+    PUSH_STATE = 'off';
+    renderPushSwitch();
+    return;
+  }
+  if(await pushPermission() === 'granted') enablePush(false);
+  else renderPushSwitch();
+}
+
+function renderPushSwitch(){
+  const row = document.getElementById('push-row');
+  if(!row) return;
+  row.classList.toggle('hidden', !FCM);
+  const sw = document.getElementById('push-switch');
+  sw.classList.toggle('on', PUSH_STATE === 'on');
+  sw.setAttribute('aria-checked', PUSH_STATE === 'on' ? 'true' : 'false');
+}
+
+function togglePush(){
+  const note = document.getElementById('push-note');
+  note.classList.add('hidden');
+  const say = t=>{ note.textContent = t; note.classList.remove('hidden'); };
+  if(PUSH_STATE === 'on'){ disablePush(); return; }
+  if(isGuest()){ say(L('سجّل دخول عشان توصلك التنبيهات', 'Sign in to get notifications')); return; }
+  enablePush(true).then(ok=>{
+    if(ok) say(L('✅ بنبهك لما يجاوب شريكك سؤال اليوم، وبنذكّرك بالليل إذا نسيت', '✅ We\'ll tell you when your partner answers the daily question, and remind you in the evening if you forget'));
+    else if(PUSH_STATE === 'denied') say(L('التنبيهات مقفلة لحلالي. فعّلها من إعدادات الجوال ← حلالي ← الإشعارات', 'Notifications are off for Halalii. Turn them on in your phone\'s Settings → Halalii → Notifications'));
+  });
+}
+
+// بطاقة صغيرة في سؤال اليوم تقترح التنبيهات، مرة وحدة لين يفعّلها أو يقول "مو الحين"
+function renderPushAsk(body, pName){
+  if(!FCM || isGuest() || PUSH_STATE !== 'off' || localStorage.getItem('cg_push_ask') || localStorage.getItem('cg_push_off')) return;
+  const p = el('div', 'card-panel');
+  p.appendChild(el('div', 'info-card-title', L('🔔 تبينا ننبهك؟', '🔔 Want a heads-up?')));
+  p.appendChild(el('p', 'hint-text', L(`نرسل لك تنبيه لما يجاوب ${pName}، وتذكير بالليل إذا نسيت سؤال اليوم`, `We'll let you know when ${pName} answers, and remind you in the evening if you forget`)));
+  p.appendChild(miniButton(L('فعّل التنبيهات', 'Turn on notifications'), 'btn-primary', async ()=>{
+    localStorage.setItem('cg_push_ask', '1');
+    await enablePush(true);
+    p.remove();
+  }));
+  p.appendChild(miniButton(L('مو الحين', 'Not now'), 'btn-ghost', ()=>{
+    localStorage.setItem('cg_push_ask', '1');
+    p.remove();
+  }));
+  body.appendChild(p);
+}
+
+// يطلب من الخادم يرسل تنبيه للشريك. يرجع {sent} أو null إذا ما ضبط
+async function pushNotify(type){
+  if(!currentUser || isGuest()) return null;
+  try{
+    const t = await currentUser.getIdToken();
+    const r = await fetch(PUSH_URL + '/notify', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t},
+      body: JSON.stringify({type})
+    });
+    return r.ok ? await r.json() : null;
+  }catch(e){
+    console.warn('push notify failed', e);
+    return null;
+  }
+}
+
+if(FCM){
+  FCM.addListener('tokenReceived', e=>{ if(PUSH_STATE === 'on' && e && e.token) savePushToken(e.token).catch(()=>{}); });
+  // الضغط على التنبيه يفتح سؤال اليوم (إلا إذا كانوا في نص لعبة)
+  FCM.addListener('notificationActionPerformed', e=>{
+    const data = (e && e.notification && e.notification.data) || {};
+    if(data.open === 'daily') authReady.then(()=>{ if(!currentRoomCode) openDaily(); });
+  });
+}
+renderPushSwitch();
 
 // دفتر الذكريات: الأيام اللي جاوبتوا فيها الاثنين، الأحدث أول
 function renderDailyHistory(body){

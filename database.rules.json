@@ -103,6 +103,20 @@
         ".write": "auth != null && auth.uid === $uid && ((auth.uid === '3IMTePhIFeZo5nOHwDues02yN0y2' || auth.uid === 'HuzxWxVWcbRIdkvXVs6bYi6C4F83') || root.child('admins').child(auth.uid).exists() || root.child('subscribers').child($uid).child('until').val() > now)"
       }
     },
+    "pushTokens": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$dev": {
+          ".validate": "$dev.matches(/^[a-z0-9]{12}$/) && newData.hasChildren(['token', 'platform', 'lang', 'at'])",
+          "token": {".validate": "newData.isString() && newData.val().length > 20 && newData.val().length <= 4096"},
+          "platform": {".validate": "newData.isString() && newData.val().matches(/^(ios|android)$/)"},
+          "lang": {".validate": "newData.isString() && newData.val().matches(/^(ar|en)$/)"},
+          "at": {".validate": "newData.isNumber()"},
+          "$other": {".validate": false}
+        }
+      }
+    },
     "coupleOf": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",

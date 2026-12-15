@@ -1,0 +1,48 @@
+name: Push worker
+
+# Deploys push/ (the notifications sender) to Cloudflare Workers.
+# Runs on every push that changes push/ or this file, or by hand from the Actions tab.
+# Needs these repository secrets:
+#   CLOUDFLARE_API_TOKEN      API token from the "Edit Cloudflare Workers" template
+#   FIREBASE_SERVICE_ACCOUNT  Firebase Admin SDK service account key (JSON)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'push/**'
+      - '.github/workflows/push-worker.yml'
+
+concurrency: push-worker
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$CF" ] || [ -z "$SA" ]; then echo "::error::Add the CLOUDFLARE_API_TOKEN and FIREBASE_SERVICE_ACCOUNT secrets first"; exit 1; fi
+          printf '%s' "$SA" | jq -e '.type == "service_account" and .private_key and .client_email' > /dev/null \
+            || { echo "::error::FIREBASE_SERVICE_ACCOUNT is not a service account JSON key"; exit 1; }
+      - uses: cloudflare/wrangler-action@v3
+        id: deploy
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: push
+          wranglerVersion: '4'
+          secrets: |
+            FIREBASE_SERVICE_ACCOUNT
+          command: deploy
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Check the worker answers
+        env:
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          echo "Worker URL: $URL"
+          echo "### Push worker: $URL" >> "$GITHUB_STEP_SUMMARY"
+          sleep 5
+          curl -fsS "$URL/health"
