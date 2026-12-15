@@ -39,7 +39,7 @@ jobs:
           if [ -z "$TOKEN" ]; then echo "::error::CLOUDFLARE_API_TOKEN does not contain a token. Paste only the token from Cloudflare"; exit 1; fi
           echo "::add-mask::$TOKEN"
           echo "CLOUDFLARE_API_TOKEN=$TOKEN" >> "$GITHUB_ENV"
-          echo "Token parts in the secret: $(printf '%s' "$RAW" | tr -s '[:space:]' '\n' | grep -c . )"
+          echo "::notice::Words in the Cloudflare token secret: $(printf '%s' "$RAW" | tr -s '[:space:]' '\n' | grep -c . )"
       # wrangler's own messages go into annotations, so a failure says why on the run page
       - name: Deploy
         id: deploy
