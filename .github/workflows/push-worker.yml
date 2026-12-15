@@ -30,16 +30,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # a token pasted from a phone can carry extra spaces or lines: keep only the token itself
-      - name: Clean the Cloudflare token
+      # a token pasted from a phone can carry extra words or lines: use the one Cloudflare accepts
+      - name: Pick the Cloudflare token
         env:
           RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          TOKEN=$(printf '%s' "$RAW" | tr -s '[:space:]' '\n' | grep -m1 -E '^[A-Za-z0-9_-]{30,}$' || true)
-          if [ -z "$TOKEN" ]; then echo "::error::CLOUDFLARE_API_TOKEN does not contain a token. Paste only the token from Cloudflare"; exit 1; fi
-          echo "::add-mask::$TOKEN"
+          TOKEN=""
+          for w in $(printf '%s' "$RAW" | tr -s '[:space:]' '\n' | grep -E '^[A-Za-z0-9_-]{30,}$'); do
+            echo "::add-mask::$w"
+            if curl -fsS -H "Authorization: Bearer $w" https://api.cloudflare.com/client/v4/user/tokens/verify | jq -e '.success and .result.status == "active"' > /dev/null 2>&1; then
+              TOKEN=$w; break
+            fi
+          done
+          if [ -z "$TOKEN" ]; then echo "::error::Cloudflare did not accept CLOUDFLARE_API_TOKEN. Roll the token in Cloudflare and paste only the new one into the secret"; exit 1; fi
           echo "CLOUDFLARE_API_TOKEN=$TOKEN" >> "$GITHUB_ENV"
-          echo "::notice::Words in the Cloudflare token secret: $(printf '%s' "$RAW" | tr -s '[:space:]' '\n' | grep -c . )"
       # wrangler's own messages go into annotations, so a failure says why on the run page
       - name: Deploy
         id: deploy
