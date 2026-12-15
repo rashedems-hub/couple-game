@@ -50,7 +50,13 @@ jobs:
         working-directory: push
         run: |
           set -o pipefail
-          if ! npx --yes wrangler@4 deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"; then
+          ok=""
+          # Cloudflare's API sometimes fails for a moment (code 10013): try up to three times
+          for i in 1 2 3; do
+            if npx --yes wrangler@4 deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"; then ok=1; break; fi
+            sleep 20
+          done
+          if [ -z "$ok" ]; then
             echo "::error::$(tail -n 15 "$RUNNER_TEMP/deploy.log" | tr '\n' ' ' | cut -c1-900)"
             exit 1
           fi
