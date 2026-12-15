@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "849435216562",
+    "firebase_url": "https://couple-game-95ed7-default-rtdb.firebaseio.com",
+    "project_id": "couple-game-95ed7",
+    "storage_bucket": "couple-game-95ed7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:849435216562:android:f26aa1ac576e5f4b82d7ab",
+        "android_client_info": {
+          "package_name": "com.halalii.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "849435216562-1qclc492i8loh0qmlcpgq2vqj1mp7tr8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZAFCc02c4ugug2WwZ7YsyfaN7yw86RUQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "849435216562-1qclc492i8loh0qmlcpgq2vqj1mp7tr8.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "849435216562-q1elgki98bksnv1pntpep65rukvs2i0n.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.halalii.app",
+                "app_store_id": "6839286196"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
