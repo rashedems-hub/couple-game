@@ -12,6 +12,15 @@
 <meta name="apple-itunes-app" content="app-id=6839286196">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script>
+// داخل التطبيق: نمنع التكبير، لأن الضغط مرتين بسرعة يكبّر الشاشة وما ترجع لحجمها
+(function(){
+  if(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()){
+    var m = document.querySelector('meta[name=viewport]');
+    if(m) m.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+  }
+})();
+</script>
+<script>
 // اللغة: المحفوظة، أو لغة الجوال (عربي لو الجوال عربي، وإلا إنجليزي)
 (function(){
   var l = 'ar';
@@ -113,7 +122,7 @@ window.addEventListener('unhandledrejection', function(ev){
 }
 
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-html,body{margin:0; background:var(--bg-1); -webkit-text-size-adjust:100%;}
+html,body{margin:0; background:var(--bg-1); -webkit-text-size-adjust:100%; touch-action:manipulation;}
 .app-root{
   min-height:100vh;
   min-height:100dvh;
