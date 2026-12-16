@@ -18,6 +18,18 @@
         }
       }
     },
+    "config": {
+      ".read": "auth != null",
+      "plan": {
+        ".write": "auth != null && ((auth.uid === '3IMTePhIFeZo5nOHwDues02yN0y2' || auth.uid === 'HuzxWxVWcbRIdkvXVs6bYi6C4F83') || root.child('admins').child(auth.uid).exists())",
+        ".validate": "newData.hasChildren(['hot', 'hotFree', 'freeDaily'])",
+        "hot": {".validate": "newData.isString() && newData.val().matches(/^(open|quota|locked)$/)"},
+        "hotFree": {".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"},
+        "freeDaily": {".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 500"},
+        "updatedAt": {".validate": "newData.isNumber()"},
+        "$other": {".validate": false}
+      }
+    },
     "admins": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid"
