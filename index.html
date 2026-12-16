@@ -348,6 +348,9 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
   box-shadow:0 30px 60px -30px rgba(0,0,0,0.7);
 }
 .pro-modal{max-height:88vh; overflow-y:auto; text-align:center;}
+.gift-box{border:1px solid rgba(255,255,255,.15); border-radius:14px; padding:12px; margin:10px 0; text-align:center;}
+.gift-box .gift-title{font-weight:800; margin:0 0 6px;}
+.gift-box .btn-row{justify-content:center; flex-wrap:wrap;}
 .pro-modal .btn{display:block; width:100%; margin-top:8px; text-decoration:none; box-sizing:border-box;}
 .small-close{margin-top:12px; font-size:13px; color:var(--text-dim); text-decoration:underline; cursor:pointer; background:none; border:none; font-family:'Tajawal',sans-serif;}
 
@@ -910,6 +913,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
     <div class="card-panel hidden" id="admin-subs" style="margin-top:16px;">
       <h1 class="title" style="font-size:24px;">👥 المشتركين</h1>
       <p class="hint-text">الحسابات المسجّلة. فعّل الاشتراك لأي حساب بعد ما يدفع.</p>
+      <div id="admin-gift" class="gift-box"></div>
       <input type="text" id="subs-filter" placeholder="ابحث بالإيميل أو الاسم" oninput="renderSubscribers()">
       <div id="admin-subs-list" class="admin-list"></div>
     </div>
@@ -4536,6 +4540,7 @@ async function loadSubscribers(){
     const [u, s] = await Promise.all([db.ref('users').once('value'), db.ref('subscribers').once('value')]);
     SUBS_USERS = u.val() || {};
     SUBS = s.val() || {};
+    renderGiftActive();
   }catch(e){
     console.error('subscribers load failed', e);
     list.innerHTML = `<p class="hint-text error-text">${L('ما قدرنا نحمّل الحسابات. تأكد إن قواعد الأمان محدّثة.', "Couldn't load the accounts. Make sure the security rules are up to date.")}</p>`;
@@ -4569,7 +4574,7 @@ function renderSubscribers(){
     status.textContent = (u.name ? u.name + ' · ' : '') + (active ? L(`⭐ مشترك لين ${fmt(until)}`, `⭐ Subscribed until ${fmt(until)}`) : L('غير مشترك', 'Not subscribed')) + (u.createdAt ? L(` · سجّل ${fmt(u.createdAt)}`, ` · Joined ${fmt(u.createdAt)}`) : '') + (u.lastSeen ? L(` · آخر دخول ${fmt(u.lastSeen)}`, ` · Last seen ${fmt(u.lastSeen)}`) : '') + (u.provider ? ` · ${providerName(u.provider)}` : '');
     const btns = document.createElement('div');
     btns.className = 'btn-row';
-    [[L('+ شهر', '+ Month'), 30], [L('+ سنة', '+ Year'), 365]].forEach(([label, days])=>{
+    [[L('+ أسبوع', '+ Week'), 7], [L('+ شهر', '+ Month'), 30], [L('+ سنة', '+ Year'), 365]].forEach(([label, days])=>{
       const b = document.createElement('button');
       b.className = 'btn btn-gold btn-sm';
       b.textContent = label;
@@ -4588,6 +4593,59 @@ function renderSubscribers(){
     row.appendChild(btns);
     list.appendChild(row);
   });
+}
+/* هدية للأعضاء النشطين: اشتراك مجاني لمدة محددة لكل حساب دخل اللعبة خلال آخر أيام
+   ما نعطيها للي اشتراكهم شغّال الحين، عشان ما تنضاف على اشتراكهم المدفوع */
+let giftWindow = 7, giftDays = 7;
+function giftTargets(){
+  const since = Date.now() - giftWindow * 86400000;
+  return Object.entries(SUBS_USERS)
+    .filter(([uid, u])=> (u.lastSeen || 0) >= since && !(((SUBS[uid] && SUBS[uid].until) || 0) > Date.now()))
+    .map(([uid])=> uid);
+}
+function renderGiftActive(){
+  const box = document.getElementById('admin-gift');
+  box.innerHTML = '';
+  box.appendChild(el('p', 'gift-title', L('🎁 اشتراك مجاني للأعضاء النشطين', '🎁 Free subscription for active members')));
+  const pick = (label, options, current, onPick)=>{
+    box.appendChild(el('p', 'hint-text', label));
+    const row = el('div', 'btn-row');
+    options.forEach(([text, value])=>{
+      const b = miniButton(text, value === current ? 'btn-gold btn-sm' : 'btn-ghost btn-sm', ()=>{ onPick(value); renderGiftActive(); });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  };
+  pick(L('اللي دخلوا اللعبة خلال:', 'Members who opened the game in the last:'), [[L('٣ أيام', '3 days'), 3], [L('أسبوع', 'Week'), 7], [L('شهر', 'Month'), 30]], giftWindow, v=>{ giftWindow = v; });
+  pick(L('مدة الاشتراك المجاني:', 'Free subscription length:'), [[L('أسبوع', 'Week'), 7], [L('أسبوعين', '2 weeks'), 14], [L('شهر', 'Month'), 30]], giftDays, v=>{ giftDays = v; });
+  const targets = giftTargets();
+  box.appendChild(el('p', 'hint-text', targets.length
+    ? L(`بيوصل لـ ${targets.length} حساب. المشتركين الحاليين ما ينحسبون.`, `It will go to ${targets.length} accounts. Current subscribers are left out.`)
+    : L('ما فيه حسابات نشطة بدون اشتراك في هذي الفترة.', 'No active accounts without a subscription in this period.')));
+  const status = el('p', 'hint-text', '');
+  if(targets.length){
+    box.appendChild(miniButton(L('🎁 أعطهم الاشتراك', '🎁 Give them the subscription'), 'btn-primary', async ()=>{
+      if(!confirm(L(`تعطي ${targets.length} حساب اشتراك مجاني لمدة ${giftDays} يوم؟`, `Give ${targets.length} accounts a free ${giftDays}-day subscription?`))) return;
+      let done = 0, failed = 0;
+      for(const uid of targets){
+        try{
+          const res = await db.ref('subscribers/' + uid).transaction(cur=>{
+            const base = Math.max(Date.now(), (cur && cur.until) || 0);
+            return {until: base + giftDays * 86400000, updatedAt: Date.now()};
+          });
+          SUBS[uid] = res.snapshot.val();
+          done++;
+        }catch(e){ failed++; console.error(e); }
+        status.textContent = L(`جاري... ${done + failed} من ${targets.length}`, `Working... ${done + failed} of ${targets.length}`);
+      }
+      renderGiftActive();
+      renderSubscribers();
+      document.querySelector('#admin-gift').appendChild(el('p', 'hint-text', failed
+        ? L(`✅ وصل لـ ${done} حساب، وما ضبط مع ${failed}.`, `✅ Given to ${done} accounts; ${failed} failed.`)
+        : L(`✅ وصل لـ ${done} حساب. يفتح لهم كل شي من أول ما يفتحون اللعبة.`, `✅ Given to ${done} accounts. Everything unlocks the next time they open the game.`)));
+    }));
+  }
+  box.appendChild(status);
 }
 async function grantSubscription(uid, days){
   try{
