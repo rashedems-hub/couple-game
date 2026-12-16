@@ -1,0 +1,82 @@
+name: Push worker
+
+# Deploys push/ (the notifications sender) to Cloudflare Workers.
+# Runs on every push that changes push/ or this file, or by hand from the Actions tab.
+# Needs these repository secrets:
+#   CLOUDFLARE_API_TOKEN      API token from the "Edit Cloudflare Workers" template
+#   FIREBASE_SERVICE_ACCOUNT  Firebase Admin SDK service account key (JSON)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'push/**'
+      - '.github/workflows/push-worker.yml'
+
+concurrency: push-worker
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        env:
+          CF: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$CF" ] || [ -z "$SA" ]; then echo "::error::Add the CLOUDFLARE_API_TOKEN and FIREBASE_SERVICE_ACCOUNT secrets first"; exit 1; fi
+          printf '%s' "$SA" | jq -e '.type == "service_account" and .private_key and .client_email' > /dev/null \
+            || { echo "::error::FIREBASE_SERVICE_ACCOUNT is not a service account JSON key"; exit 1; }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # a token pasted from a phone can carry extra words or lines: use the one Cloudflare accepts
+      - name: Pick the Cloudflare token
+        env:
+          RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          TOKEN=""
+          for w in $(printf '%s' "$RAW" | tr -s '[:space:]' '\n' | grep -E '^[A-Za-z0-9_-]{30,}$'); do
+            echo "::add-mask::$w"
+            if curl -fsS -H "Authorization: Bearer $w" https://api.cloudflare.com/client/v4/user/tokens/verify | jq -e '.success and .result.status == "active"' > /dev/null 2>&1; then
+              TOKEN=$w; break
+            fi
+          done
+          if [ -z "$TOKEN" ]; then echo "::error::Cloudflare did not accept CLOUDFLARE_API_TOKEN. Roll the token in Cloudflare and paste only the new one into the secret"; exit 1; fi
+          echo "CLOUDFLARE_API_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+      # wrangler's own messages go into annotations, so a failure says why on the run page
+      - name: Deploy
+        id: deploy
+        working-directory: push
+        run: |
+          set -o pipefail
+          ok=""
+          # Cloudflare's API sometimes fails for a moment (code 10013): try up to three times
+          for i in 1 2 3; do
+            if npx --yes wrangler@4 deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"; then ok=1; break; fi
+            sleep 20
+          done
+          if [ -z "$ok" ]; then
+            echo "::error::$(tail -n 15 "$RUNNER_TEMP/deploy.log" | tr '\n' ' ' | cut -c1-900)"
+            exit 1
+          fi
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+      - name: Save the Firebase key as a worker secret
+        working-directory: push
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set -o pipefail
+          if ! printf '%s' "$SA" | npx --yes wrangler@4 secret put FIREBASE_SERVICE_ACCOUNT 2>&1 | tee "$RUNNER_TEMP/secret.log"; then
+            echo "::error::$(tail -n 15 "$RUNNER_TEMP/secret.log" | tr '\n' ' ' | cut -c1-900)"
+            exit 1
+          fi
+      - name: Check the worker answers
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          echo "::notice::Push worker URL: $URL"
+          echo "### Push worker: $URL" >> "$GITHUB_STEP_SUMMARY"
+          sleep 10
+          curl -fsS "$URL/health"

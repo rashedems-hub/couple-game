@@ -1,0 +1,13 @@
+# خادم التنبيهات في Cloudflare Workers. ينتشر من GitHub Actions ("Push worker").
+name = "halalii-push"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+account_id = "d64d484ab7193d6bee438f1ae5ca22f9"
+
+# تذكير المساء: كل عشر دقايق من 9:00 لين 10:50 بالليل بتوقيت الرياض (UTC+3)
+[triggers]
+crons = ["*/10 18-19 * * *"]
+
+[observability]
+enabled = true

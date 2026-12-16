@@ -26,7 +26,7 @@ a{color:var(--accent);}
 <header>
   <img src="icon-192.png" alt="">
   <h1>سياسة الخصوصية · Privacy Policy</h1>
-  <p>آخر تحديث: 23 نوفمبر 2026 · Last updated: November 23, 2026</p>
+  <p>آخر تحديث: 15 ديسمبر 2026 · Last updated: December 15, 2026</p>
   <p class="switch"><a href="#ar">العربية</a> · <a href="#en">English</a></p>
 </header>
 
@@ -40,6 +40,7 @@ a{color:var(--accent);}
   <li><b>أثناء اللعب:</b> الاسم اللي تكتبه في الغرفة، واختيار زوج أو زوجة، وحالة اللعبة (البطاقة الحالية، والإجابات، والنقاط).</li>
   <li><b>بطاقاتك الخاصة:</b> نص البطاقات اللي تكتبها والمستوى. ما يشوفها إلا أنت وشريكك وقت اللعب، وبطاقات التجربة المجانية تنحذف تلقائياً بعد 24 ساعة، ويبقى تاريخ بدء التجربة بس.</li>
   <li><b>سؤال اليوم:</b> لو ربطت حسابك بحساب شريكك: كود الربط، والاسم اللي تكتبه، وإجاباتك على سؤال اليوم وتاريخها. إجابتك ما يشوفها إلا شريكك، وبعد ما يجاوب هو بعد. وتنحذف كلها لما يفك أحدكم الربط أو يحذف حسابه.</li>
+  <li><b>التنبيهات (في التطبيق):</b> لو فعّلت التنبيهات، نحفظ رمز التنبيهات الخاص بجوالك ونوع الجهاز ولغة التطبيق، عشان نرسل لك تنبيه لما يجاوب شريكك سؤال اليوم وتذكير بالمساء. ينحذف لما تقفل التنبيهات أو تسجّل خروج أو تحذف حسابك.</li>
   <li><b>حاسبة الحمل والتبويض:</b> التواريخ اللي تدخلها تنحفظ على جوالك بس، وما تنرسل لنا ولا لأي جهة.</li>
   <li><b>ترتيب اللاعبين:</b> الاسم اللي تختاره للترتيب ونقاطك. تقدر تخفي نفسك من الترتيب في أي وقت.</li>
   <li><b>الاقتراحات والتواصل:</b> نص رسالتك، وإيميلك إذا كتبته.</li>
@@ -51,7 +52,7 @@ a{color:var(--accent);}
 <p>لتشغيل اللعبة بين الزوجين، وحفظ حسابك ونقاطك، وعرض ترتيب اللاعبين، والرد على رسائلك، وتحسين التطبيق. ما نبيع بياناتك ولا نشاركها مع أي طرف للتسويق.</p>
 
 <h2>وين تنحفظ البيانات</h2>
-<p>في خدمات Google Firebase (قاعدة البيانات وتسجيل الدخول)، ومحمية بقواعد أمان تمنع أي مستخدم من قراءة بيانات غيره. الغرفة يشوفها اللاعبين اللي فيها بس.</p>
+<p>في خدمات Google Firebase (قاعدة البيانات وتسجيل الدخول والتنبيهات)، ومحمية بقواعد أمان تمنع أي مستخدم من قراءة بيانات غيره. الغرفة يشوفها اللاعبين اللي فيها بس. التنبيهات ترسلها خدمة صغيرة على Cloudflare Workers تقرأ من قاعدة البيانات اللي تحتاجه للإرسال بس، وما تحفظ شي.</p>
 
 <h2>مدة الاحتفاظ</h2>
 <p>الغرفة تنحذف لما يطلع منها الطرفين. بيانات الحساب والنقاط تبقى لين تحذف حسابك.</p>
@@ -76,6 +77,7 @@ a{color:var(--accent);}
   <li><b>While playing:</b> the name you type in a room, husband or wife, and the game state (current card, answers, points).</li>
   <li><b>Your own cards:</b> the text and level of the cards you write. Only you and your partner see them while playing; free-trial cards are deleted automatically after 24 hours, and only the trial start date is kept.</li>
   <li><b>Question of the day:</b> if you link your account with your partner's: the link code, the name you enter, and your answers to the daily question with their dates. Only your partner can see your answer, and only after they answer too. All of it is deleted when either of you unlinks or deletes their account.</li>
+  <li><b>Notifications (in the app):</b> if you turn on notifications, we keep your phone's push token, device type and app language, to tell you when your partner answers the daily question and to send an evening reminder. It is deleted when you turn notifications off, sign out or delete your account.</li>
   <li><b>Pregnancy and ovulation calculator:</b> the dates you enter stay on your phone and are never sent to us or anyone else.</li>
   <li><b>Leaderboard:</b> the nickname you choose and your points. You can hide yourself from the leaderboard at any time.</li>
   <li><b>Feedback:</b> your message, and your email if you enter it.</li>
@@ -87,7 +89,7 @@ a{color:var(--accent);}
 <p>To run the game between the two of you, keep your account and points, show the leaderboard, answer your messages, and improve the app. We do not sell your data or share it with anyone for marketing.</p>
 
 <h2>Where it is stored</h2>
-<p>In Google Firebase (database and authentication), protected by security rules that stop any user from reading another user's data. A room is visible only to the players in it.</p>
+<p>In Google Firebase (database, authentication and notifications), protected by security rules that stop any user from reading another user's data. A room is visible only to the players in it. Notifications are sent by a small service on Cloudflare Workers that reads only what it needs from the database to send them and stores nothing.</p>
 
 <h2>Retention</h2>
 <p>A room is deleted when both players leave it. Account data and points are kept until you delete your account.</p>

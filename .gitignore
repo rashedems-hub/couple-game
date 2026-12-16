@@ -7,3 +7,4 @@ ios/DerivedData/
 ios/App/build/
 xcuserdata/
 .DS_Store
+ios/App/CapApp-SPM/symlinks/
