@@ -896,6 +896,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:center; min-height:1.4e
       <button class="btn btn-ghost" onclick="goTo('home')">رجوع للرئيسية</button>
     </div>
 
+    <div class="card-panel hidden" id="admin-plan" style="margin-top:16px;">
+      <h1 class="title" style="font-size:24px;">🔥 الوضع الحماسي والحد المجاني</h1>
+      <p class="hint-text">يتطبق على الكل فوراً، بدون تحديث التطبيق. المشتركين دايم مفتوح لهم كل شي.</p>
+      <div id="admin-plan-body"></div>
+    </div>
+
     <div class="card-panel hidden" id="admin-stats" style="margin-top:16px;">
       <h1 class="title" style="font-size:24px;">📊 الإحصائيات</h1>
       <div id="admin-stats-body"></div>
@@ -1944,6 +1950,38 @@ function isGuest(){ return !currentUser || currentUser.isAnonymous; }
    القفل يشتغل في الموقع، وفي التطبيق بس إذا الدفع من المتجر متاح فيه */
 const FREE_DAILY = 15;
 const PRO_LEVELS = ['hot'];
+/* إعدادات المدير (config/plan في القاعدة): يتحكم فيها من صفحة الإدارة بدون تحديث التطبيق
+   hot: 'open' مفتوح للكل، 'quota' عدد بطاقات حماسية مجانية باليوم، 'locked' للمشتركين بس
+   hotFree: عدد البطاقات الحماسية المجانية باليوم (في وضع quota)
+   freeDaily: عدد البطاقات المجانية باليوم لكل المستويات */
+const PLAN_DEFAULT = {hot:'locked', hotFree:5, freeDaily:FREE_DAILY};
+let PLAN = Object.assign({}, PLAN_DEFAULT);
+function freeDaily(){ return PLAN.freeDaily > 0 ? PLAN.freeDaily : FREE_DAILY; }
+async function loadPlan(){
+  try{
+    const v = (await db.ref('config/plan').once('value')).val() || {};
+    PLAN = {
+      hot: ['open', 'quota', 'locked'].includes(v.hot) ? v.hot : PLAN_DEFAULT.hot,
+      hotFree: Number.isInteger(v.hotFree) && v.hotFree >= 0 ? v.hotFree : PLAN_DEFAULT.hotFree,
+      freeDaily: Number.isInteger(v.freeDaily) && v.freeDaily > 0 ? v.freeDaily : PLAN_DEFAULT.freeDaily
+    };
+  }catch(e){ console.warn('plan load failed', e); }
+}
+function hotUsedToday(){
+  try{
+    const v = JSON.parse(localStorage.getItem('cg_hot') || '{}');
+    return v.d === todayKey() ? (v.n || 0) : 0;
+  }catch(e){ return 0; }
+}
+// الحماسي مفتوح لغير المشترك؟ (مفتوح للكل، أو باقي له من البطاقات المجانية اليوم)
+function hotFreeOpen(){
+  if(PLAN.hot === 'open') return true;
+  return PLAN.hot === 'quota' && hotUsedToday() < PLAN.hotFree;
+}
+function countHotCard(room){
+  if(!room || !PRO_LEVELS.includes(room.level) || roomIsPro(room) || PLAN.hot !== 'quota') return;
+  try{ localStorage.setItem('cg_hot', JSON.stringify({d: todayKey(), n: hotUsedToday() + 1})); }catch(e){}
+}
 let PRO_STORE = false; // المتجر أكّد الاشتراك على هذا الجهاز (قبل ما يوصل للقاعدة)
 function isPro(){ return IS_ADMIN || isSubscriber() || PRO_STORE; }
 function gatingOn(){ return IS_NATIVE ? purchasesEnabled() : true; }
@@ -1951,7 +1989,7 @@ function roomIsPro(room){ return !gatingOn() || isPro() || !!(room && room.pro);
 function proLocked(){ return !roomIsPro(lastRoom); }
 function levelLocked(id, room){
   // ينرسم صف المستويات أول ما تفتح الصفحة قبل تعريف بعض المتغيرات، فنعتبره مفتوح لين يكتمل التحميل
-  try{ return PRO_LEVELS.includes(id) && !roomIsPro(room); }catch(e){ return false; }
+  try{ return PRO_LEVELS.includes(id) && !roomIsPro(room) && !hotFreeOpen(); }catch(e){ return false; }
 }
 function todayKey(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function freeUsedToday(){
@@ -1962,7 +2000,7 @@ function freeUsedToday(){
 }
 // قبل أي بطاقة أو جولة جديدة: نتأكد إن الحد اليومي ما خلص
 function freeCardAllowed(){
-  if(!proLocked() || freeUsedToday() < FREE_DAILY) return true;
+  if(!proLocked() || freeUsedToday() < freeDaily()) return true;
   openProModal('limit');
   return false;
 }
@@ -2036,6 +2074,7 @@ async function loadRoles(){
   }catch(e){ IS_ADMIN = false; }
   SUB_UNTIL = 0;
   try{ SUB_UNTIL = (await db.ref('subscribers/' + REAL_ID + '/until').once('value')).val() || 0; }catch(e){}
+  await loadPlan();
   await loadTrial();
   renderAccountBar();
   loadMyPoints();
@@ -2689,7 +2728,9 @@ function openProModal(reason){
   const box = document.getElementById('pro-modal-body');
   box.innerHTML = '';
   const msg = reason === 'limit'
-    ? L(`خلصت بطاقاتكم المجانية لليوم (${FREE_DAILY}) 💫 ترجع بكرة، أو اشتركوا وكمّلوا بلا حدود.`, `You've used today's ${FREE_DAILY} free cards 💫 They come back tomorrow, or subscribe and keep playing without limits.`)
+    ? L(`خلصت بطاقاتكم المجانية لليوم (${freeDaily()}) 💫 ترجع بكرة، أو اشتركوا وكمّلوا بلا حدود.`, `You've used today's ${freeDaily()} free cards 💫 They come back tomorrow, or subscribe and keep playing without limits.`)
+    : reason === 'hotLimit'
+    ? L(`خلصت بطاقات الحماسي 🔥 المجانية لليوم (${PLAN.hotFree}). ترجع بكرة، أو اشتركوا وافتحوه بلا حدود. ويكفي واحد منكم يشترك.`, `You've used today's ${PLAN.hotFree} free Spicy 🔥 cards. They come back tomorrow, or subscribe to unlock it without limits. One of you subscribing is enough.`)
     : L('المستوى الحماسي 🔥🔥🔥 للمشتركين. ويكفي واحد منكم يشترك عشان يفتح لكم الاثنين.', 'The Spicy level 🔥🔥🔥 is for subscribers. One of you subscribing unlocks it for you both.');
   box.appendChild(el('p', 'hint-text', msg));
   const holder = el('div');
@@ -2711,6 +2752,59 @@ function closeProModal(){
   document.getElementById('pro-modal-backdrop').classList.add('hidden');
 }
 
+/* ---------------- إعدادات الخطة (للمدير) ---------------- */
+function renderPlanAdmin(){
+  const box = document.getElementById('admin-plan-body');
+  box.innerHTML = '';
+  let draft = Object.assign({}, PLAN);
+  const modes = [
+    ['open', L('🔓 مفتوح للكل', '🔓 Open to everyone'), L('أي أحد يلعب الحماسي بدون اشتراك.', 'Anyone can play Spicy without subscribing.')],
+    ['quota', L('🎁 عدد مجاني باليوم', '🎁 Free cards per day'), L('كل جهاز ياخذ عدد بطاقات حماسية مجانية باليوم، وبعدها يطلب الاشتراك.', 'Each device gets a number of free Spicy cards a day, then sees the subscription.')],
+    ['locked', L('🔒 للمشتركين بس', '🔒 Subscribers only'), L('الحماسي مقفول لغير المشتركين.', 'Spicy is locked for non-subscribers.')]
+  ];
+  const row = el('div', 'admin-list');
+  const hotFreeWrap = el('div');
+  const paint = ()=>{
+    row.querySelectorAll('button').forEach(b=> b.classList.toggle('btn-primary', b.dataset.mode === draft.hot));
+    row.querySelectorAll('button').forEach(b=> b.classList.toggle('btn-ghost', b.dataset.mode !== draft.hot));
+    hotFreeWrap.classList.toggle('hidden', draft.hot !== 'quota');
+  };
+  modes.forEach(([id, label, hint])=>{
+    const b = miniButton(label, 'btn-ghost', ()=>{ draft.hot = id; paint(); });
+    b.dataset.mode = id;
+    b.title = hint;
+    row.appendChild(b);
+  });
+  box.appendChild(row);
+  const numField = (labelText, value, onChange)=>{
+    const wrap = el('div');
+    wrap.appendChild(el('p', 'hint-text', labelText));
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.min = '0'; inp.max = '500'; inp.value = value;
+    inp.oninput = ()=> onChange(parseInt(inp.value, 10));
+    wrap.appendChild(inp);
+    return wrap;
+  };
+  hotFreeWrap.appendChild(numField(L('كم بطاقة حماسية مجانية باليوم لكل جهاز؟', 'How many free Spicy cards per device per day?'), draft.hotFree, v=>{ draft.hotFree = v; }));
+  box.appendChild(hotFreeWrap);
+  box.appendChild(numField(L('كم بطاقة مجانية باليوم (كل المستويات)؟', 'How many free cards per day (all levels)?'), draft.freeDaily, v=>{ draft.freeDaily = v; }));
+  const status = el('p', 'hint-text', '');
+  box.appendChild(miniButton(L('💾 حفظ', '💾 Save'), 'btn-primary', async ()=>{
+    const hotFree = Number.isInteger(draft.hotFree) && draft.hotFree >= 0 ? draft.hotFree : PLAN.hotFree;
+    const free = Number.isInteger(draft.freeDaily) && draft.freeDaily > 0 ? draft.freeDaily : PLAN.freeDaily;
+    try{
+      await db.ref('config/plan').set({hot: draft.hot, hotFree, freeDaily: free, updatedAt: Date.now()});
+      PLAN = {hot: draft.hot, hotFree, freeDaily: free};
+      refreshLevelRows();
+      status.textContent = L('✅ انحفظ، ويتطبق على الكل من أول ما يفتحون اللعبة.', '✅ Saved. It applies to everyone the next time they open the game.');
+    }catch(e){
+      status.textContent = L('❌ ما انحفظ. تأكد إن قواعد القاعدة محدّثة.', '❌ Not saved. Make sure the database rules are published.');
+    }
+  }));
+  box.appendChild(status);
+  paint();
+}
+
 /* ---------------- admin ---------------- */
 const CARD_TYPES = ['سؤال','تحدي'];
 let adminLevel = 'light';
@@ -2722,7 +2816,7 @@ async function openAdmin(){
   const locked = document.getElementById('admin-locked');
   const subs = document.getElementById('admin-subs');
   const inbox = document.getElementById('admin-inbox');
-  [editor, locked, subs, inbox, document.getElementById('admin-stats')].forEach(el=> el.classList.add('hidden'));
+  [editor, locked, subs, inbox, document.getElementById('admin-stats'), document.getElementById('admin-plan')].forEach(el=> el.classList.add('hidden'));
   await authReady;
   await loadRoles();
 
@@ -2788,6 +2882,8 @@ async function openAdmin(){
   if(IS_ADMIN){
     subs.classList.remove('hidden');
     document.getElementById('admin-stats').classList.remove('hidden');
+    document.getElementById('admin-plan').classList.remove('hidden');
+    renderPlanAdmin();
     loadSubscribers().then(loadAdminStats);
     inbox.classList.remove('hidden');
     loadInbox();
@@ -5040,7 +5136,7 @@ function pickCard(room){
 // غرفة على المستوى الحماسي بدون اشتراك (مثلاً انتهى الاشتراك وسط اللعبة)
 function levelBlocked(){
   if(!lastRoom || !levelLocked(lastRoom.level, lastRoom)) return false;
-  openProModal('level');
+  openProModal(PLAN.hot === 'quota' ? 'hotLimit' : 'level');
   return true;
 }
 
@@ -5061,6 +5157,7 @@ async function drawCard(){
   });
   if(room){
     countFreeCard();
+    countHotCard(room);
     track('cardsDrawn');
     track('drawn_' + room.level);
   }
@@ -5073,7 +5170,7 @@ async function skipCard(){
     if(!pickCard(r)) return false;
     r.skippedAt = Date.now();
   });
-  if(room){ countFreeCard(); track('skips'); }
+  if(room){ countFreeCard(); countHotCard(room); track('skips'); }
 }
 
 async function markDone(){
