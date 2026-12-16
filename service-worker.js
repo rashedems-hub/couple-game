@@ -1,4 +1,4 @@
-const CACHE_NAME = 'couple-game-v6';
+const CACHE_NAME = 'couple-game-v8';
 const ASSETS = [
   './index.html',
   './manifest.json',

@@ -51,6 +51,19 @@
 • تقدر تلعب كزائر بدون تسجيل، وتقدر تحذف حسابك وبياناتك في أي وقت.
 • بدون إعلانات.
 
+سؤال اليوم
+- اربط حسابك بحساب شريكك مرة وحدة، وجاوبوا كل يوم على سؤال جديد.
+- إجابة شريكك ما تنكشف لك إلا بعد ما تجاوب أنت.
+
+حلالي بريميوم
+- المستوى الحماسي، وبطاقات وجولات بلا حدود كل يوم، واكتب بطاقاتك الخاصة.
+- اشتراك واحد يكفيكم أنتم الاثنين.
+- الخطط: شهري، أو سنوي، أو مدى الحياة بدفعة وحدة.
+- الاشتراك الشهري والسنوي يتجدد تلقائياً بنفس السعر إلا إذا ألغيته قبل نهاية الفترة بـ 24 ساعة على الأقل. يندفع المبلغ من حسابك في App Store، وتقدر تدير اشتراكك أو تلغيه من إعدادات حسابك.
+
+الشروط (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+سياسة الخصوصية: https://rashedems-hub.github.io/couple-game/privacy.html
+
 حلالي مخصص للأزواج المتزوجين فوق 18 سنة. كل تحدي اختياري، وتقدرون تتخطونه في أي وقت.
 
 للتواصل والاقتراحات: halalii.app@gmail.com
@@ -96,7 +109,7 @@ Apple يصغّرها تلقائياً لمقاسات الآيفون الأصغر
 
 ### Promotional Text
 ```
-4 couple games in one app: dares in three levels, Know Me?, Would You Rather and a Lucky Wheel. Play on two phones or pass one phone 💞
+4 couple games in one app: dares in three levels, Know Me?, Would You Rather and a Lucky Wheel. Play on two phones or pass one phone.
 ```
 
 ### Description
@@ -125,6 +138,19 @@ Halalii is a light, fun game for married couples that brings you closer and brea
 • Several color themes and gentle sounds.
 • Play as a guest without signing up, and delete your account and data at any time.
 • No ads.
+
+Question of the day
+- Link with your partner once, then answer a new question together every day.
+- Your partner's answer stays hidden until you answer too.
+
+Halalii Premium
+- The Spicy level, unlimited cards and rounds every day, and your own cards.
+- One subscription covers you both.
+- Plans: monthly, yearly, or lifetime with a single payment.
+- Monthly and yearly subscriptions renew automatically at the same price unless cancelled at least 24 hours before the end of the period. Payment is charged to your App Store account, and you can manage or cancel your subscription in your account settings.
+
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://rashedems-hub.github.io/couple-game/privacy.html
 
 Halalii is for married couples aged 18 and over. Every dare is optional and can be skipped at any time.
 
