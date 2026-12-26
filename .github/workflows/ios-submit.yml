@@ -1,0 +1,48 @@
+name: iOS submit
+
+# Sends an iOS version that is already on TestFlight to App Review: waits for the build
+# to finish processing, writes "What's New", attaches the build and submits it.
+# Once Apple approves it, it is released automatically. Run it from the Actions tab
+# after the "iOS app" workflow has uploaded the build.
+# Uses the same ASC_ISSUER_ID, ASC_KEY_ID and ASC_KEY_P8 secrets as "iOS app".
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'App Store version to submit (same as in "iOS app", e.g. 1.3.4)'
+        required: true
+      build_number:
+        description: 'Build number (empty = the newest build of this version)'
+        required: false
+        default: ''
+      notes_ar:
+        description: "What's New in Arabic (separate lines with ' | ')"
+        required: true
+        default: 'تحسينات في الأداء وإصلاح أخطاء'
+      notes_en:
+        description: "What's New in English (separate lines with ' | ')"
+        required: false
+        default: 'Performance improvements and bug fixes'
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: gem install fastlane --no-document
+      - name: Submit for review
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          NOTES_AR: ${{ inputs.notes_ar }}
+          NOTES_EN: ${{ inputs.notes_en }}
+          VERSION: ${{ inputs.version_name }}
+          BUILD: ${{ inputs.build_number }}
+        run: |
+          if [ -z "$ASC_KEY_P8" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ]; then echo "::error::Add the ASC_ISSUER_ID, ASC_KEY_ID and ASC_KEY_P8 secrets first"; exit 1; fi
+          fastlane ios submit version:"$VERSION" build:"$BUILD"
