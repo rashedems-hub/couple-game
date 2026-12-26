@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حلالي</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#170c1c">
+<meta name="theme-color" content="#fff7f3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="حلالي">
@@ -35,8 +35,14 @@
 </script>
 <script>
 // نطبّق الثيم المحفوظ قبل ما تنرسم الصفحة
+// الافتراضي صار "ورد وكريمي". مرة وحدة بس: اللي كان على الافتراضي القديم (العنابي) ينتقل له، ويقدر يرجع من الإعدادات
 (function(){
   var t = localStorage.getItem('cg_theme');
+  if(localStorage.getItem('cg_theme_v') !== '2'){
+    if(!t || t === 'rose'){ t = 'blush'; localStorage.setItem('cg_theme', t); }
+    localStorage.setItem('cg_theme_v', '2');
+  }
+  if(!t) t = 'blush';
   if(t === 'blush' || t === 'midnight') document.documentElement.setAttribute('data-theme', t);
 })();
 </script>
@@ -854,8 +860,8 @@ div.set-row{cursor:default;}
         <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none" opacity=".35"/></svg></span>
         <span class="set-label">الألوان</span>
         <div class="theme-row" id="theme-row" aria-label="الألوان">
-          <div class="theme-dot" data-t="rose" title="ليلة وردية"></div>
           <div class="theme-dot" data-t="blush" title="ورد وكريمي"></div>
+          <div class="theme-dot" data-t="rose" title="ليلة وردية"></div>
           <div class="theme-dot" data-t="midnight" title="ليل وذهب"></div>
         </div>
       </div>
@@ -1680,15 +1686,18 @@ initEmbers();
 /* ---------------- theme ---------------- */
 const THEME_COLORS = {rose:'#170c1c', blush:'#fff7f3', midnight:'#0a0e22'};
 function applyTheme(t){
-  if(!THEME_COLORS[t]) t = 'rose';
+  if(!THEME_COLORS[t]) t = 'blush';
   if(t === 'rose') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', t);
   localStorage.setItem('cg_theme', t);
   document.querySelector('meta[name="theme-color"]').setAttribute('content', THEME_COLORS[t]);
   document.querySelectorAll('.theme-dot').forEach(d=> d.classList.toggle('active', d.dataset.t === t));
+  // في التطبيق: لون كتابة شريط الحالة (الساعة والبطارية) يمشي مع الثيم، غامق على الفاتح وفاتح على الغامق
+  const SB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
+  if(SB) SB.setStyle({style: t === 'blush' ? 'LIGHT' : 'DARK'}).catch(()=>{});
 }
 document.querySelectorAll('.theme-dot').forEach(d=> d.onclick = ()=> applyTheme(d.dataset.t));
-applyTheme(localStorage.getItem('cg_theme') || 'rose');
+applyTheme(localStorage.getItem('cg_theme') || 'blush');
 
 /* ---------------- sounds (أصوات مولّدة بالمتصفح، بدون ملفات) ---------------- */
 let soundOn = localStorage.getItem('cg_sound') !== 'off';
