@@ -1,0 +1,64 @@
+# Lanes run by .github/workflows/ios-submit.yml.
+# submit: waits for the TestFlight build to finish processing, fills in "What's New",
+# attaches the build to the App Store version and sends it for review (released automatically once approved).
+default_platform(:ios)
+
+platform :ios do
+  lane :submit do |options|
+    version = options[:version].to_s
+    UI.user_error!("Pass version:1.2.3") if version.empty?
+    key = app_store_connect_api_key(
+      key_id: ENV["ASC_KEY_ID"],
+      issuer_id: ENV["ASC_ISSUER_ID"],
+      key_content: ENV["ASC_KEY_P8"]
+    )
+    app = Spaceship::ConnectAPI::App.find("com.halalii.app")
+    UI.user_error!("App not found") unless app
+
+    # Wait until the build for this version has finished processing (up to 60 minutes)
+    wanted = options[:build].to_s
+    build = nil
+    120.times do
+      builds = Spaceship::ConnectAPI::Build.all(app_id: app.id, version: version, sort: "-uploadedDate")
+      build = wanted.empty? ? builds.first : builds.find { |b| b.version == wanted }
+      break if build && build.processing_state == "VALID"
+      UI.user_error!("Build #{build.version} failed processing (#{build.processing_state})") if build && %w[FAILED INVALID].include?(build.processing_state)
+      UI.message(build ? "Build #{build.version} is #{build.processing_state}, waiting..." : "No build #{wanted} for #{version} yet, waiting...")
+      sleep 30
+    end
+    UI.user_error!("No processed build for #{version}") unless build && build.processing_state == "VALID"
+    UI.success("Using build #{build.version}")
+
+    # "What's New" only for the languages the listing already has
+    current = app.get_edit_app_store_version || app.get_live_app_store_version
+    locales = current ? current.get_app_store_version_localizations.map(&:locale) : []
+    locales = ["ar-SA"] if locales.empty?
+    split = ->(s) { s.to_s.gsub(" | ", "\n").gsub("\\n", "\n").strip }
+    notes = {}
+    notes["ar-SA"] = split.call(ENV["NOTES_AR"]) if locales.include?("ar-SA") && !split.call(ENV["NOTES_AR"]).empty?
+    notes["en-US"] = split.call(ENV["NOTES_EN"]) if locales.include?("en-US") && !split.call(ENV["NOTES_EN"]).empty?
+    UI.message("Languages on the listing: #{locales.join(', ')}; writing What's New for: #{notes.keys.join(', ')}")
+
+    deliver(
+      api_key: key,
+      app_identifier: "com.halalii.app",
+      platform: "ios",
+      app_version: version,
+      build_number: build.version,
+      release_notes: notes,
+      metadata_path: "./fastlane/metadata_submit",
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      skip_metadata: false,
+      skip_app_version_update: false,
+      submit_for_review: true,
+      automatic_release: true,
+      force: true,
+      run_precheck_before_submit: false,
+      submission_information: {
+        add_id_info_uses_idfa: false,
+        export_compliance_uses_encryption: false
+      }
+    )
+  end
+end

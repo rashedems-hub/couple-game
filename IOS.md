@@ -17,6 +17,16 @@
 2. الـ workflow يبني التطبيق على ماك سحابي ويرفعه لـ **App Store Connect**، وبعد 10 إلى 30 دقيقة يطلع في **TestFlight**.
 3. يحتاج 3 Secrets: `ASC_ISSUER_ID` و`ASC_KEY_ID` و`ASC_KEY_P8` (مفتاح App Store Connect API بصلاحية Admin).
 
+## الإرسال للمراجعة بدون دخول App Store Connect
+
+بعد ما يخلص workflow **iOS app** وتوصل النسخة TestFlight، شغّل workflow **iOS submit** من تبويب Actions:
+
+- `version_name`: نفس رقم النسخة (مثل 1.3.4).
+- `build_number`: خله فاضي عشان ياخذ أحدث بناء لهالنسخة.
+- `notes_ar` و `notes_en`: نص «What's New». افصل بين السطور بـ ` | `.
+
+الـ workflow ينتظر لين أبل تخلص معالجة البناء (لين 60 دقيقة)، ويكتب «What's New» للغات الموجودة في صفحة المتجر بس، ويختار البناء ويرسل النسخة للمراجعة، وتنزل للناس تلقائياً بعد الموافقة. ما يغيّر الوصف ولا الصور. يستخدم نفس أسرار مفتاح App Store Connect.
+
 ## التشغيل على الآيفون (لو عندك ماك)
 
 ```bash
