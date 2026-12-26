@@ -505,6 +505,8 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
 .count-badge{display:inline-block; min-width:20px; padding:1px 7px; margin-inline-start:6px; border-radius:999px; background:#e0475f; color:#fff; font-size:12px; font-weight:800;}
 .fb-row{display:flex; flex-direction:column; gap:6px; background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px; text-align:start;}
 .fb-row.unread{border-color:var(--border-strong); box-shadow:0 0 0 3px var(--tag-bg);}
+.fb-row .btn-row{flex-wrap:wrap;}
+.fb-row .btn-row .btn{flex:1 1 40%;}
 .fb-meta{font-size:12px; color:var(--text-dim);}
 .fb-msg{font-size:14.5px; line-height:1.8; color:var(--text); white-space:pre-wrap; word-break:break-word;}
 .fb-done{font-size:44px; margin:6px 0;}
@@ -5327,6 +5329,13 @@ async function loadInbox(){
   await refreshUnreadBadge();
   renderInbox();
 }
+// رابط كتابة رسالة جديدة في Gmail: تطبيق Gmail في الآيفون، وصفحة Gmail في غيره (أندرويد يفتحها بتطبيق Gmail)
+function gmailComposeUrl(to, subject){
+  if(IS_NATIVE && window.Capacitor.getPlatform() === 'ios'){
+    return `googlegmail://co?to=${encodeURIComponent(to)}&subject=${encodeURIComponent(subject)}`;
+  }
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}`;
+}
 function renderInbox(){
   const list = document.getElementById('admin-inbox-list');
   list.innerHTML = '';
@@ -5349,13 +5358,25 @@ function renderInbox(){
     const btns = document.createElement('div');
     btns.className = 'btn-row';
     if(m.email){
+      // الرد يفتح Gmail مباشرة (مو تطبيق البريد الافتراضي في الجوال)، وزر ثاني ينسخ الإيميل
       const reply = document.createElement('a');
       reply.className = 'btn btn-gold btn-sm';
       reply.style.textAlign = 'center';
       reply.style.textDecoration = 'none';
-      reply.textContent = L('↩️ رد', '↩️ Reply');
-      reply.href = 'mailto:' + m.email + '?subject=' + encodeURIComponent(L('رد من حلالي', 'Reply from Halalii'));
+      reply.textContent = L('↩️ رد بـ Gmail', '↩️ Reply in Gmail');
+      reply.href = gmailComposeUrl(m.email, L('رد من حلالي', 'Reply from Halalii'));
+      reply.target = '_blank';
+      reply.rel = 'noopener';
       btns.appendChild(reply);
+      const copy = document.createElement('button');
+      copy.className = 'btn btn-ghost btn-sm';
+      copy.textContent = L('📋 نسخ الإيميل', '📋 Copy email');
+      copy.onclick = async ()=>{
+        try{ await navigator.clipboard.writeText(m.email); copy.textContent = L('✓ انتسخ', '✓ Copied'); }
+        catch(e){ prompt(L('انسخ الإيميل:', 'Copy the email:'), m.email); }
+        setTimeout(()=>{ copy.textContent = L('📋 نسخ الإيميل', '📋 Copy email'); }, 1500);
+      };
+      btns.appendChild(copy);
     }
     const toggle = document.createElement('button');
     toggle.className = 'btn btn-ghost btn-sm';
