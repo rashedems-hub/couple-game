@@ -2597,6 +2597,9 @@ function countHotCard(room){
 }
 let PRO_STORE = false; // المتجر أكّد الاشتراك على هذا الجهاز (قبل ما يوصل للقاعدة)
 function isPro(){ return IS_ADMIN || isSubscriber() || PRO_STORE; }
+// علامة room.pro نكتبها بس إذا الاشتراك مؤكد في القاعدة (أو مدير)، لأن قواعد الأمان تتأكد منه.
+// تأكيد المتجر على الجهاز (PRO_STORE) يفتح المزايا لصاحبه على طول، والغرفة تصير مميزة للشريك أول ما يوصل التأكيد للقاعدة
+function canMarkRoomPro(){ return IS_ADMIN || isSubscriber(); }
 function gatingOn(){ return IS_NATIVE ? purchasesEnabled() : true; }
 function roomIsPro(room){ return !gatingOn() || isPro() || !!(room && room.pro); }
 function proLocked(){ return !roomIsPro(lastRoom); }
@@ -2623,7 +2626,7 @@ function countFreeCard(){
 }
 // لما أحد الزوجين يشترك وهم في لعبة، تصير الغرفة مميزة للاثنين
 function markRoomPro(){
-  if(lastRoom && !lastRoom.pro && isPro() && currentRoomCode){
+  if(lastRoom && !lastRoom.pro && canMarkRoomPro() && currentRoomCode){
     updateRoom(r=>{ if(r.pro) return false; r.pro = true; r.updatedAt = Date.now(); });
   }
 }
@@ -3317,6 +3320,13 @@ async function restorePurchases(status){
   }finally{ paywallBusy = false; }
 }
 
+// بالخلفية: ننتظر الاشتراك يوصل للقاعدة، عشان تصير الغرفة مميزة للشريك بعد (loadRoles تنادي markRoomPro)
+async function pollSubscription(){
+  for(let i = 0; i < 15 && !isSubscriber(); i++){
+    await new Promise(r=> setTimeout(r, 2000));
+    try{ await loadRoles(); }catch(e){}
+  }
+}
 // المتجر أكّد الدفع، وننتظر خادم RevenueCat يفعّل الاشتراك في قاعدة البيانات (عادةً ثواني)
 async function waitForSubscription(status){
   // المتجر أكّد: نفتح المزايا على طول، والبطاقات الخاصة تنتظر تأكيد الخادم
@@ -3326,6 +3336,7 @@ async function waitForSubscription(status){
   if(!document.getElementById('pro-modal-backdrop').classList.contains('hidden')){
     closeProModal();
     alert(L('تم الاشتراك ✓ استمتعوا 💞', "You're subscribed ✓ Enjoy 💞"));
+    pollSubscription();
     return;
   }
   status.textContent = L('تم الدفع ✓ جاري تفعيل اشتراكك...', 'Payment done ✓ Activating your subscription...');
@@ -5293,7 +5304,8 @@ async function sendFeedback(){
       type: feedbackType,
       message: message.slice(0, 2000),
       email: email.slice(0, 200),
-      createdAt: Date.now(),
+      // وقت الخادم: قواعد الأمان ترفض الأوقات البعيدة عن وقت الإرسال
+      createdAt: firebase.database.ServerValue.TIMESTAMP,
       read: false
     });
     textEl.value = '';
@@ -5313,7 +5325,8 @@ let INBOX = {};
 async function refreshUnreadBadge(){
   const badge = document.getElementById('admin-unread-badge');
   try{
-    const snap = await db.ref('feedback').limitToLast(200).once('value');
+    // آخر 200 رسالة حسب وقت الإرسال (مفهرس في قواعد الأمان)
+    const snap = await db.ref('feedback').orderByChild('createdAt').limitToLast(200).once('value');
     INBOX = snap.val() || {};
     const unread = Object.values(INBOX).filter(m=> !m.read).length;
     badge.textContent = unread;
@@ -5950,7 +5963,7 @@ async function createRoom(){
       deck,
       updatedAt: Date.now()
     };
-    if(isPro()) room.pro = true;
+    if(canMarkRoomPro()) room.pro = true;
     if(levelLocked(room.level, room)) room.level = 'light';
     if(createOnePhone){
       // الشريك على نفس الجوال: له معرّف محلي، وهذا الجهاز يلعب عن الاثنين
@@ -6018,7 +6031,7 @@ async function joinRoom(){
       r.players = r.players || {};
       r.players[myId] = me;
       if(r.leftBy === myId) delete r.leftBy;
-      if(isPro()) r.pro = true;
+      if(canMarkRoomPro()) r.pro = true;
       r.updatedAt = Date.now();
       return r;
     });
