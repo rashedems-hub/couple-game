@@ -79,7 +79,7 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
         "$level": {
-          ".validate": "$level.matches(/^(light|warm|hot)$/)",
+          ".validate": "$level.matches(/^(light|warm|hot|know|wyr|wheel)$/)",
           "$key": {
             ".validate": "$key.length <= 40 && newData.val() === 1"
           }
@@ -92,7 +92,7 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid",
         "$level": {
-          ".validate": "$level.matches(/^(light|warm|hot)$/)",
+          ".validate": "$level.matches(/^(light|warm|hot|know|wyr|wheel)$/)",
           "$key": {
             ".validate": "$key.length <= 40 && (newData.val() === 1 || newData.val() === -1)"
           }
