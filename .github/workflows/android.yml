@@ -69,11 +69,12 @@ jobs:
         if: env.HAS_KEY == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION_NAME: ${{ inputs.version_name }}
         run: |
-          cp android/app/build/outputs/bundle/release/app-release.aab halalii-${{ inputs.version_name }}-${{ github.run_number }}.aab
-          cp android/app/build/outputs/apk/release/app-release.apk halalii-${{ inputs.version_name }}-${{ github.run_number }}.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab "halalii-$VERSION_NAME-${{ github.run_number }}.aab"
+          cp android/app/build/outputs/apk/release/app-release.apk "halalii-$VERSION_NAME-${{ github.run_number }}.apk"
           gh release create "android-${{ github.run_number }}" halalii-*.aab halalii-*.apk \
-            --title "حلالي أندرويد ${{ inputs.version_name }} (${{ github.run_number }})" \
+            --title "حلالي أندرويد $VERSION_NAME (${{ github.run_number }})" \
             --notes "ارفع ملف .aab على Google Play Console. ملف .apk للتجربة المباشرة على الجوال."
       - name: Write release notes
         if: env.HAS_KEY == 'true' && env.HAS_PLAY == 'true' && inputs.track != 'none'
