@@ -2,14 +2,14 @@
   "appId": "com.halalii.app",
   "appName": "حلالي",
   "webDir": "www",
-  "backgroundColor": "#170c1c",
+  "backgroundColor": "#fff7f3",
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#170c1c"
+    "backgroundColor": "#fff7f3"
   },
   "plugins": {
     "StatusBar": {
-      "style": "DARK",
+      "style": "LIGHT",
       "overlaysWebView": true
     },
     "FirebaseMessaging": {

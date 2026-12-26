@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>حلالي</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#170c1c">
+<meta name="theme-color" content="#fff7f3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="حلالي">
@@ -35,8 +35,14 @@
 </script>
 <script>
 // نطبّق الثيم المحفوظ قبل ما تنرسم الصفحة
+// الافتراضي صار "ورد وكريمي". مرة وحدة بس: اللي كان على الافتراضي القديم (العنابي) ينتقل له، ويقدر يرجع من الإعدادات
 (function(){
   var t = localStorage.getItem('cg_theme');
+  if(localStorage.getItem('cg_theme_v') !== '2'){
+    if(!t || t === 'rose'){ t = 'blush'; localStorage.setItem('cg_theme', t); }
+    localStorage.setItem('cg_theme_v', '2');
+  }
+  if(!t) t = 'blush';
   if(t === 'blush' || t === 'midnight') document.documentElement.setAttribute('data-theme', t);
 })();
 </script>
@@ -384,6 +390,14 @@ label.field-label{display:block; width:100%; text-align:start; font-size:12.5px;
 .gift-box .gift-title{font-weight:800; margin:0 0 6px;}
 .gift-box .btn-row{justify-content:center; flex-wrap:wrap;}
 .pro-modal .btn{display:block; width:100%; margin-top:8px; text-decoration:none; box-sizing:border-box;}
+.vote-row{display:flex; align-items:center; justify-content:center; gap:8px; margin:6px 0 2px; font-size:12.5px; color:var(--text-dim);}
+.vote-btn{background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:5px 12px; font-size:16px; cursor:pointer; transition:transform .15s;}
+.vote-btn.on{background:var(--tag-bg); border-color:var(--accent); transform:scale(1.08);}
+.suggest-btn{display:block; margin:10px auto 0;}
+.mini-card .vote-row{color:var(--card-ink); opacity:.8; margin-top:12px;}
+.mini-card .vote-btn{background:rgba(0,0,0,.04); border-color:rgba(0,0,0,.12);}
+.mini-card .vote-btn.on{background:var(--tag-bg); border-color:var(--tag-ink);}
+.admin-votes{font-size:12px; color:var(--text-dim); margin:0 0 4px;}
 .small-close{margin-top:12px; font-size:13px; color:var(--text-dim); text-decoration:underline; cursor:pointer; background:none; border:none; font-family:'Tajawal',sans-serif;}
 
 .top-actions{display:flex; justify-content:space-between; align-items:center; width:100%; margin-bottom:12px;}
@@ -846,8 +860,8 @@ div.set-row{cursor:default;}
         <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none" opacity=".35"/></svg></span>
         <span class="set-label">الألوان</span>
         <div class="theme-row" id="theme-row" aria-label="الألوان">
-          <div class="theme-dot" data-t="rose" title="ليلة وردية"></div>
           <div class="theme-dot" data-t="blush" title="ورد وكريمي"></div>
+          <div class="theme-dot" data-t="rose" title="ليلة وردية"></div>
           <div class="theme-dot" data-t="midnight" title="ليل وذهب"></div>
         </div>
       </div>
@@ -1007,6 +1021,12 @@ div.set-row{cursor:default;}
       </div>
     </div>
 
+    <div class="vote-row hidden" id="vote-row">
+      <span>عجبتكم البطاقة؟</span>
+      <button class="vote-btn" id="vote-up" data-sfx-none onclick="voteCard(1)" aria-label="عجبتني">👍</button>
+      <button class="vote-btn" id="vote-down" data-sfx-none onclick="voteCard(-1)" aria-label="ما عجبتني">👎</button>
+    </div>
+
     <div id="empty-stage" class="empty-stage">بانتظار سحب البطاقة...</div>
     <div id="mini-stage" class="hidden" style="width:100%;"></div>
 
@@ -1016,6 +1036,7 @@ div.set-row{cursor:default;}
     </div>
 
     <button class="btn btn-primary hidden" id="btn-draw" data-sfx-none onclick="drawCard()">🎴 اسحب بطاقة</button>
+    <button class="link-btn suggest-btn hidden" id="btn-suggest" onclick="openSuggest()">💡 عندك فكرة تحدي؟ اقترحها علينا</button>
     <div class="game-acts">
       <button class="btn btn-ghost hidden" id="btn-skip" data-sfx-none onclick="skipCard()">تخطّي</button>
       <button class="btn btn-primary hidden" id="btn-done" data-sfx-none onclick="markDone()">خلصت التحدي ✓</button>
@@ -1039,6 +1060,20 @@ div.set-row{cursor:default;}
     <div class="level-modal pro-modal">
       <div id="pro-modal-body"></div>
       <button class="small-close" onclick="closeProModal()">إغلاق</button>
+    </div>
+  </div>
+
+  <!-- SUGGEST MODAL (اقتراح بطاقة) -->
+  <div class="level-modal-backdrop hidden" id="suggest-modal-backdrop">
+    <div class="level-modal pro-modal">
+      <h3 style="margin:0 0 6px;">💡 اقترح بطاقة</h3>
+      <p class="hint-text" id="suggest-intro">اكتب سؤال أو تحدي تتمنى تشوفه في اللعبة. نراجع الاقتراحات ونضيف الحلوة منها لبطاقات الكل.</p>
+      <div class="level-row" id="suggest-level-row"></div>
+      <div class="level-row" id="suggest-type-row" style="margin-top:8px;"></div>
+      <textarea id="suggest-text" maxlength="300" placeholder="مثلاً: وش أكثر شي تحبه في صوتي؟"></textarea>
+      <p class="hint-text hidden" id="suggest-msg"></p>
+      <button class="btn btn-gold" id="suggest-send" onclick="sendSuggestion()">📨 أرسل الاقتراح</button>
+      <button class="small-close" onclick="closeSuggest()">إغلاق</button>
     </div>
   </div>
 
@@ -1153,6 +1188,14 @@ div.set-row{cursor:default;}
         <span class="set-ic">🃏</span>
         <span class="set-label">البطاقات والإضافات<small class="set-sub">التحديات الرسمية: أضف وعدّل واحذف</small></span><span class="chev" aria-hidden="true"></span>
       </button>
+      <button class="set-row" onclick="openAdminSection('suggest')">
+        <span class="set-ic">💡</span>
+        <span class="set-label">اقتراحات البطاقات<span class="count-badge hidden" id="admin-menu-suggest"></span><small class="set-sub">اقتراحات اللاعبين للبطاقات، عدّلها وأضفها للبطاقات الرسمية</small></span><span class="chev" aria-hidden="true"></span>
+      </button>
+      <button class="set-row" onclick="openAdminSection('gamevotes')">
+        <span class="set-ic">⭐</span>
+        <span class="set-label">تقييم أسئلة الألعاب<small class="set-sub">👍👎 كم تعرفني ولو خيّروك وعجلة الحظ</small></span><span class="chev" aria-hidden="true"></span>
+      </button>
       <button class="set-row" onclick="openAdminSection('stats')">
         <span class="set-ic">📊</span>
         <span class="set-label">الإحصائيات<small class="set-sub">الزيارات واللعب والاشتراكات</small></span><span class="chev" aria-hidden="true"></span>
@@ -1175,6 +1218,7 @@ div.set-row{cursor:default;}
       <label class="field-label" style="text-align:center;">اختر المستوى</label>
       <div class="level-row" id="admin-level-row"></div>
 
+      <button class="btn btn-ghost btn-sm hidden" id="admin-sort-votes" style="margin-top:12px;" onclick="toggleVoteSort()">👍👎 رتّب حسب التقييم</button>
       <div id="admin-cards-list" class="admin-list"></div>
 
       <div class="divider-word">إضافة جديد</div>
@@ -1201,6 +1245,16 @@ div.set-row{cursor:default;}
       <div id="admin-gift" class="gift-box"></div>
       <input type="text" id="subs-filter" placeholder="ابحث بالإيميل أو الاسم" oninput="renderSubscribers()">
       <div id="admin-subs-list" class="admin-list"></div>
+    </div>
+
+    <div class="card-panel hidden" id="admin-suggest">
+      <p class="hint-text">اقتراحات اللاعبين. عدّل النص لو تبي، وبعدين أضفه للبطاقات الرسمية أو احذفه.</p>
+      <div id="admin-suggest-list" class="admin-list"></div>
+    </div>
+
+    <div class="card-panel hidden" id="admin-gamevotes">
+      <div class="level-row" id="admin-gv-tabs"></div>
+      <div id="admin-gv-list" class="admin-list"></div>
     </div>
 
     <div class="card-panel hidden" id="admin-inbox">
@@ -1303,13 +1357,82 @@ const DEFAULT_DECKS = {
   ]
 };
 
+// دفعات البطاقات الجديدة: كل دفعة لها رقم، وتنضاف مرة وحدة للتحديات الرسمية (وتحديات المشترك) حتى لو المدير عدّلها قبل.
+// عشان تنزل دفعة جديدة (مثلاً كل شهر): أضف عنصر جديد هنا برقم جديد
+const CARD_BATCHES = [
+  {id:'2612', cards:{
+    light: [
+      {type:'سؤال', text:'لو {زوجتك|زوجك} أكلة، وش {تكون|يكون}؟ وليش؟', en:'If {your wife|your husband} were a dish, what would {she|he} be? And why?'},
+      {type:'تحدي', text:'وصف{|ي} طلب {زوجتك|زوجك} المفضل من القهوة أو الشاي بالتفصيل، ولو غلطت{|ي} عليك كوب {لها|له} بكرة', en:'Describe {your wife’s|your husband’s} favorite coffee or tea order in detail. Get it wrong and you owe {her|him} a cup tomorrow'},
+      {type:'سؤال', text:'تتذكر{|ين} أول رسالة أرسلت{ها|يها} {لزوجتك|لزوجك}؟ وش كان فيها؟', en:'Do you remember the first message you ever sent {your wife|your husband}? What did it say?'},
+      {type:'تحدي', text:'عط{|ي} {زوجتك|زوجك} لقب دلع جديد وقول{|ي} ليش اخترت{ه|يه}', en:'Give {your wife|your husband} a new pet name and say why you picked it'},
+      {type:'سؤال', text:'وش أكثر عادة عند {زوجتك|زوجك} تضحكك؟', en:'Which of {your wife’s|your husband’s} habits makes you laugh the most?'},
+      {type:'تحدي', text:'ارسم{|ي} وجه {زوجتك|زوجك} في دقيقة وحدة وورّ{ها|يه} الرسمة 😄', en:'Draw {your wife’s|your husband’s} face in one minute and show {her|him} the result 😄'},
+      {type:'سؤال', text:'لو تسافرون بكرة لأي مكان في العالم، وين تختار{|ين}؟ وليش؟', en:'If you could travel anywhere in the world tomorrow, where would you go? Why?'},
+      {type:'تحدي', text:'قول{|ي} 5 كلمات توصف {زوجتك|زوجك} بسرعة وبدون تفكير', en:'Say 5 words that describe {your wife|your husband}, fast and without thinking'},
+      {type:'سؤال', text:'وش الشي اللي تعلمت{ه|يه} من {زوجتك|زوجك} وغيّرك للأحسن؟', en:'What have you learned from {your wife|your husband} that changed you for the better?'},
+      {type:'تحدي', text:'مثّلوا أول لقاء بينكم بالكلام والحركات', en:'Act out your first meeting, words and gestures included'},
+      {type:'سؤال', text:'وش الأكلة اللي {تسويها زوجتك|يسويها زوجك} وتحب{|ين}ها أكثر شي؟', en:'Which dish that {your wife makes|your husband makes} do you love the most?'},
+      {type:'تحدي', text:'امدح{|ي} {زوجتك|زوجك} 30 ثانية بدون ما توقف{|ين}', en:'Compliment {your wife|your husband} for 30 seconds without stopping'},
+      {type:'سؤال', text:'وش الحلم اللي تتمن{ى|ين} {زوجتك|زوجك} {تحققه|يحققه}؟ وكيف تقدر{|ين} تساعد{|ين}{ها|ه}؟', en:'What dream do you wish {your wife|your husband} could achieve? How can you help {her|him}?'},
+      {type:'تحدي', text:'صوّروا سيلفي مضحك مع بعض الحين', en:'Take a funny selfie together right now'}
+    ],
+    warm: [
+      {type:'تحدي', text:'ارسم{|ي} قلب بإصبعك على كف {زوجتك|زوجك} وقول{|ي} {لها|له} شي ما قلت{ه|يه} من زمان', en:'Draw a heart with your finger on {your wife’s|your husband’s} palm and tell {her|him} something you haven’t said in a while'},
+      {type:'سؤال', text:'متى أكثر لحظة حسيت{|ي} فيها إنك {تحب|تحبين} {زوجتك|زوجك} من كل قلبك؟', en:'When did you feel your love for {your wife|your husband} the most?'},
+      {type:'تحدي', text:'نام{|ي} على ذراع {زوجتك|زوجك} دقيقتين وأنتم تسولفون عن أول سنة زواج', en:'Rest on {your wife’s|your husband’s} arm for two minutes while you talk about your first year of marriage'},
+      {type:'سؤال', text:'وش الشي اللي {تسويه زوجتك|يسويه زوجك} لك وتحس{|ين} إنه أكبر دليل على حب{ها|ه}؟', en:'What does {your wife|your husband} do for you that feels like the biggest proof of {her|his} love?'},
+      {type:'تحدي', text:'قول{|ي} {لزوجتك|لزوجك} 3 أسباب خلتك {تختارها شريكة|تختارينه شريك} حياتك', en:'Tell {your wife|your husband} 3 reasons you chose {her|him} as your life partner'},
+      {type:'سؤال', text:'وش أكثر ريحة أو عطر يذكّرك {بزوجتك|بزوجك}؟', en:'Which scent or perfume reminds you most of {your wife|your husband}?'},
+      {type:'تحدي', text:'شبّكوا أصابعكم وقولوا لبعض أمنية لكم بعد عشر سنين', en:'Interlace your fingers and tell each other a wish for the two of you ten years from now'},
+      {type:'سؤال', text:'وش اللحظة اللي تمنيت{|ي} فيها إن الوقت يوقف وأنت{|ي} مع {زوجتك|زوجك}؟', en:'When did you wish time would stop while you were with {your wife|your husband}?'},
+      {type:'تحدي', text:'حط{|ي} يدك على قلب {زوجتك|زوجك} وقول{|ي} {لها|له} وش تحس{|ين} فيه الحين', en:'Put your hand on {your wife’s|your husband’s} heart and tell {her|him} what you feel right now'},
+      {type:'سؤال', text:'وش أحلى مفاجأة {سوّتها لك زوجتك|سوّاها لك زوجك}؟', en:'What’s the sweetest surprise {your wife|your husband} ever gave you?'},
+      {type:'تحدي', text:'اختار{|ي} صورة لكم مع بعض من جوالك وقول{|ي} وش تتذكر{|ين} عن هذاك اليوم', en:'Pick a photo of you two from your phone and share what you remember about that day'},
+      {type:'سؤال', text:'وش الكلمة اللي تحب{|ين} {زوجتك|زوجك} {تقولها|يقولها} لك قبل النوم؟', en:'What do you love {your wife|your husband} saying to you before you fall asleep?'},
+      {type:'تحدي', text:'لف{|ي} {زوجتك|زوجك} ببطانية واحضن{ها|يه}، واختاروا فيلم تشوفونه سوا', en:'Wrap {your wife|your husband} in a blanket, cuddle up and pick a movie to watch together'},
+      {type:'تحدي', text:'امسح{|ي} على شعر {زوجتك|زوجك} وقول{|ي} {لها|له} "أنا {محظوظ|محظوظة} فيك"', en:'Stroke {your wife’s|your husband’s} hair and tell {her|him} “I’m so lucky to have you”'}
+    ],
+    hot: [
+      {type:'تحدي', text:'ارقصوا رقصة بطيئة والأنوار خافتة، وخلوا عيونكم في عيون بعض لين تخلص', en:'Slow dance with the lights dimmed, eyes locked until the song ends'},
+      {type:'سؤال', text:'وش أكثر لبس {تلبسه زوجتك|يلبسه زوجك} وما تقدر{|ين} تشيل{|ين} عيونك عن{ها|ه}؟', en:'What does {your wife|your husband} wear that you can’t take your eyes off?'},
+      {type:'تحدي', text:'بوس{|ي} {زوجتك|زوجك} بوسة على كل خد، وبوسة ثالثة {هي تختار|هو يختار} مكانها', en:'Kiss {your wife|your husband} on each cheek, then a third kiss wherever {she|he} chooses'},
+      {type:'تحدي', text:'احضن{|ي} {زوجتك|زوجك} وخلوا أنفاسكم تمشي مع بعض دقيقة كاملة', en:'Hold {your wife|your husband} and match your breathing for a full minute'},
+      {type:'سؤال', text:'تتذكر{|ين} أول بوسة بينكم؟ وصف{|ي}ها بالتفصيل', en:'Do you remember your first kiss? Describe it in detail'},
+      {type:'تحدي', text:'أرسل{|ي} {لزوجتك|لزوجك} رسالة غزل جريئة على الجوال وخل{ها|يه} {تقراها|يقراها} قدامك', en:'Text {your wife|your husband} a bold, flirty message and watch {her|him} read it'},
+      {type:'سؤال', text:'وش الوقت اللي تشوف{|ين} فيه {زوجتك|زوجك} أجمل ما {تكون|يكون}؟', en:'When do you find {your wife|your husband} at {her|his} most attractive?'},
+      {type:'تحدي', text:'قرّب{|ي} من {زوجتك|زوجك} لين ما يبقى بينكم إلا شوي، وطالعوا بعض بدون كلام نص دقيقة', en:'Get so close to {your wife|your husband} that only inches separate you, and gaze at each other in silence for thirty seconds'},
+      {type:'تحدي', text:'بوس{|ي} يد {زوجتك|زوجك} وطلع{|ي} بالبوسات بهدوء لين كتف{ها|ه}', en:'Kiss {your wife’s|your husband’s} hand and slowly trail kisses up to {her|his} shoulder'},
+      {type:'سؤال', text:'وش أكثر مكان تحب{|ين} {زوجتك|زوجك} {تبوسك|يبوسك} فيه؟', en:'Where do you love {your wife|your husband} kissing you the most?'},
+      {type:'تحدي', text:'خل{|ي} {زوجتك|زوجك} {تغمض|يغمض} عيون{ها|ه}، وقول{|ي} {لها|له} بهمس كيف تتخيل{|ين} سهرتكم الجاية', en:'Have {your wife|your husband} close {her|his} eyes, and whisper how you picture your next evening together'},
+      {type:'تحدي', text:'امسك{|ي} يد {زوجتك|زوجك} وحط{ها|يها} على قلبك عشان {تحس|يحس} وش يسوي فيك قرب{ها|ه}', en:'Place {your wife’s|your husband’s} hand on your heart so {she|he} feels what being close to {her|him} does to you'},
+      {type:'سؤال', text:'لو عندكم ليلة كاملة لكم بروحكم، كيف تبي{|ن}ها تكون؟', en:'If you had a whole night just for the two of you, how would you want it to go?'},
+      {type:'تحدي', text:'بوسة طويلة الحين، واللي يبعد أول عليه كلمة غزل للثاني', en:'A long kiss right now, and whoever pulls away first owes the other a compliment'}
+    ]
+  }}
+];
+// نضيف للتحديات أي دفعة جديدة ما انضافت لها قبل (ونعلّمها عشان لو المدير حذف بطاقة منها ما ترجع)
+function withBatches(deck){
+  deck = deck || {};
+  deck._batches = deck._batches || {};
+  CARD_BATCHES.forEach(b=>{
+    if(deck._batches[b.id]) return;
+    LEVELS.forEach(lv=>{
+      deck[lv.id] = deck[lv.id] || {};
+      (b.cards[lv.id] || []).forEach((card, i)=>{ deck[lv.id][`b${b.id}_${i}`] = {...card}; });
+    });
+    deck._batches[b.id] = true;
+  });
+  return deck;
+}
+
 function personalize(text, gender){
   return String(text || '').replace(/\{([^{}|]*)\|([^{}]*)\}/g, (_, m, f)=> gender==='f' ? f : m);
 }
 
 // نص البطاقة ونوعها حسب اللغة (البطاقات اللي كتبها المدير أو المشترك بدون ترجمة تطلع بالعربي)
 const EN_CARD_BY_AR = {};
-Object.values(DEFAULT_DECKS).forEach(list=> list.forEach(c=>{ if(c.en) EN_CARD_BY_AR[c.text] = c.en; }));
+Object.values(DEFAULT_DECKS).concat(...CARD_BATCHES.map(b=> Object.values(b.cards))).forEach(list=> list.forEach(c=>{ if(c.en) EN_CARD_BY_AR[c.text] = c.en; }));
 // نسخة التطبيق (المتاجر): صياغة أخف لبعض تحديات المستوى الحماسي
 const STORE_SOFT = {
   'قبّل{|ي} رقبة {زوجتك|زوجك} بهدوء نص دقيقة':
@@ -1343,6 +1466,18 @@ const STATIC_EN = {
   'خروج': 'Exit',
   'تخطّي': 'Skip',
   'خلصت التحدي ✓': 'Done ✓',
+  'عجبتكم البطاقة؟': 'Like this card?',
+  'عجبتني': 'I like it',
+  'ما عجبتني': "I don't like it",
+  '💡 عندك فكرة تحدي؟ اقترحها علينا': '💡 Got a card idea? Suggest it',
+  '💡 اقترح بطاقة': '💡 Suggest a card',
+  'اكتب سؤال أو تحدي تتمنى تشوفه في اللعبة. نراجع الاقتراحات ونضيف الحلوة منها لبطاقات الكل.': "Write a question or dare you'd love to see in the game. We review suggestions and add the best ones to everyone's cards.",
+  'مثلاً: وش أكثر شي تحبه في صوتي؟': 'e.g. What do you love most about my voice?',
+  '📨 أرسل الاقتراح': '📨 Send suggestion',
+  '💡 اقتراحات البطاقات': '💡 Card suggestions',
+  'اقتراحات اللاعبين للبطاقات، عدّلها وأضفها للبطاقات الرسمية': 'Players\' card ideas: edit and add them to the official cards',
+  'اقتراحات اللاعبين. عدّل النص لو تبي، وبعدين أضفه للبطاقات الرسمية أو احذفه.': 'Card ideas from players. Edit the text if you like, then add it to the official cards or delete it.',
+  '👍👎 رتّب حسب التقييم': '👍👎 Sort by rating',
   'ابدأ لعبة جديدة': 'Start a new game',
   'اختاروا المستوى، وكل واحد من جواله': 'Pick a level, each on your own phone',
   'عندكم كود؟': 'Have a code?',
@@ -1485,6 +1620,9 @@ const STATIC_EN = {
   'يتطبق على الكل فوراً، بدون تحديث التطبيق. المشتركين دايم مفتوح لهم كل شي.': 'Applies to everyone right away, without an app update. Subscribers always have everything open.',
   'الحسابات المسجّلة واشتراكاتهم': 'Registered accounts and their subscriptions',
   'الرسائل': 'Messages',
+  'اقتراحات البطاقات': 'Card suggestions',
+  'تقييم أسئلة الألعاب': 'Game question ratings',
+  '👍👎 كم تعرفني ولو خيّروك وعجلة الحظ': '👍👎 Know Me, Would You Rather and the Lucky Wheel',
   'اقتراحات ورسائل المستخدمين': 'Suggestions and messages from users',
 };
 function applyStaticLang(){
@@ -1548,15 +1686,18 @@ initEmbers();
 /* ---------------- theme ---------------- */
 const THEME_COLORS = {rose:'#170c1c', blush:'#fff7f3', midnight:'#0a0e22'};
 function applyTheme(t){
-  if(!THEME_COLORS[t]) t = 'rose';
+  if(!THEME_COLORS[t]) t = 'blush';
   if(t === 'rose') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', t);
   localStorage.setItem('cg_theme', t);
   document.querySelector('meta[name="theme-color"]').setAttribute('content', THEME_COLORS[t]);
   document.querySelectorAll('.theme-dot').forEach(d=> d.classList.toggle('active', d.dataset.t === t));
+  // في التطبيق: لون كتابة شريط الحالة (الساعة والبطارية) يمشي مع الثيم، غامق على الفاتح وفاتح على الغامق
+  const SB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
+  if(SB) SB.setStyle({style: t === 'blush' ? 'LIGHT' : 'DARK'}).catch(()=>{});
 }
 document.querySelectorAll('.theme-dot').forEach(d=> d.onclick = ()=> applyTheme(d.dataset.t));
-applyTheme(localStorage.getItem('cg_theme') || 'rose');
+applyTheme(localStorage.getItem('cg_theme') || 'blush');
 
 /* ---------------- sounds (أصوات مولّدة بالمتصفح، بدون ملفات) ---------------- */
 let soundOn = localStorage.getItem('cg_sound') !== 'off';
@@ -1886,7 +2027,7 @@ const INFO_PAGES = {
         {nativeOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل البطاقات بلا حد يومي والمستوى الحماسي وكتابة التحديات الخاصة، متاحة للمشتركين، واشتراك واحد يشمل الزوجين وهم يلعبون مع بعض. الاشتراك يندفع عن طريق حسابك في App Store أو Google Play، ويظهر السعر والمدة قبل الدفع. الاشتراك الشهري والسنوي يتجدد تلقائياً في نهاية كل فترة، إلا إذا ألغيته قبل نهايتها بـ 24 ساعة على الأقل من إعدادات الاشتراكات في جوالك، ويبقى فعّال لين نهاية الفترة المدفوعة.', title_en:'6. Paid subscription', text_en:'Some features, such as unlimited daily cards, the Spicy level and writing your own challenges, are available to subscribers, and one subscription covers both partners while they play together. The subscription is paid through your App Store or Google Play account, and the price and period are shown before payment. Monthly and yearly subscriptions renew automatically at the end of each period unless you cancel it at least 24 hours before the period ends in your phone\'s subscription settings, and it stays active until the end of the paid period.'},
         {webOnly: true, title: '6. الاشتراك المدفوع', text: 'بعض المزايا، مثل كتابة التحديات الخاصة، متاحة للمشتركين فقط. مدة الاشتراك وسعره يتم توضيحهما قبل الدفع، ويتفعّل الاشتراك بعد تأكيد الدفع.', title_en:'6. Paid subscription', text_en:'Some features, such as writing your own challenges, are available to subscribers only. The subscription period and price are shown before payment, and the subscription is activated once payment is confirmed.'},
         {title: '7. الاستخدام الممنوع', text: 'يُمنع استخدام التطبيق لأي غرض مخالف للأنظمة أو للآداب العامة، أو محاولة الوصول لبيانات المستخدمين الآخرين، أو تعطيل الخدمة.', title_en:'7. Prohibited use', text_en:'You may not use the app for any purpose that breaks the law or public morals, try to access other users’ data, or disrupt the service.'},
-        {title: '8. البيانات اللي نجمعها', text: 'عند التسجيل: الإيميل والاسم (إن وُجد) وطريقة الدخول وتاريخ التسجيل. أثناء اللعب: الاسم اللي تكتبه وبيانات الغرفة وحالتها، وتنحذف الغرفة لما يطلع الطرفين. والتحديات الخاصة للمشترك محفوظة في حسابه ولا يطلع عليها غيره، وبطاقات التجربة المجانية تنحذف تلقائياً بعد 24 ساعة. وإذا ربطت حسابك بشريكك في «سؤال اليوم» نحفظ إجاباتكم واسمك، وما يشوف إجابتك إلا شريكك بعد ما يجاوب، وتنحذف لما تفكون الربط. ونجمع كذلك أرقام استخدام مجهولة (مثل عدد الغرف والتحديات المكتملة) بدون أسماء ولا محتوى.', title_en:'8. Data we collect', text_en:'When you sign up: your email, name (if provided), sign-in method and sign-up date. While playing: the name you enter and the room’s data and state; the room is deleted when both players leave. A subscriber’s private challenges are stored in their account and nobody else can see them, and free-trial cards are deleted automatically after 24 hours. If you link your account with your partner in “Question of the day”, we store your answers and your name; only your partner sees your answer, after they answer too, and it is deleted when you unlink. We also collect anonymous usage numbers (such as the number of rooms and completed challenges) without names or content.'},
+        {title: '8. البيانات اللي نجمعها', text: 'عند التسجيل: الإيميل والاسم (إن وُجد) وطريقة الدخول وتاريخ التسجيل. أثناء اللعب: الاسم اللي تكتبه وبيانات الغرفة وحالتها، وتنحذف الغرفة لما يطلع الطرفين. والتحديات الخاصة للمشترك محفوظة في حسابه ولا يطلع عليها غيره، وبطاقات التجربة المجانية تنحذف تلقائياً بعد 24 ساعة. وإذا ربطت حسابك بشريكك في «سؤال اليوم» نحفظ إجاباتكم واسمك، وما يشوف إجابتك إلا شريكك بعد ما يجاوب، وتنحذف لما تفكون الربط. ونحفظ في حسابك البطاقات اللي شفتها عشان ما تتكرر عليك، وتقييمك 👍👎 للبطاقات، ونص البطاقات اللي تقترحها علينا. ونجمع كذلك أرقام استخدام مجهولة (مثل عدد الغرف والتحديات المكتملة) بدون أسماء ولا محتوى.', title_en:'8. Data we collect', text_en:'When you sign up: your email, name (if provided), sign-in method and sign-up date. While playing: the name you enter and the room’s data and state; the room is deleted when both players leave. A subscriber’s private challenges are stored in their account and nobody else can see them, and free-trial cards are deleted automatically after 24 hours. If you link your account with your partner in “Question of the day”, we store your answers and your name; only your partner sees your answer, after they answer too, and it is deleted when you unlink. We also keep, in your account, the cards you have already seen so they don’t repeat, your 👍👎 ratings of cards, and the text of any cards you suggest to us. We also collect anonymous usage numbers (such as the number of rooms and completed challenges) without names or content.'},
         {title: '9. كيف نستخدم البيانات ونحميها', text: 'نستخدم البيانات لتشغيل اللعبة وإدارة الاشتراكات وتحسين التطبيق فقط، ولا نبيعها لأي طرف. البيانات محفوظة في خدمات Google Firebase، ومحمية بقواعد تمنع أي مستخدم من الوصول لبيانات غيره.', title_en:'9. How we use and protect data', text_en:'We use data only to run the game, manage subscriptions and improve the app, and we never sell it to anyone. Data is stored in Google Firebase and protected by rules that stop any user from accessing anyone else’s data.'},
         {title: '10. حذف الحساب', text: 'تقدر تحذف حسابك وبياناتك (نقاطك وتحدياتك الخاصة وإجابات سؤال اليوم وبيانات حسابك) في أي وقت من زر "حذف حسابي وبياناتي" أسفل هذي الصفحة وأنت مسجّل دخول، أو تطلب الحذف بالتواصل معنا.', title_en:'10. Deleting your account', text_en:'You can delete your account and data (your points, private challenges, daily question answers and account details) at any time with the “Delete my account and data” button at the bottom of this page while signed in, or by contacting us.'},
         {title: '11. إخلاء المسؤولية', text: 'التطبيق مقدّم "كما هو"، ولا نضمن خلوه من الأعطال أو توفره بشكل دائم، ولا نتحمل مسؤولية أي ضرر ناتج عن سوء استخدامه.', title_en:'11. Disclaimer', text_en:'The app is provided “as is”. We do not guarantee it will be free of errors or always available, and we are not responsible for any harm caused by misuse.'},
@@ -2813,7 +2954,7 @@ async function deleteAccount(){
   const uid = user.uid;
   if(currentRoomCode) await leaveRoom();
   if(await loadCouple()) await unlinkCouple(false);
-  await Promise.allSettled(['leaderboard', 'userDecks', 'users', 'pushTokens'].map(n=> db.ref(n + '/' + uid).remove()).concat(['c1', 'c2'].map(k=> db.ref(`userTrial/${uid}/cards/${k}`).remove())));
+  await Promise.allSettled(['leaderboard', 'userDecks', 'users', 'pushTokens', 'cardSeen', 'cardVotes'].map(n=> db.ref(n + '/' + uid).remove()).concat(['c1', 'c2'].map(k=> db.ref(`userTrial/${uid}/cards/${k}`).remove())));
   try{
     await user.delete(); // بعدها يدخل تلقائياً كزائر جديد
   }catch(e){
@@ -3001,14 +3142,14 @@ function defaultDeck(){
     out[lv.id] = {};
     DEFAULT_DECKS[lv.id].forEach((card, i)=>{ out[lv.id]['d'+i] = {...card}; });
   });
-  return out;
+  return withBatches(out);
 }
 
 async function loadOfficialDeck(){
   await authReady;
   try{
     const snap = await db.ref('officialDeck').once('value');
-    if(snap.exists()) return snap.val();
+    if(snap.exists()) return withBatches(snap.val());
   }catch(e){ console.error('official deck read failed', e); }
   return defaultDeck();
 }
@@ -3028,7 +3169,7 @@ async function deckForNewRoom(){
   if(isSubscriber() && !IS_ADMIN){
     try{
       const snap = await db.ref('userDecks/' + REAL_ID).once('value');
-      if(snap.exists()) return snap.val();
+      if(snap.exists()) return withBatches(snap.val());
     }catch(e){ console.error('deck read failed', e); }
   }
   return loadOfficialDeck();
@@ -3038,7 +3179,7 @@ async function loadEditDeck(){
   if(EDIT_DECK) return EDIT_DECK;
   try{
     const snap = await editDeckRef().once('value');
-    EDIT_DECK = snap.val();
+    EDIT_DECK = snap.val() && withBatches(snap.val());
   }catch(e){ console.error('deck read failed', e); }
   if(!EDIT_DECK) EDIT_DECK = await loadOfficialDeck();
   return EDIT_DECK;
@@ -3345,6 +3486,12 @@ async function openAdmin(){
     document.getElementById('admin-icon').textContent = '👑';
     document.getElementById('admin-menu').classList.remove('hidden');
     refreshUnreadBadge();
+    db.ref('cardSuggestions').once('value').then(snap=>{
+      const n = snap.numChildren();
+      const b = document.getElementById('admin-menu-suggest');
+      b.textContent = n;
+      b.classList.toggle('hidden', n === 0);
+    }).catch(()=>{});
     return;
   } else {
     title.textContent = L('تحدياتي الخاصة', 'My challenges');
@@ -3366,6 +3513,8 @@ const ADMIN_SECTIONS = {
   cards: {el:'admin-editor', icon:'🃏', title:['البطاقات والإضافات', 'Cards'], sub:['أي تعديل هنا يظهر لكل اللاعبين في الألعاب الجديدة', 'Any change here appears for all players in new games']},
   stats: {el:'admin-stats', icon:'📊', title:['الإحصائيات', 'Statistics'], sub:['آخر 30 يوم', 'Last 30 days']},
   members: {el:'admin-subs', icon:'👥', title:['الأعضاء', 'Members'], sub:['الحسابات المسجّلة واشتراكاتهم', 'Registered accounts and their subscriptions']},
+  suggest: {el:'admin-suggest', icon:'💡', title:['اقتراحات البطاقات', 'Card suggestions'], sub:['البطاقة اللي تضيفها تطلع لكل اللاعبين في الألعاب الجديدة', 'Cards you add appear for all players in new games']},
+  gamevotes: {el:'admin-gamevotes', icon:'⭐', title:['تقييم أسئلة الألعاب', 'Game question ratings'], sub:['الأسوأ تقييم أول، عشان تعرف وش نبدّل', 'Worst rated first, so you know what to replace']},
   plan: {el:'admin-plan', icon:'🔥', title:['الوضع الحماسي والحد المجاني', 'Spicy level and free limit'], sub:['افتح الحماسي أو حدّد عدد مجاني، بدون تحديث التطبيق', 'Open Spicy or set a free number, without an app update']},
   inbox: {el:'admin-inbox', icon:'📬', title:['الرسائل', 'Messages'], sub:['اقتراحات ورسائل المستخدمين', 'Suggestions and messages from users']}
 };
@@ -3384,8 +3533,15 @@ async function openAdminSection(name){
     renderNewTypeRow();
     const list = document.getElementById('admin-cards-list');
     list.innerHTML = `<p class="hint-text">${L('جاري التحميل...', 'Loading...')}</p>`;
-    await loadEditDeck();
+    document.getElementById('admin-sort-votes').classList.remove('hidden');
+    await Promise.all([loadEditDeck(), loadVoteTotals()]);
     renderAdminCards();
+  } else if(name === 'suggest'){
+    loadSuggestions();
+  } else if(name === 'gamevotes'){
+    document.getElementById('admin-gv-list').innerHTML = `<p class="hint-text">${L('جاري التحميل...', 'Loading...')}</p>`;
+    await loadVoteTotals();
+    renderGameVotes();
   } else if(name === 'stats'){
     document.getElementById('admin-stats-body').innerHTML = `<p class="hint-text">${L('جاري التحميل...', 'Loading...')}</p>`;
     await loadSubscribers();
@@ -4305,7 +4461,27 @@ const KNOW_QUESTIONS = [
   {q:'وش أول شي تسوي{|ن}ه أول ما تصح{ى|ين}؟', about:'وش أول شي {يسويه|تسويه} {name} أول ما {يصحى|تصحى}؟', options:['الجوال', 'القهوة', 'الصلاة', 'غفوة ثانية 😄'], en:{q:'What\'s the first thing you do when you wake up?', about:'What\'s the first thing {name} does on waking up?', options:['Phone', 'Coffee', 'Prayer', 'Snooze again 😄']}},
   {q:'وش أكثر شي تحب{|ين}ه فيني؟', about:'وش أكثر شي {يحبه|تحبه} {name} فيك؟', options:['الاهتمام', 'الضحكة', 'الحنية', 'الشكل'], en:{q:'What do you love most about me?', about:'What does {name} love most about you?', options:['How caring you are', 'Your laugh', 'Your tenderness', 'Your looks']}},
   {q:'لو تقدر{|ين} تغيّر{|ين} شي في روتيننا، وش يكون؟', about:'لو {يقدر|تقدر} {name} {يغيّر|تغيّر} شي في روتينكم، وش يكون؟', options:['طلعات أكثر', 'نوم أبكر', 'رياضة مع بعض', 'سوالف أكثر'], en:{q:'If you could change one thing in our routine, what would it be?', about:'If {name} could change one thing in your routine, what would it be?', options:['More outings', 'Earlier nights', 'Exercising together', 'More chats']}},
-  {q:'وش أكثر لون تحب{|ين}ه؟', about:'وش أكثر لون {يحبه|تحبه} {name}؟', options:['الأسود', 'الأبيض', 'الأزرق', 'الوردي أو الأحمر'], en:{q:'What\'s your favourite colour?', about:'What\'s {name}\'s favourite colour?', options:['Black', 'White', 'Blue', 'Pink or red']}}
+  {q:'وش أكثر لون تحب{|ين}ه؟', about:'وش أكثر لون {يحبه|تحبه} {name}؟', options:['الأسود', 'الأبيض', 'الأزرق', 'الوردي أو الأحمر'], en:{q:'What\'s your favourite colour?', about:'What\'s {name}\'s favourite colour?', options:['Black', 'White', 'Blue', 'Pink or red']}},
+  {q:'وش أكثر مكان تحب{|ين} نتعشى فيه؟', about:'وش أكثر مكان {يحب|تحب} {name} تتعشون فيه؟', options:['مطعم فخم', 'مطعم شعبي', 'بالبيت', 'كافيه هادي'], en:{q:'Where do you most love having dinner together?', about:'Where does {name} most love having dinner together?', options:['A fancy restaurant', 'A local spot', 'At home', 'A quiet café']}},
+  {q:'وش أكثر شي يضحكك؟', about:'وش أكثر شي يضحّك {name}؟', options:['المقالب', 'النكت', 'المواقف العفوية', 'المقاطع المضحكة'], en:{q:'What makes you laugh the most?', about:'What makes {name} laugh the most?', options:['Pranks', 'Jokes', 'Silly everyday moments', 'Funny videos']}},
+  {q:'لو ربحت{|ي} مليون، وش أول شي تسوي{|ن}؟', about:'لو {ربح|ربحت} {name} مليون، وش أول شي {يسويه|تسويه}؟', options:['سفرة', 'بيت أو أرض', 'مشروع', 'صدقة وهدايا للأهل'], en:{q:'If you won a million, what would you do first?', about:'If {name} won a million, what would they do first?', options:['Travel', 'A house or land', 'Start a business', 'Charity and gifts for family']}},
+  {q:'وش أكثر شي تحب{|ين}ه في بيتنا؟', about:'وش أكثر شي {يحبه|تحبه} {name} في بيتكم؟', options:['الصالة', 'غرفة النوم', 'المطبخ', 'الحوش أو البلكونة'], en:{q:'What do you love most about our home?', about:'What does {name} love most about your home?', options:['The living room', 'The bedroom', 'The kitchen', 'The yard or balcony']}},
+  {q:'وش نوع الهدية اللي ما تحب{|ين}ها؟', about:'وش نوع الهدية اللي ما {يحبها|تحبها} {name}؟', options:['فلوس', 'ملابس', 'شي ما له فايدة', 'هدية متأخرة'], en:{q:'What kind of gift do you dislike?', about:'What kind of gift does {name} dislike?', options:['Cash', 'Clothes', 'Something useless', 'A late gift']}},
+  {q:'كيف تحب{|ين} تقضي{|ن} يوم ميلادك؟', about:'كيف {يحب|تحب} {name} {يقضي|تقضي} يوم ميلاد{ه|ها}؟', options:['حفلة مع الأهل', 'طلعة لنا بروحنا', 'مفاجأة', 'يوم عادي بدون احتفال'], en:{q:'How do you like to spend your birthday?', about:'How does {name} like to spend their birthday?', options:['A party with family', 'A date just for us', 'A surprise', 'An ordinary day, no fuss']}},
+  {q:'وش أكثر شي تخاف{|ين} منه؟', about:'وش أكثر شي {يخاف|تخاف} منه {name}؟', options:['الحشرات', 'المرتفعات', 'الظلام', 'الطيران'], en:{q:'What are you most afraid of?', about:'What is {name} most afraid of?', options:['Insects', 'Heights', 'The dark', 'Flying']}},
+  {q:'وش أكثر تطبيق تستخدم{|ين}ه؟', about:'وش أكثر تطبيق {يستخدمه|تستخدمه} {name}؟', options:['واتساب', 'سناب أو انستقرام', 'يوتيوب أو تيك توك', 'إكس'], en:{q:'Which app do you use the most?', about:'Which app does {name} use the most?', options:['WhatsApp', 'Snapchat or Instagram', 'YouTube or TikTok', 'X']}},
+  {q:'وش أكثر شي تشتاق{|ين} له من أيام الطفولة؟', about:'وش أكثر شي {يشتاق|تشتاق} له {name} من أيام الطفولة؟', options:['اللعب مع الأصحاب', 'بيت الأهل', 'المدرسة', 'رمضان والعيد زمان'], en:{q:'What do you miss most from childhood?', about:'What does {name} miss most from childhood?', options:['Playing with friends', 'The family home', 'School', 'Ramadan and Eid back then']}},
+  {q:'وش الصفة اللي تتمن{ى|ين}ها أكثر في شريك حياتك؟', about:'وش الصفة اللي {يتمناها|تتمناها} {name} أكثر في شريك حيات{ه|ها}؟', options:['الحنية', 'الصراحة', 'الاهتمام', 'خفة الدم'], en:{q:'Which quality do you value most in a life partner?', about:'Which quality does {name} value most in a life partner?', options:['Tenderness', 'Honesty', 'Attention', 'A sense of humour']}},
+  {q:'وش أكثر وجبة تحب{|ين}ها في اليوم؟', about:'وش أكثر وجبة {يحبها|تحبها} {name} في اليوم؟', options:['الفطور', 'الغداء', 'العشاء', 'السناكات بين الوجبات'], en:{q:'Which meal of the day do you love most?', about:'Which meal of the day does {name} love most?', options:['Breakfast', 'Lunch', 'Dinner', 'Snacks in between']}},
+  {q:'وش تسوي{|ن} لما ما يجيك نوم؟', about:'وش {يسوي|تسوي} {name} لما ما {يجيه|يجيها} نوم؟', options:['الجوال', 'قراءة', 'أتقلب لين أنام', 'أقوم آكل شي'], en:{q:'What do you do when you can\'t sleep?', about:'What does {name} do when they can\'t sleep?', options:['My phone', 'Read', 'Toss and turn', 'Get up for a snack']}},
+  {q:'وش أكثر شي يخليك تحس{|ين} إنك {مهم|مهمة} عندي؟', about:'وش أكثر شي يخلي {name} {يحس إنه مهم|تحس إنها مهمة} عندك؟', options:['أسأل عنك', 'أتذكر التفاصيل', 'أخصص لك وقت', 'أفاجئك'], en:{q:'What makes you feel most important to me?', about:'What makes {name} feel most important to you?', options:['When I check on you', 'When I remember details', 'When I make time for you', 'When I surprise you']}},
+  {q:'وش أحلى طريقة تصحى{|ن} فيها؟', about:'وش أحلى طريقة {يصحى|تصحى} فيها {name}؟', options:['بوسة', 'ريحة قهوة', 'بدون منبه', 'صوت هادي يناديني'], en:{q:'What\'s the nicest way to wake up?', about:'What\'s the nicest way for {name} to wake up?', options:['A kiss', 'The smell of coffee', 'No alarm', 'A soft voice calling me']}},
+  {q:'لو بنسافر بكرة، وش أول شي تحط{|ين}ه بالشنطة؟', about:'لو بتسافرون بكرة، وش أول شي {يحطه|تحطه} {name} بالشنطة؟', options:['الشاحن', 'العطر', 'الملابس', 'الأدوية والأغراض الشخصية'], en:{q:'If we travelled tomorrow, what would you pack first?', about:'If you travelled tomorrow, what would {name} pack first?', options:['The charger', 'Perfume', 'Clothes', 'Medicine and toiletries']}},
+  {q:'وش أكثر شي تحب{|ين} نسويه مع بعض بالبيت؟', about:'وش أكثر شي {يحب|تحب} {name} تسوونه مع بعض بالبيت؟', options:['نشوف فيلم', 'نطبخ', 'نسولف', 'نلعب'], en:{q:'What do you love doing together at home?', about:'What does {name} love doing together at home?', options:['Watch a film', 'Cook', 'Talk', 'Play games']}},
+  {q:'وش أكثر شي يوترك؟', about:'وش أكثر شي يوتّر {name}؟', options:['الشغل أو الدراسة', 'الفلوس', 'الزحمة', 'المواعيد المتأخرة'], en:{q:'What stresses you out the most?', about:'What stresses {name} out the most?', options:['Work or study', 'Money', 'Traffic', 'Running late']}},
+  {q:'وش أكثر كلمة تقول{|ين}ها في يومك؟', about:'وش أكثر كلمة {يقولها|تقولها} {name} في يوم{ه|ها}؟', options:['يلا', 'إن شاء الله', 'تمام', 'والله'], en:{q:'Which word do you say most in a day?', about:'Which word does {name} say most in a day?', options:['Yalla', 'Inshallah', 'OK', 'Wallah']}},
+  {q:'وش تفضّل{|ين} في السفر؟', about:'وش {يفضّل|تفضّل} {name} في السفر؟', options:['فندق فخم', 'شقة مثل البيت', 'منتجع', 'كوخ في الطبيعة'], en:{q:'Where would you rather stay when travelling?', about:'Where would {name} rather stay when travelling?', options:['A luxury hotel', 'A homely apartment', 'A resort', 'A cabin in nature']}},
+  {q:'وش أكثر شي يفرحك مني بدون سبب؟', about:'وش أكثر شي يفرّح {name} منك بدون سبب؟', options:['رسالة حب', 'هدية صغيرة', 'حضن مفاجئ', 'طلعة مفاجأة'], en:{q:'What little thing from me makes you happiest, for no reason?', about:'What little thing from you makes {name} happiest, for no reason?', options:['A love message', 'A small gift', 'A surprise hug', 'A surprise outing']}}
 ];
 
 const WYR_QUESTIONS = [
@@ -4328,7 +4504,27 @@ const WYR_QUESTIONS = [
   {a:'سهرة سوالف لين الفجر', b:'نوم بدري وفطور برا الصبح', a_en:'Chatting until dawn', b_en:'An early night and breakfast out'},
   {a:'كل سنة نسافر لمكان جديد', b:'نرجع لنفس المكان اللي نحبه', a_en:'Travel somewhere new every year', b_en:'Go back to the same place we love'},
   {a:'حضن طويل', b:'بوسة سريعة', a_en:'A long hug', b_en:'A quick kiss'},
-  {a:'رقصة هادية بالبيت', b:'تمشية تحت المطر', a_en:'A slow dance at home', b_en:'A walk in the rain'}
+  {a:'رقصة هادية بالبيت', b:'تمشية تحت المطر', a_en:'A slow dance at home', b_en:'A walk in the rain'},
+  {a:'تعرف وش هديتك قبل', b:'تتفاجأ فيها', a_en:'Know your gift in advance', b_en:'Be surprised by it'},
+  {a:'قهوة الصبح مع بعض', b:'شاي المغرب مع بعض', a_en:'Morning coffee together', b_en:'Sunset tea together'},
+  {a:'سفرة طويلة مرة بالسنة', b:'سفرات قصيرة كل كم شهر', a_en:'One long trip a year', b_en:'Short trips every few months'},
+  {a:'نتكلم بالساعات', b:'نجلس ساكتين ومرتاحين مع بعض', a_en:'Talk for hours', b_en:'Sit together in comfortable silence'},
+  {a:'بيت صغير مليان حب', b:'قصر كبير وهادي', a_en:'A small house full of love', b_en:'A big, quiet mansion'},
+  {a:'رحلة بالسيارة', b:'رحلة بالطيارة', a_en:'A road trip', b_en:'A trip by plane'},
+  {a:'نطلع نتمشى بالليل', b:'نجلس بالبيت ونطلب حلا', a_en:'A night walk', b_en:'Stay in and order dessert'},
+  {a:'فطور بالسرير', b:'عشاء على ضوء الشموع', a_en:'Breakfast in bed', b_en:'A candlelit dinner'},
+  {a:'نتعلم هواية جديدة مع بعض', b:'كل واحد يعلّم الثاني هوايته', a_en:'Learn a new hobby together', b_en:'Teach each other your hobbies'},
+  {a:'نعيش قرب البحر', b:'نعيش قرب الجبال', a_en:'Live by the sea', b_en:'Live near the mountains'},
+  {a:'نحتفل بكل مناسبة', b:'نحتفل بالمناسبات الكبيرة بس', a_en:'Celebrate every occasion', b_en:'Celebrate only the big ones'},
+  {a:'رسالة صوتية طويلة', b:'رسالة مكتوبة طويلة', a_en:'A long voice note', b_en:'A long written message'},
+  {a:'نصلّح خلافنا على طول', b:'ناخذ وقت نهدأ وبعدين نتكلم', a_en:'Sort out a disagreement right away', b_en:'Take time to cool off, then talk'},
+  {a:'يوم سبا مع بعض', b:'يوم مغامرة مع بعض', a_en:'A spa day together', b_en:'An adventure day together'},
+  {a:'صور كثيرة لذكرياتنا', b:'نعيش اللحظة بدون تصوير', a_en:'Lots of photos of our memories', b_en:'Live the moment without photos'},
+  {a:'أغنية خاصة فينا', b:'مكان خاص فينا', a_en:'A song that\'s ours', b_en:'A place that\'s ours'},
+  {a:'نطبخ أكلة جديدة', b:'نطلب أكلتنا المفضلة', a_en:'Cook something new', b_en:'Order our favourite food'},
+  {a:'شاليه مع الأهل', b:'شاليه لنا بروحنا', a_en:'A chalet with family', b_en:'A chalet just for us'},
+  {a:'نخطط لكل شي', b:'نمشيها على البركة', a_en:'Plan everything', b_en:'Go with the flow'},
+  {a:'هدية تختارها بنفسك', b:'هدية شريكك يختارها لك', a_en:'A gift you choose yourself', b_en:'A gift your partner chooses for you'}
 ];
 
 const MODES = [
@@ -4363,11 +4559,6 @@ async function setMode(id){
   });
 }
 
-function pickUnused(len, used){
-  let available = [...Array(len).keys()].filter(i=> !used.includes(i));
-  if(available.length === 0){ used.length = 0; available = [...Array(len).keys()]; }
-  return available[Math.floor(Math.random() * available.length)];
-}
 function addScore(r, id, pts){
   r.score = r.score || {};
   r.score[id] = (r.score[id] || 0) + pts;
@@ -4394,14 +4585,16 @@ function miniButton(label, cls, onclick){
 async function startKnow(){
   if(!freeCardAllowed()) return;
   countFreeCard();
-  await updateRoom(r=>{
+  await loadCardMemory();
+  const room = await updateRoom(r=>{
     if(r.mode !== 'know' || (r.mini && !r.mini.revealed) || turnOf(r) !== myId) return false;
     r.usedKnow = r.usedKnow || [];
-    const q = pickUnused(KNOW_QUESTIONS.length, r.usedKnow);
+    const q = pickFresh(KNOW_QUESTIONS.length, r.usedKnow, 'know');
     r.usedKnow.push(q);
     r.mini = {kind:'know', q, subject:myId, answer:-1, guess:-1, revealed:false, correct:false, ts:Date.now()};
     r.updatedAt = Date.now();
   });
+  if(room && room.mini) markSeenKey('know', 'q' + room.mini.q, rangeKeys(KNOW_QUESTIONS.length));
 }
 async function knowAnswer(i){
   await updateRoom(r=>{
@@ -4499,6 +4692,7 @@ function renderKnow(room, stage, banner){
   res.appendChild(el('div', '', L(`تخمين ${guesserName}: ${Q.options[m.guess]} ${m.correct ? '✅' : '❌'}`, `${guesserName}'s guess: ${Q.options[m.guess]} ${m.correct ? '✅' : '❌'}`)));
   if(m.correct) res.appendChild(el('div', 'mini-points', L(`+${KNOW_POINTS} ⭐ لـ ${guesserName}`, `+${KNOW_POINTS} ⭐ for ${guesserName}`)));
   card.appendChild(res);
+  card.appendChild(miniVoteRow('know', 'q' + m.q));
   stage.appendChild(miniButton(L('التالي ⬅️', 'Next ➡️'), 'btn-primary', knowNext));
 }
 
@@ -4506,14 +4700,16 @@ function renderKnow(room, stage, banner){
 async function startWyr(){
   if(!freeCardAllowed()) return;
   countFreeCard();
-  await updateRoom(r=>{
+  await loadCardMemory();
+  const room = await updateRoom(r=>{
     if(r.mode !== 'wyr' || (r.mini && !r.mini.revealed)) return false;
     r.usedWyr = r.usedWyr || [];
-    const q = pickUnused(WYR_QUESTIONS.length, r.usedWyr);
+    const q = pickFresh(WYR_QUESTIONS.length, r.usedWyr, 'wyr');
     r.usedWyr.push(q);
     r.mini = {kind:'wyr', q, revealed:false, match:false, ts:Date.now()};
     r.updatedAt = Date.now();
   });
+  if(room && room.mini) markSeenKey('wyr', 'q' + room.mini.q, rangeKeys(WYR_QUESTIONS.length));
 }
 async function wyrPick(i){
   await updateRoom(r=>{
@@ -4583,6 +4779,7 @@ function renderWyr(room, stage, banner){
   });
   res.appendChild(el('div', 'mini-points', m.match ? L(`+${WYR_POINTS} ⭐ لكل واحد`, `+${WYR_POINTS} ⭐ each`) : L('وهذا اللي يحلّي السوالف، تناقشوا ليش اخترتوا كذا 😉', "That's what makes it fun, talk about why you each chose that 😉")));
   card.appendChild(res);
+  card.appendChild(miniVoteRow('wyr', 'q' + m.q));
   stage.appendChild(miniButton(L('سؤال جديد ⬅️', 'New question ➡️'), 'btn-primary', startWyr));
 }
 
@@ -4590,14 +4787,14 @@ function renderWyr(room, stage, banner){
 // اللي عليه الدور يدوّر، والنص يتغير حسب جنسه: {للزوج|للزوجة}
 // lucky: النقاط تنضاف على طول بدون تحدي
 const WHEEL_SEGMENTS = [
-  {emoji:'🤗', name:'حضن', text:'{احضن|احضني} {زوجتك|زوجك} حضن طويل لين تعدّون للعشرة', points:10, color:'#f3a6b8', name_en:'Hug', text_en:'Hug {your wife|your husband} until you both count to ten'},
-  {emoji:'💬', name:'كلمة حلوة', text:'{قول|قولي} 3 أشياء تحب{|ين}ها في {زوجتك|زوجك}', points:10, color:'#f7d6a0', name_en:'Sweet words', text_en:'Tell {your wife|your husband} 3 things you love about {her|him}'},
-  {emoji:'💆', name:'مساج', text:'{سوّ|سوّي} مساج لكتوف {زوجتك|زوجك} لمدة دقيقتين', points:15, color:'#c9b3e6', name_en:'Massage', text_en:'Give {your wife|your husband} a two-minute shoulder massage'},
+  {alts:[{text:'احضن{|ي} {زوجتك|زوجك} من الخلف وقول{|ي} {لها|له} كلمة حلوة', text_en:'Hug {your wife|your husband} from behind and say something sweet'}, {text:'احضن{|ي} {زوجتك|زوجك} وتمايلوا مع بعض كأنكم ترقصون', text_en:'Hug {your wife|your husband} and sway together like you\'re dancing'}, {text:'حضن قوي لين يضحك واحد منكم 😄', text_en:'A big squeeze of a hug until one of you laughs 😄'}], emoji:'🤗', name:'حضن', text:'{احضن|احضني} {زوجتك|زوجك} حضن طويل لين تعدّون للعشرة', points:10, color:'#f3a6b8', name_en:'Hug', text_en:'Hug {your wife|your husband} until you both count to ten'},
+  {alts:[{text:'قول{|ي} {لزوجتك|لزوجك} وش أكثر شي تفتخر{|ين} في{ها|ه}', text_en:'Tell {your wife|your husband} what makes you proudest of {her|him}'}, {text:'غازل{|ي} {زوجتك|زوجك} بجملة من تأليفك', text_en:'Flirt with {your wife|your husband} using a line you make up'}, {text:'قول{|ي} {لزوجتك|لزوجك} شكراً على 3 أشياء {سوّتها|سوّاها} لك', text_en:'Thank {your wife|your husband} for 3 things {she|he} has done for you'}], emoji:'💬', name:'كلمة حلوة', text:'{قول|قولي} 3 أشياء تحب{|ين}ها في {زوجتك|زوجك}', points:10, color:'#f7d6a0', name_en:'Sweet words', text_en:'Tell {your wife|your husband} 3 things you love about {her|him}'},
+  {alts:[{text:'دلّك{|ي} يدين {زوجتك|زوجك} دقيقتين', text_en:'Massage {your wife\'s|your husband\'s} hands for two minutes'}, {text:'دلّك{|ي} راس {زوجتك|زوجك} بهدوء دقيقتين', text_en:'Gently massage {your wife\'s|your husband\'s} head for two minutes'}, {text:'دلّك{|ي} رجول {زوجتك|زوجك} دقيقتين', text_en:'Massage {your wife\'s|your husband\'s} feet for two minutes'}], emoji:'💆', name:'مساج', text:'{سوّ|سوّي} مساج لكتوف {زوجتك|زوجك} لمدة دقيقتين', points:15, color:'#c9b3e6', name_en:'Massage', text_en:'Give {your wife|your husband} a two-minute shoulder massage'},
   {emoji:'⭐', name:'ضربة حظ', text:'ضربة حظ! تاخذ{|ين} النقاط بدون أي تحدي 🎉', points:20, color:'#ffd66b', lucky:true, name_en:'Lucky spin', text_en:'Lucky spin! You get the points with no dare 🎉'},
-  {emoji:'💋', name:'بوسة', text:'{بوس|بوسي} {زوجتك|زوجك} على جبين{ها|ه}', points:10, color:'#f08aa4', name_en:'Kiss', text_en:'Kiss {your wife|your husband} on the forehead'},
-  {emoji:'📸', name:'ذكرى', text:'احك{|ي} أحلى ذكرى لك مع {زوجتك|زوجك}، وليش ما تنساها', points:10, color:'#a9d3e8', name_en:'Memory', text_en:'Share your favourite memory with {your wife|your husband}, and why you never forget it'},
-  {emoji:'🎁', name:'طلب', text:'{زوجتك تطلب|زوجك يطلب} منك طلب بسيط، و{تنفذه|تنفذينه} الحين', points:15, color:'#b9e3c6', name_en:'Request', text_en:'{Your wife|Your husband} asks you for one small thing, and you do it right now'},
-  {emoji:'😂', name:'تقليد', text:'{قلّد|قلّدي} {زوجتك|زوجك} في شي {تسويه|يسويه} دايم، لين {تضحك|يضحك}', points:10, color:'#f5c0a0', name_en:'Impression', text_en:'Imitate something {your wife|your husband} always does until {she laughs|he laughs}'}
+  {alts:[{text:'بوس{|ي} يد {زوجتك|زوجك}', text_en:'Kiss {your wife\'s|your husband\'s} hand'}, {text:'بوس{|ي} خد {زوجتك|زوجك} وقول{|ي} {لها|له} أحبك', text_en:'Kiss {your wife\'s|your husband\'s} cheek and say I love you'}, {text:'3 بوسات سريعة في 3 أماكن {تختارها زوجتك|يختارها زوجك}', text_en:'3 quick kisses in 3 places {your wife|your husband} picks'}], emoji:'💋', name:'بوسة', text:'{بوس|بوسي} {زوجتك|زوجك} على جبين{ها|ه}', points:10, color:'#f08aa4', name_en:'Kiss', text_en:'Kiss {your wife|your husband} on the forehead'},
+  {alts:[{text:'احك{|ي} عن أول مرة حسيت{|ي} إنك {تحب|تحبين} {زوجتك|زوجك}', text_en:'Tell the story of the first time you felt you loved {your wife|your husband}'}, {text:'احك{|ي} أضحك موقف صار لكم مع بعض', text_en:'Tell the funniest thing that ever happened to you two'}, {text:'احك{|ي} عن يوم زواجكم: وش أكثر لحظة تتذكر{|ين}ها؟', text_en:'Your wedding day: which moment do you remember most?'}], emoji:'📸', name:'ذكرى', text:'احك{|ي} أحلى ذكرى لك مع {زوجتك|زوجك}، وليش ما تنساها', points:10, color:'#a9d3e8', name_en:'Memory', text_en:'Share your favourite memory with {your wife|your husband}, and why you never forget it'},
+  {alts:[{text:'{زوجتك تختار|زوجك يختار} أغنية، و{تغنيها|تغنينها} {لها|له}', text_en:'{Your wife|Your husband} picks a song, and you sing it to {her|him}'}, {text:'{زوجتك تطلب|زوجك يطلب} منك وعد صغير لهالأسبوع، و{توعدها|توعدينه}', text_en:'{Your wife|Your husband} asks you for a small promise this week, and you make it'}, {text:'{زوجتك تختار|زوجك يختار} لك حركة، و{تسويها|تسوينها} الحين', text_en:'{Your wife|Your husband} picks a move for you to do right now'}], emoji:'🎁', name:'طلب', text:'{زوجتك تطلب|زوجك يطلب} منك طلب بسيط، و{تنفذه|تنفذينه} الحين', points:15, color:'#b9e3c6', name_en:'Request', text_en:'{Your wife|Your husband} asks you for one small thing, and you do it right now'},
+  {alts:[{text:'قلّد{|ي} {زوجتك وهي تكلم|زوجك وهو يكلم} بالجوال 😄', text_en:'Imitate {your wife|your husband} on the phone 😄'}, {text:'قلّد{|ي} {زوجتك|زوجك} لما {تصحى|يصحى} من النوم', text_en:'Imitate {your wife|your husband} waking up'}, {text:'قلّد{|ي} {زوجتك|زوجك} لما {تكون جوعانة|يكون جوعان}', text_en:'Imitate {your wife|your husband} when {she\'s|he\'s} hungry'}], emoji:'😂', name:'تقليد', text:'{قلّد|قلّدي} {زوجتك|زوجك} في شي {تسويه|يسويه} دايم، لين {تضحك|يضحك}', points:10, color:'#f5c0a0', name_en:'Impression', text_en:'Imitate something {your wife|your husband} always does until {she laughs|he laughs}'}
 ];
 const WHEEL_SPIN_MS = 4200;
 const SEG_DEG = 360 / WHEEL_SEGMENTS.length;
@@ -4607,14 +4804,23 @@ const wheelSeen = {};
 async function spinWheel(){
   if(!freeCardAllowed()) return;
   countFreeCard();
-  await updateRoom(r=>{
+  await loadCardMemory();
+  const room = await updateRoom(r=>{
     if(r.mode !== 'wheel' || r.mini || turnOf(r) !== myId) return false;
     const seg = Math.floor(Math.random() * WHEEL_SEGMENTS.length);
     const lucky = !!WHEEL_SEGMENTS[seg].lucky;
-    r.mini = {kind:'wheel', seg, spinner:myId, turns:4 + Math.floor(Math.random() * 3), status: lucky ? 'done' : 'pending', ts:Date.now()};
+    // كل خانة فيها أكثر من تحدي: نختار اللي ما شافه قبل
+    const v = lucky ? 0 : pickFresh(wheelVariants(seg).length, [], 'wheel', `s${seg}_`);
+    r.mini = {kind:'wheel', seg, v, spinner:myId, turns:4 + Math.floor(Math.random() * 3), status: lucky ? 'done' : 'pending', ts:Date.now()};
     if(lucky) addScore(r, myId, WHEEL_SEGMENTS[seg].points);
     r.updatedAt = Date.now();
   });
+  const m = room && room.mini;
+  if(m && !WHEEL_SEGMENTS[m.seg].lucky) markSeenKey('wheel', `s${m.seg}_${m.v || 0}`, WHEEL_SEGMENTS.flatMap((s, i)=> s.lucky ? [] : rangeKeys(wheelVariants(i).length, `s${i}_`)));
+}
+function wheelVariants(seg){
+  const s = WHEEL_SEGMENTS[seg] || WHEEL_SEGMENTS[0];
+  return [{text: s.text, text_en: s.text_en}].concat(s.alts || []);
 }
 // الشريك يأكد إن التحدي تنفّذ، وبعدها تنضاف النقاط
 async function wheelDone(){
@@ -4704,7 +4910,9 @@ function renderWheel(room, stage, banner){
   wheel.style.transform = `rotate(${finalDeg}deg)`;
 
   card.appendChild(el('div', 'mini-hint', `${seg.emoji} ${L(seg.name, seg.name_en)} · ${seg.points} ${L('نقاط', 'points')} ⭐`));
-  card.appendChild(el('div', 'mini-text', personalize(L(seg.text, seg.text_en), spinG)));
+  const variant = wheelVariants(m.seg)[m.v || 0] || wheelVariants(m.seg)[0];
+  card.appendChild(el('div', 'mini-text', personalize(L(variant.text, variant.text_en), spinG)));
+  if(!seg.lucky) card.appendChild(miniVoteRow('wheel', `s${m.seg}_${m.v || 0}`));
   if(m.status === 'pending'){
     if(isSpinner){
       banner.textContent = personalize(L('🎯 نفّذ{|ي} التحدي', '🎯 Do the dare'), myGender);
@@ -5291,7 +5499,7 @@ async function loadAdminStats(){
   section(L('👀 الزيارات (أجهزة)', '👀 Visits (devices)'), [[L('اليوم', 'Today'), (today && today.devices) || 0], [L('آخر 7 أيام', 'Last 7 days'), sum('devices', 7)], [L('آخر 30 يوم', 'Last 30 days'), sum('devices', 30)], [L('حسابات نشطة هالأسبوع', 'Active accounts this week'), active7]]);
   section(L('👥 الأعضاء', '👥 Members'), [[L('كل الحسابات', 'All accounts'), users.length], [L('سجّلوا اليوم', 'Joined today'), since(86400000)], [L('سجّلوا هالأسبوع', 'Joined this week'), since(7 * 86400000)], [L('سجّلوا هالشهر', 'Joined this month'), since(30 * 86400000)]]);
   section(L('⭐ الاشتراكات', '⭐ Subscriptions'), [[L('مشتركين حالياً', 'Active subscribers'), subsActive.length], [L('ينتهي خلال أسبوع', 'Ending within a week'), expiring]]);
-  section(L('🎮 اللعب (آخر 7 أيام)', '🎮 Play (last 7 days)'), [[L('غرف جديدة', 'New rooms'), sum('roomsCreated', 7)], [L('غرف دخلها شريك', 'Rooms joined'), sum('roomsJoined', 7)], [L('تحديات انلعبت', 'Challenges done'), sum('cardsDone', 7)], [L('مشاركات التطبيق', 'App shares'), sum('appShares', 7)], [L('إجابات سؤال اليوم', 'Daily answers'), sum('dailyAnswers', 7)], [L('أزواج ربطوا حساباتهم', 'Couples linked'), sum('couplesLinked', 7)], [L('أكثر مستوى', 'Top level'), topLv && topLv[1] ? lvName[topLv[0]] : '—']]);
+  section(L('🎮 اللعب (آخر 7 أيام)', '🎮 Play (last 7 days)'), [[L('غرف جديدة', 'New rooms'), sum('roomsCreated', 7)], [L('غرف دخلها شريك', 'Rooms joined'), sum('roomsJoined', 7)], [L('تحديات انلعبت', 'Challenges done'), sum('cardsDone', 7)], [L('مشاركات التطبيق', 'App shares'), sum('appShares', 7)], [L('تقييمات البطاقات 👍👎', 'Card ratings 👍👎'), sum('cardVotes', 7)], [L('اقتراحات بطاقات', 'Card suggestions'), sum('cardSuggestions', 7)], [L('إجابات سؤال اليوم', 'Daily answers'), sum('dailyAnswers', 7)], [L('أزواج ربطوا حساباتهم', 'Couples linked'), sum('couplesLinked', 7)], [L('أكثر مستوى', 'Top level'), topLv && topLv[1] ? lvName[topLv[0]] : '—']]);
   // رسم بسيط للزيارات آخر 14 يوم
   const recent = days.slice(0, 14).reverse();
   const max = Math.max(1, ...recent.map(([, m])=> (m && m.devices) || 0));
@@ -5471,6 +5679,12 @@ function renderAdminCards(){
   list.innerHTML = '';
   if(!EDIT_DECK) return;
   const entries = Object.entries(EDIT_DECK[adminLevel] || {});
+  const votesOf = key=> (IS_ADMIN && VOTE_TOTALS && VOTE_TOTALS[adminLevel] && VOTE_TOTALS[adminLevel][key]) || null;
+  // الترتيب حسب التقييم: الأسوأ أول عشان تبدّله
+  if(IS_ADMIN && SORT_BY_VOTES){
+    const score = k=>{ const v = votesOf(k); return v ? v.up - v.down : 0; };
+    entries.sort((a, b)=> score(a[0]) - score(b[0]));
+  }
   if(entries.length === 0){
     const p = document.createElement('p');
     p.className = 'hint-text';
@@ -5481,6 +5695,10 @@ function renderAdminCards(){
   entries.forEach(([key, card])=>{
     const row = document.createElement('div');
     row.className = 'admin-row';
+    const v = votesOf(key);
+    if(IS_ADMIN && VOTE_TOTALS){
+      row.appendChild(el('p', 'admin-votes', v ? `👍 ${v.up} · 👎 ${v.down}` : L('ما فيه تقييمات للحين', 'No ratings yet')));
+    }
 
     const typeSelect = document.createElement('select');
     CARD_TYPES.forEach(t=>{
@@ -5529,6 +5747,128 @@ function renderAdminCards(){
     list.appendChild(row);
   });
 }
+// مجموع تقييمات 👍👎 لكل بطاقة من كل الحسابات (للمدير بس)
+let VOTE_TOTALS = null, SORT_BY_VOTES = false;
+async function loadVoteTotals(){
+  if(!IS_ADMIN) return;
+  const totals = {};
+  try{
+    const all = (await db.ref('cardVotes').once('value')).val() || {};
+    Object.values(all).forEach(user=> Object.entries(user || {}).forEach(([lv, cards])=> Object.entries(cards || {}).forEach(([key, val])=>{
+      const t = (totals[lv] = totals[lv] || {})[key] = (totals[lv][key] || {up:0, down:0});
+      if(val === 1) t.up++; else if(val === -1) t.down++;
+    })));
+    VOTE_TOTALS = totals;
+  }catch(e){ console.warn('votes read failed', e); VOTE_TOTALS = null; }
+}
+function toggleVoteSort(){
+  SORT_BY_VOTES = !SORT_BY_VOTES;
+  document.getElementById('admin-sort-votes').textContent = SORT_BY_VOTES ? L('↩️ الترتيب العادي', '↩️ Default order') : L('👍👎 رتّب حسب التقييم', '👍👎 Sort by rating');
+  renderAdminCards();
+}
+
+// تقييمات أسئلة الألعاب الصغيرة
+let GV_TAB = 'know';
+function gameItems(group){
+  if(group === 'know') return KNOW_QUESTIONS.map((q, i)=> ['q' + i, personalize(q.q, 'm')]);
+  if(group === 'wyr') return WYR_QUESTIONS.map((q, i)=> ['q' + i, `${q.a} / ${q.b}`]);
+  return WHEEL_SEGMENTS.flatMap((s, i)=> s.lucky ? [] : wheelVariants(i).map((v, j)=> [`s${i}_${j}`, `${s.emoji} ${personalize(v.text, 'm')}`]));
+}
+function renderGameVotes(){
+  const tabs = document.getElementById('admin-gv-tabs');
+  tabs.innerHTML = '';
+  [['know', '💭 كم تعرفني؟', '💭 Know Me?'], ['wyr', '🤔 لو خيّروك', '🤔 WYR'], ['wheel', '🎡 العجلة', '🎡 Wheel']].forEach(([id, ar, en])=>{
+    const o = el('div', 'level-opt' + (id === GV_TAB ? ' active' : ''));
+    o.innerHTML = `<div class="level-name">${L(ar, en)}</div>`;
+    o.onclick = ()=>{ GV_TAB = id; renderGameVotes(); };
+    tabs.appendChild(o);
+  });
+  const list = document.getElementById('admin-gv-list');
+  list.innerHTML = '';
+  const t = (VOTE_TOTALS && VOTE_TOTALS[GV_TAB]) || {};
+  const score = k=> t[k] ? t[k].up - t[k].down : 0;
+  gameItems(GV_TAB).sort((a, b)=> score(a[0]) - score(b[0])).forEach(([key, text])=>{
+    const row = el('div', 'admin-row');
+    row.appendChild(el('p', 'admin-votes', t[key] ? `👍 ${t[key].up} · 👎 ${t[key].down}` : L('ما فيه تقييمات للحين', 'No ratings yet')));
+    row.appendChild(el('div', '', text));
+    list.appendChild(row);
+  });
+}
+
+// اقتراحات البطاقات من اللاعبين
+let SUGGESTIONS = {};
+async function loadSuggestions(){
+  const list = document.getElementById('admin-suggest-list');
+  list.innerHTML = `<p class="hint-text">${L('جاري التحميل...', 'Loading...')}</p>`;
+  try{ SUGGESTIONS = (await db.ref('cardSuggestions').once('value')).val() || {}; }
+  catch(e){ SUGGESTIONS = {}; list.innerHTML = `<p class="hint-text">${L('ما قدرنا نجيب الاقتراحات', "Couldn't load suggestions")}</p>`; return; }
+  renderSuggestions();
+}
+function renderSuggestions(){
+  const list = document.getElementById('admin-suggest-list');
+  list.innerHTML = '';
+  const badge = document.getElementById('admin-menu-suggest');
+  const rows = Object.entries(SUGGESTIONS).sort((a, b)=> (b[1].createdAt || 0) - (a[1].createdAt || 0));
+  badge.textContent = rows.length;
+  badge.classList.toggle('hidden', rows.length === 0);
+  if(rows.length === 0){
+    list.innerHTML = `<p class="hint-text">${L('ما فيه اقتراحات جديدة.', 'No new suggestions.')}</p>`;
+    return;
+  }
+  rows.forEach(([id, sg])=>{
+    const row = el('div', 'admin-row');
+    const lv = LEVELS.find(l=> l.id === sg.level) || LEVELS[0];
+    const when = new Date(sg.createdAt || 0).toLocaleDateString(IS_EN ? 'en-US' : 'ar-SA-u-ca-gregory', {year:'numeric', month:'short', day:'numeric'});
+    row.appendChild(el('p', 'admin-votes', `${lv.flames} ${L(lv.name, lv.name_en)} · ${when}${sg.lang === 'en' ? ' · EN' : ''}`));
+    const typeSelect = document.createElement('select');
+    CARD_TYPES.forEach(t=>{
+      const opt = document.createElement('option');
+      opt.value = t; opt.textContent = cardType(t);
+      if((sg.type === 'q') === (t === 'سؤال')) opt.selected = true;
+      typeSelect.appendChild(opt);
+    });
+    const levelSelect = document.createElement('select');
+    LEVELS.forEach(l=>{
+      const opt = document.createElement('option');
+      opt.value = l.id; opt.textContent = `${l.flames} ${L(l.name, l.name_en)}`;
+      if(l.id === lv.id) opt.selected = true;
+      levelSelect.appendChild(opt);
+    });
+    const ta = document.createElement('textarea');
+    ta.value = sg.text || '';
+    const btns = el('div', 'btn-row');
+    const add = el('button', 'btn btn-gold btn-sm', L('✅ أضفها للبطاقات', '✅ Add to cards'));
+    add.onclick = ()=> approveSuggestion(id, levelSelect.value, typeSelect.value, ta.value);
+    const del = el('button', 'btn btn-danger btn-sm', '🗑️');
+    del.onclick = ()=> deleteSuggestion(id, true);
+    btns.appendChild(add);
+    btns.appendChild(del);
+    row.appendChild(levelSelect);
+    row.appendChild(typeSelect);
+    row.appendChild(ta);
+    row.appendChild(btns);
+    list.appendChild(row);
+  });
+}
+async function approveSuggestion(id, level, type, text){
+  text = String(text || '').trim();
+  if(!text){ alert(L('لا تسيب النص فاضي', "The text can't be empty")); return; }
+  await loadEditDeck();
+  EDIT_DECK[level] = EDIT_DECK[level] || {};
+  EDIT_DECK[level][db.ref().push().key] = {type, text};
+  if(!(await persistEditDeck())) return;
+  await deleteSuggestion(id, false);
+  alert(L('انضافت للبطاقات الرسمية ✓', 'Added to the official cards ✓'));
+}
+async function deleteSuggestion(id, ask){
+  if(ask && !confirm(L('تحذف هذا الاقتراح؟', 'Delete this suggestion?'))) return;
+  try{
+    await db.ref('cardSuggestions/' + id).remove();
+    delete SUGGESTIONS[id];
+    renderSuggestions();
+  }catch(e){ alert(L('صار خلل، جرب مرة ثانية', 'Something went wrong, please try again')); }
+}
+
 async function saveCardEdit(level, key, type, text){
   text = text.trim();
   if(!text){ alert(L('لا تسيب النص فاضي', "The text can't be empty")); return false; }
@@ -5972,7 +6312,9 @@ function renderRoomView(room){
   const miniStage = document.getElementById('mini-stage');
   const modeRow = document.getElementById('mode-row');
   const levelBadge = document.getElementById('level-badge');
-  [btnDraw, btnDone, btnSkip, btnHome, ratingPanel, reactionNote, miniStage, modeRow].forEach(el=>el.classList.add('hidden'));
+  const voteRow = document.getElementById('vote-row');
+  const btnSuggest = document.getElementById('btn-suggest');
+  [btnDraw, btnDone, btnSkip, btnHome, ratingPanel, reactionNote, miniStage, modeRow, voteRow, btnSuggest].forEach(el=>el.classList.add('hidden'));
 
   const ids = playerIds(room);
   if(!ids.includes(myId)){
@@ -6049,6 +6391,8 @@ function renderRoomView(room){
     emptyStage.classList.remove('hidden');
     emptyStage.textContent = isMyTurn ? L('دورك! اسحب بطاقة', 'Your turn! Draw a card') : personalize(L(`بانتظار ${turnName} {يسحب|تسحب} بطاقة...`, `Waiting for ${turnName} to draw a card...`), playerGender(room, turnId));
     btnDraw.classList.toggle('hidden', !isMyTurn || !partnerId);
+    // بين الجولات: أي واحد منهم يقدر يقترح بطاقة
+    btnSuggest.classList.toggle('hidden', !partnerId || !room.lastReaction);
     return;
   }
 
@@ -6058,6 +6402,7 @@ function renderRoomView(room){
   document.getElementById('card-type-tag').textContent = `${cardType(room.currentCard.type)} · ${L('لـ', 'for')} ${turnName}`;
   document.getElementById('card-text-el').textContent = personalize(cardText(room.currentCard), playerGender(room, turnId));
   document.getElementById('card-foot').textContent = `⭐ +${LEVEL_POINTS[room.level] || 10}`;
+  renderVoteRow(room, voteRow);
   if(lastCardTimestamp !== room.currentCard.ts){
     card3d.classList.remove('flipped');
     // بطاقة جديدة توها انسحبت: نهزّها وبعدين تنقلب مع أشعة وشرارات. لو دخلت الغرفة والبطاقة قديمة، تنقلب على طول
@@ -6101,6 +6446,169 @@ REACTIONS.forEach(emoji=>{
   starsRow.appendChild(b);
 });
 
+/* ---------------- تدوير البطاقات لكل حساب + تقييم 👍👎 + اقتراحات ---------------- */
+// نحفظ لكل حساب البطاقات اللي شافها (cardSeen) وتقييمه لها (cardVotes)، عشان ما تتكرر عليه لين يخلص كل بطاقات المستوى
+let CARD_MEM = null; // {uid, seen:{level:{key:1}}, votes:{level:{key:±1}}}
+async function loadCardMemory(){
+  await authReady;
+  if(CARD_MEM && CARD_MEM.uid === REAL_ID) return CARD_MEM;
+  const mem = {uid: REAL_ID, seen:{}, votes:{}};
+  CARD_MEM = mem;
+  try{
+    const [s, v] = await Promise.all([db.ref('cardSeen/' + REAL_ID).once('value'), db.ref('cardVotes/' + REAL_ID).once('value')]);
+    mem.seen = s.val() || {};
+    mem.votes = v.val() || {};
+  }catch(e){ console.warn('card memory read failed', e); }
+  return mem;
+}
+function seenFor(level){
+  return (CARD_MEM && CARD_MEM.uid === REAL_ID && CARD_MEM.seen[level]) || {};
+}
+// بطاقات التجربة والبطاقات بمفاتيح غريبة ما نحفظها
+function trackableKey(key){ return typeof key === 'string' && key.length <= 40 && !key.startsWith('trial') && !/[.#$\[\]\/]/.test(key); }
+// group: مستوى البطاقات (light/warm/hot) أو اللعبة (know/wyr/wheel)
+function markSeenKey(group, key, allKeys){
+  if(!CARD_MEM || CARD_MEM.uid !== REAL_ID || !trackableKey(key) || !allKeys.includes(key)) return;
+  const seen = CARD_MEM.seen[group] = CARD_MEM.seen[group] || {};
+  seen[key] = 1;
+  if(allKeys.every(k=> seen[k])){
+    // شاف كل شي: نبدأ دورة جديدة
+    CARD_MEM.seen[group] = {};
+    db.ref(`cardSeen/${REAL_ID}/${group}`).remove().catch(e=> console.warn('seen reset failed', e));
+  } else {
+    db.ref(`cardSeen/${REAL_ID}/${group}/${key}`).set(1).catch(e=> console.warn('seen save failed', e));
+  }
+}
+function markCardSeen(room){
+  const c = room && room.currentCard;
+  if(!c) return;
+  markSeenKey(room.level, c.key, Object.keys((room.deck && room.deck[room.level]) || {}).filter(trackableKey));
+}
+// للألعاب الصغيرة: يختار رقم ما انلعب في هالغرفة، ويفضّل اللي ما شافه صاحب الحساب قبل
+function pickFresh(len, used, group, prefix = 'q'){
+  let available = [...Array(len).keys()].filter(i=> !used.includes(i));
+  if(available.length === 0){ used.length = 0; available = [...Array(len).keys()]; }
+  const seen = seenFor(group);
+  const fresh = available.filter(i=> !seen[prefix + i]);
+  if(fresh.length) available = fresh;
+  return available[Math.floor(Math.random() * available.length)];
+}
+function rangeKeys(len, prefix = 'q'){ return [...Array(len).keys()].map(i=> prefix + i); }
+
+function myVote(group, key){
+  return (CARD_MEM && CARD_MEM.uid === REAL_ID && CARD_MEM.votes[group] && CARD_MEM.votes[group][key]) || 0;
+}
+function renderVoteRow(room, row){
+  const c = room.currentCard;
+  if(!c || !trackableKey(c.key)) return;
+  row.classList.remove('hidden');
+  const v = myVote(room.level, c.key);
+  document.getElementById('vote-up').classList.toggle('on', v === 1);
+  document.getElementById('vote-down').classList.toggle('on', v === -1);
+  if(!CARD_MEM || CARD_MEM.uid !== REAL_ID) loadCardMemory().then(()=>{ if(lastRoom === room) renderVoteRow(room, row); });
+}
+// يحفظ تقييم 👍👎 (الضغط مرة ثانية يلغيه)، ويرجع false لو ما انحفظ
+async function saveVote(group, key, val){
+  if(!trackableKey(key)) return false;
+  await loadCardMemory();
+  const votes = CARD_MEM.votes[group] = CARD_MEM.votes[group] || {};
+  const old = votes[key] || 0;
+  const next = old === val ? 0 : val;
+  if(next) votes[key] = next; else delete votes[key];
+  try{
+    const ref = db.ref(`cardVotes/${REAL_ID}/${group}/${key}`);
+    if(next) await ref.set(next); else await ref.remove();
+    if(next && !old) track('cardVotes');
+    return true;
+  }catch(e){
+    console.warn('vote failed', e);
+    if(old) votes[key] = old; else delete votes[key];
+    return false;
+  }
+}
+async function voteCard(val){
+  const room = lastRoom;
+  const c = room && room.currentCard;
+  if(!c || !trackableKey(c.key)) return;
+  const row = document.getElementById('vote-row');
+  const p = saveVote(room.level, c.key, val);
+  setTimeout(()=> renderVoteRow(room, row), 0);
+  await p;
+  renderVoteRow(room, row);
+}
+// صف 👍👎 داخل الألعاب الصغيرة
+function miniVoteRow(group, key){
+  const row = el('div', 'vote-row');
+  row.appendChild(el('span', '', L('عجبكم السؤال؟', 'Like this one?')));
+  const btns = [1, -1].map(val=>{
+    const b = el('button', 'vote-btn', val === 1 ? '👍' : '👎');
+    b.setAttribute('data-sfx-none', '');
+    b.onclick = async ()=>{ await saveVote(group, key, val); paint(); };
+    row.appendChild(b);
+    return b;
+  });
+  const paint = ()=>{ const v = myVote(group, key); btns[0].classList.toggle('on', v === 1); btns[1].classList.toggle('on', v === -1); };
+  paint();
+  if(!CARD_MEM || CARD_MEM.uid !== REAL_ID) loadCardMemory().then(paint);
+  return row;
+}
+
+let suggestLevel = 'warm', suggestType = 'تحدي';
+function renderSuggestRows(){
+  const lvRow = document.getElementById('suggest-level-row');
+  lvRow.innerHTML = '';
+  LEVELS.forEach(lv=>{
+    const o = el('div', 'level-opt' + (lv.id === suggestLevel ? ' active' : ''));
+    o.innerHTML = `<div class="level-flames">${lv.flames}</div><div class="level-name">${L(lv.name, lv.name_en)}</div>`;
+    o.onclick = ()=>{ suggestLevel = lv.id; renderSuggestRows(); };
+    lvRow.appendChild(o);
+  });
+  const tRow = document.getElementById('suggest-type-row');
+  tRow.innerHTML = '';
+  CARD_TYPES.forEach(t=>{
+    const o = el('div', 'level-opt' + (t === suggestType ? ' active' : ''));
+    o.innerHTML = `<div class="level-name">${cardType(t)}</div>`;
+    o.onclick = ()=>{ suggestType = t; renderSuggestRows(); };
+    tRow.appendChild(o);
+  });
+}
+function openSuggest(){
+  if(lastRoom && LEVELS.some(l=> l.id === lastRoom.level)) suggestLevel = lastRoom.level;
+  renderSuggestRows();
+  document.getElementById('suggest-msg').classList.add('hidden');
+  document.getElementById('suggest-send').disabled = false;
+  document.getElementById('suggest-modal-backdrop').classList.remove('hidden');
+}
+function closeSuggest(){ document.getElementById('suggest-modal-backdrop').classList.add('hidden'); }
+async function sendSuggestion(){
+  const ta = document.getElementById('suggest-text');
+  const msg = document.getElementById('suggest-msg');
+  const btn = document.getElementById('suggest-send');
+  const text = ta.value.trim().slice(0, 300);
+  msg.classList.remove('hidden');
+  if(text.length < 5){ msg.textContent = L('اكتب اقتراحك أول 🙂', 'Write your suggestion first 🙂'); return; }
+  btn.disabled = true;
+  try{
+    await authReady;
+    await db.ref('cardSuggestions').push({
+      uid: REAL_ID,
+      text,
+      level: suggestLevel,
+      type: suggestType === 'سؤال' ? 'q' : 'd',
+      lang: IS_EN ? 'en' : 'ar',
+      createdAt: firebase.database.ServerValue.TIMESTAMP
+    });
+    track('cardSuggestions');
+    ta.value = '';
+    msg.textContent = L('شكراً! وصلنا اقتراحك، ولو عجبنا بيطلع في البطاقات قريب 💌', 'Thanks! We got your suggestion. If we love it, it will show up in the cards soon 💌');
+    setTimeout(closeSuggest, 1800);
+  }catch(e){
+    console.error('suggestion failed', e);
+    msg.textContent = L('ما قدرنا نرسل الاقتراح، جرب مرة ثانية', "Couldn't send your suggestion, please try again");
+  }
+  btn.disabled = false;
+}
+
 // يختار بطاقة ما انسحبت قبل من المستوى الحالي، ولو خلصت البطاقات يبدأ من جديد
 function pickCard(room){
   const deck = (room.deck && room.deck[room.level]) || {};
@@ -6110,6 +6618,10 @@ function pickCard(room){
   let used = (room.usedIds[room.level] || []).filter(k=>deck[k]);
   let available = keys.filter(k=>!used.includes(k));
   if(available.length === 0){ used = []; available = keys; }
+  // البطاقات اللي ما شافها صاحب الحساب في ألعابه السابقة تطلع أول
+  const seen = seenFor(room.level);
+  const fresh = available.filter(k=> !seen[k]);
+  if(fresh.length) available = fresh;
   // بطاقات التجربة المجانية تطلع أول
   const prio = available.filter(k=> deck[k].prio);
   if(prio.length) available = prio;
@@ -6141,11 +6653,13 @@ function levelIsEmpty(){
 
 async function drawCard(){
   if(levelIsEmpty() || levelBlocked() || !freeCardAllowed()) return;
+  await loadCardMemory();
   const room = await updateRoom(r=>{
     if(r.currentCard || turnOf(r) !== myId || !r.guestId) return false;
     return pickCard(r);
   });
   if(room){
+    markCardSeen(room);
     countFreeCard();
     countHotCard(room);
     track('cardsDrawn');
@@ -6155,12 +6669,13 @@ async function drawCard(){
 
 async function skipCard(){
   if(levelIsEmpty() || levelBlocked() || !freeCardAllowed()) return;
+  await loadCardMemory();
   const room = await updateRoom(r=>{
     if(!r.currentCard || r.awaitingRating) return false;
     if(!pickCard(r)) return false;
     r.skippedAt = Date.now();
   });
-  if(room){ countFreeCard(); countHotCard(room); track('skips'); }
+  if(room){ markCardSeen(room); countFreeCard(); countHotCard(room); track('skips'); }
 }
 
 async function markDone(){
