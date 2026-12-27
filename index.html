@@ -174,6 +174,8 @@ h1.title{
 }
 .subtitle{font-size:14.5px; color:var(--text-dim); margin:0 0 28px; font-weight:400; line-height:1.85;}
 
+#remind-ask-slot .card-panel{margin-top:14px;}
+#remind-ask-slot .btn{margin-top:8px;}
 .card-panel{
   width:100%;
   background:var(--surface);
@@ -826,6 +828,7 @@ div.set-row{cursor:default;}
       <span class="cta-txt"><b>ابدأ لعبة جديدة</b><small>اختاروا المستوى، وكل واحد من جواله</small></span>
     </button>
     <button class="join-link" onclick="goTo('join')">عندكم كود؟ <u>انضم للعبة</u></button>
+    <div id="remind-ask-slot"></div>
 
     <a class="store-card hidden" id="store-card-home" target="_blank" rel="noopener"></a>
     <button class="promo-banner hidden" id="promo-banner" onclick="openAdmin()"></button>
@@ -885,8 +888,14 @@ div.set-row{cursor:default;}
         <span class="set-label">التنبيهات</span>
         <button class="switch" id="push-switch" role="switch" onclick="togglePush()" aria-label="التنبيهات"><i></i></button>
       </div>
+      <div class="set-row hidden" id="remind-row">
+        <span class="set-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M12 13v3l2 1"/></svg></span>
+        <span class="set-label">تذكير بتحدي جديد</span>
+        <button class="switch" id="remind-switch" role="switch" onclick="toggleReminders()" aria-label="تذكير بتحدي جديد"><i></i></button>
+      </div>
     </div>
     <p class="hint-text hidden" id="push-note"></p>
+    <p class="hint-text hidden" id="remind-note"></p>
 
     <h3 class="sec-title">أدوات</h3>
     <div class="set-group">
@@ -1499,6 +1508,7 @@ const STATIC_EN = {
   'اللغة': 'Language',
   'الأصوات': 'Sounds',
   'التنبيهات': 'Notifications',
+  'تذكير بتحدي جديد': 'New dare reminders',
   'أدوات': 'Tools',
   'حاسبة الحمل والتبويض': 'Pregnancy & ovulation',
   'شارك التطبيق مع أصدقائك': 'Share the app with friends',
@@ -2400,7 +2410,7 @@ function goTo(name){
   document.getElementById('app').classList.toggle('with-tabs', withTabs);
   document.getElementById('tabbar').classList.toggle('hidden', !withTabs);
   document.querySelectorAll('#tabbar .tab').forEach(t=> t.classList.toggle('on', t.dataset.tab === name));
-  if(name === 'home') renderHomeHeader();
+  if(name === 'home'){ renderHomeHeader(); renderRemindAsk(); }
 }
 function isVisible(screen){
   return !document.getElementById('screen-'+screen).classList.contains('hidden');
@@ -4394,6 +4404,147 @@ if(FCM){
 }
 renderPushSwitch();
 
+/* ---------------- تذكير بتحدي جديد (تنبيهات محلية من الجوال نفسه، بدون خادم) ----------------
+   بعد 3 و6 و9 أيام من آخر مرة انفتح فيها التطبيق، الساعة 8:30 المساء بتوقيت الجوال.
+   كل ما ينفتح التطبيق نلغي القديم ونجدول من جديد: اللي يلعب ما يجيه شي، واللي غاب يجيه تذكير خفيف،
+   ولو غاب أكثر من 9 أيام نسكت لين يرجع. تشتغل حتى للضيف، وتنقفل من الإعدادات.
+   cg_remind: on | off (فاضي = ما اختار للحين). نطلب الإذن بعد ما يخلّصون جولة، مو أول ما يفتحون */
+const REMIND_IDS = [9101, 9102, 9103];
+const REMIND_DAYS = [3, 6, 9];
+const REMIND_HOUR = 20, REMIND_MIN = 30;
+const REMIND_MSGS = [
+  ['عندكم تحدي جديد اليوم 💞 افتحوا حلالي وشوفوه سوا', 'A new dare is waiting for you today 💞 Open Halalii together'],
+  ['وش رايكم بجولة سريعة الليلة؟ فيه بطاقات جديدة تنتظركم 🎴', 'Up for a quick round tonight? New cards are waiting 🎴'],
+  ['اشتقنا لكم! جرّبوا لعبة جديدة مع بعض اليوم ❤️', 'We missed you! Try a new game together today ❤️'],
+  ['فيه سؤال ممكن يفاجئك جواب شريكك عليه 😄 تعالوا العبوا', "There's a question your partner's answer might surprise you on 😄 Come play"],
+  ['خذوا عشر دقايق لكم، وخلّوا حلالي يكسر الروتين ✨', 'Take ten minutes for yourselves and let Halalii break the routine ✨']
+];
+let remindChannelReady = false;
+
+function remindPlugin(){
+  const C = window.Capacitor;
+  return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins ? (C.Plugins.LocalNotifications || null) : null;
+}
+
+async function remindPermission(){
+  try{ return (await remindPlugin().checkPermissions()).display; }catch(e){ return 'denied'; }
+}
+
+function remindAt(days){
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(REMIND_HOUR, REMIND_MIN, 0, 0);
+  return d;
+}
+
+async function cancelReminders(){
+  const LN = remindPlugin();
+  if(!LN) return;
+  try{ await LN.cancel({notifications: REMIND_IDS.map(id=> ({id}))}); }catch(e){}
+}
+
+// يلغي التذكيرات القديمة ويجدول الجديدة من اليوم
+async function scheduleReminders(){
+  const LN = remindPlugin();
+  if(!LN || localStorage.getItem('cg_remind') !== 'on') return;
+  if(await remindPermission() !== 'granted') return;
+  try{
+    await cancelReminders();
+    if(!remindChannelReady && window.Capacitor.getPlatform() === 'android'){
+      await LN.createChannel({id: 'reminders', name: L('تذكير بتحدي جديد', 'New dare reminders'), importance: 3});
+      remindChannelReady = true;
+    }
+    // نبدّل الرسائل كل مرة عشان ما تتكرر نفس الجملة
+    const n = Number(localStorage.getItem('cg_remind_n') || 0);
+    localStorage.setItem('cg_remind_n', String((n + 1) % REMIND_MSGS.length));
+    await LN.schedule({notifications: REMIND_IDS.map((id, i)=>{
+      const m = REMIND_MSGS[(n + i) % REMIND_MSGS.length];
+      return {
+        id,
+        title: L('حلالي', 'Halalii'),
+        body: L(m[0], m[1]),
+        schedule: {at: remindAt(REMIND_DAYS[i]), allowWhileIdle: true},
+        // تذكير عادي: ما نحتاج إذن "المنبهات الدقيقة" في أندرويد
+        isExactNotification: false,
+        channelId: 'reminders',
+        smallIcon: 'ic_stat_notify',
+        iconColor: '#B84A68'
+      };
+    })});
+  }catch(e){
+    console.warn('reminders schedule failed', e);
+  }
+}
+
+// يطلب الإذن (إذا ما انطلب قبل) ويشغّل التذكير. يرجع true إذا اشتغل
+async function enableReminders(){
+  const LN = remindPlugin();
+  if(!LN) return false;
+  let perm = await remindPermission();
+  if(perm !== 'granted' && perm !== 'denied'){
+    try{ perm = (await LN.requestPermissions()).display; }catch(e){}
+  }
+  if(perm !== 'granted'){ renderRemindSwitch(); return false; }
+  localStorage.setItem('cg_remind', 'on');
+  await scheduleReminders();
+  renderRemindSwitch();
+  return true;
+}
+
+function renderRemindSwitch(){
+  const row = document.getElementById('remind-row');
+  if(!row) return;
+  row.classList.toggle('hidden', !remindPlugin());
+  const on = localStorage.getItem('cg_remind') === 'on';
+  const sw = document.getElementById('remind-switch');
+  sw.classList.toggle('on', on);
+  sw.setAttribute('aria-checked', on ? 'true' : 'false');
+}
+
+function toggleReminders(){
+  const note = document.getElementById('remind-note');
+  note.classList.add('hidden');
+  const say = t=>{ note.textContent = t; note.classList.remove('hidden'); };
+  if(localStorage.getItem('cg_remind') === 'on'){
+    localStorage.setItem('cg_remind', 'off');
+    cancelReminders();
+    renderRemindSwitch();
+    return;
+  }
+  enableReminders().then(ok=>{
+    if(ok) say(L('✅ إذا غبتوا كم يوم بنذكّركم بتحدي جديد، الساعة 8:30 المساء', "✅ If you're away for a few days, we'll remind you about a new dare at 8:30 PM"));
+    else say(L('التنبيهات مقفلة لحلالي. فعّلها من إعدادات الجوال ← حلالي ← الإشعارات', 'Notifications are off for Halalii. Turn them on in your phone\'s Settings → Halalii → Notifications'));
+  });
+}
+
+// بطاقة في الرئيسية تسأل مرة وحدة، بعد ما يخلّصون أول جولة
+async function renderRemindAsk(){
+  const slot = document.getElementById('remind-ask-slot');
+  if(!slot) return;
+  if(!remindPlugin() || localStorage.getItem('cg_remind') || localStorage.getItem('cg_remind_ask') || !localStorage.getItem('cg_played')){
+    slot.innerHTML = '';
+    return;
+  }
+  if(slot.childNodes.length) return;
+  if(await remindPermission() === 'denied') return;
+  if(slot.childNodes.length) return;
+  const close = ()=>{ localStorage.setItem('cg_remind_ask', '1'); slot.innerHTML = ''; };
+  const p = el('div', 'card-panel');
+  p.appendChild(el('div', 'info-card-title', L('🔔 نذكّركم بتحدي جديد؟', '🔔 Want a reminder about new dares?')));
+  p.appendChild(el('p', 'hint-text', L('إذا غبتوا كم يوم نرسل لكم تذكير خفيف إن فيه تحدي وبطاقات جديدة تلعبونها سوا. تقدرون تقفلونه من الإعدادات.', "If you're away for a few days, we'll send a gentle reminder that new dares and cards are waiting. You can turn it off in Settings.")));
+  p.appendChild(miniButton(L('إيه، ذكّرونا', 'Yes, remind us'), 'btn-primary', async ()=>{
+    close();
+    await enableReminders();
+  }));
+  p.appendChild(miniButton(L('مو الحين', 'Not now'), 'btn-ghost', close));
+  slot.appendChild(p);
+}
+
+renderRemindSwitch();
+scheduleReminders();
+// كل ما يرجع للتطبيق نأجّل التذكير القادم 3 أيام من اليوم
+if(CapApp) CapApp.addListener('appStateChange', st=>{ if(st && st.isActive) scheduleReminders(); });
+
 // دفتر الذكريات: الأيام اللي جاوبتوا فيها الاثنين، الأحدث أول
 function renderDailyHistory(body){
   const today = dailyDay();
@@ -4951,7 +5102,11 @@ function maybeAskReview(){
   setTimeout(()=> R.requestReview().catch(()=>{}), 1200);
 }
 let finishedRounds = 0;
-function countFinishedRound(){ finishedRounds++; if(finishedRounds === 6) maybeAskReview(); }
+function countFinishedRound(){
+  finishedRounds++;
+  if(finishedRounds === 6) maybeAskReview();
+  try{ localStorage.setItem('cg_played', '1'); }catch(e){}
+}
 
 /* ----- إيش طلع لي؟ (يمثّل الصورة بدون كلام والثاني يخمّن) ----- */
 // الصور من مكتبة Fluent Emoji 3D من مايكروسوفت (رخصة MIT) ومحفوظة داخل التطبيق في assets/guess

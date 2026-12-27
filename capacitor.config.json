@@ -12,6 +12,10 @@
       "style": "LIGHT",
       "overlaysWebView": true
     },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#B84A68"
+    },
     "FirebaseMessaging": {
       "presentationOptions": [
         "alert",
