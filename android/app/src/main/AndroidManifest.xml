@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <application
         android:allowBackup="true"
@@ -46,4 +47,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- التنبيهات في أندرويد 13 وفوق -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- تذكير "تحدي جديد" ما يحتاج منبه دقيق، فنشيل الإذن اللي تضيفه مكتبة التنبيهات المحلية -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>
